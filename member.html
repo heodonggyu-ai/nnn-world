@@ -1144,6 +1144,7 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
   </div>
   <div id="cvLeave" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="card"><h3 style="font-size:18px">올해 연차</h3><div class="stats" id="lvStats" style="grid-template-columns:repeat(3,1fr);margin-top:6px"></div></div>
+    <div class="card" id="lvPromo" hidden style="display:flex;flex-direction:column;gap:8px;border:2px solid #E63946"></div>
     <button class="btn red" id="lvNew">+ 휴가 신청</button>
     <div class="card"><h3 style="font-size:18px">신청 내역</h3><div id="lvList"></div></div>
   </div>
@@ -4889,7 +4890,7 @@ function setCTab(k){$$('#ctabs [data-ct]').forEach(b=>b.classList.toggle('on',b.
 $$('#ctabs [data-ct]').forEach(b=>b.onclick=()=>setCTab(b.dataset.ct));
 async function loadCW(){const code=await myCoachCode();CW.code=code;if(!code)return false;
   const [st,att,lvs,fix,cc]=await Promise.all([hget('staff/'+code),hget('hr/att/'+code),hget('hr/leave/'+code),hget('hr/fix/'+code),FB_ON()?Promise.resolve(null):Promise.resolve((local.coachcodes||{})[code])]);
-  CW.st=st||{name:(cc&&cc.name)||'코치'};CW.att=att||{};CW.lvs=lvs||{};CW.fix=fix||{};try{$('#ctMeal').hidden=!(CW.st&&CW.st.meal===true)}catch(e){}return true}
+  CW.st=st||{name:(cc&&cc.name)||'코치'};CW.att=att||{};{const sp=splitLv(lvs);CW.lvs=sp.lvs;CW.promo=sp.pr};CW.fix=fix||{};try{$('#ctMeal').hidden=!(CW.st&&CW.st.meal===true)}catch(e){}return true}
 let ckTimer=0;
 async function renderCoachHR(){if(!(await loadCW())){$('#ckState').innerHTML='<span class="small" style="color:var(--red)">코치 정보를 읽지 못했어요. 다시 로그인해 주세요.</span>';return}
   const T=TODAY(),rec=CW.att[T],sc=schedOf(CW.st,T),st=dayStatus(CW.st,rec,CW.lvs,T);
@@ -4912,6 +4913,7 @@ async function renderCoachHR(){if(!(await loadCW())){$('#ckState').innerHTML='<s
   $('#lvStats').innerHTML=`<div class="stat"><b class="num">${tot}</b><span>총 연차</span></div><div class="stat"><b class="num">${used}</b><span>사용</span></div><div class="stat"><b class="num" style="color:var(--red)">${Math.max(0,tot-used)}</b><span>남은 연차</span></div>`+`<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px">${lvExpireNote(Math.max(0,tot-used),Y)}<div class="small">📌 ${LV_NOCARRY(Y)}</div></div>`;
   const ls=Object.entries(CW.lvs).sort((a,b)=>(b[1].from||'').localeCompare(a[1].from||''));
   $('#lvList').innerHTML=ls.map(([k,l])=>`<div class="hrrow"><div class="grow"><b>${LEAVE_T[l.type]}</b> <span class="small num">${md(l.from)}${l.to&&l.to!==l.from?' ~ '+md(l.to):''} · ${l.days}일</span><div class="small">${esc(l.reason||'')}${l.memo?' · 관장: '+esc(l.memo):''}</div></div><span class="hrst ${l.status==='ok'?'ok':l.status==='no'?'absent':'pend'}">${l.status==='ok'?'승인':l.status==='no'?'반려':'대기'}</span>${l.status==='pending'?`<button class="btn sm ghost" data-lvc="${k}">취소</button>`:''}</div>`).join('')||'<div class="small">신청 내역이 없어요.</div>';
+  try{renderCoachPromo()}catch(e){console.error('promo',e)}
   $$('#lvList [data-lvc]').forEach(b=>b.onclick=async()=>{if(await hset(`hr/leave/${CW.code}/${b.dataset.lvc}`,null)){toast('신청을 취소했어요');renderCoachHR()}})}
 $('#cwPrev').onclick=()=>{const f=new Date(CW.mon+'-01T00:00:00');f.setMonth(f.getMonth()-1);CW.mon=dstr(f).slice(0,7);renderCoachHR()};
 $('#cwNext').onclick=()=>{const f=new Date(CW.mon+'-01T00:00:00');f.setMonth(f.getMonth()+1);CW.mon=dstr(f).slice(0,7);renderCoachHR()};
@@ -4946,7 +4948,7 @@ const SF={mon:TODAY().slice(0,7)};
 async function loadStaffAll(){let [codes,staff,att,lv,fx]=await Promise.all([COACH.list(),hget('staff'),hget('hr/att'),hget('hr/leave'),hget('hr/fix')]);
   const ids=[...new Set([...Object.keys(codes||{}),...Object.keys(staff||{})])];
   for(const k of Object.keys(codes||{})){if(!(staff||{})[k]){const v={name:codes[k].name,role:'coach',leaveTotal:15,since:TODAY(),sched:{}};staff=staff||{};staff[k]=v;hset('staff/'+k,v)}}
-  return ids.map(code=>({code,active:!!(codes||{})[code],st:Object.assign({name:((codes||{})[code]||{}).name||'(삭제된 계정)'},(staff||{})[code]||{}),att:(att||{})[code]||{},lvs:(lv||{})[code]||{},fix:(fx||{})[code]||{}}))}
+  return ids.map(code=>({code,active:!!(codes||{})[code],st:Object.assign({name:((codes||{})[code]||{}).name||'(삭제된 계정)'},(staff||{})[code]||{}),att:(att||{})[code]||{},...(()=>{const sp=splitLv((lv||{})[code]);return{lvs:sp.lvs,promo:sp.pr}})(),fix:(fx||{})[code]||{}}))}
 async function renderStaffAdmin(){if(!$('#sfList'))return;const L=await loadStaffAll();SF.L=L;try{renderMealAdm(L)}catch(e){console.error('meal',e)}const T=TODAY();
   $('#sfToday').innerHTML=L.filter(x=>x.active).map(x=>{const r=x.att[T],s=dayStatus(x.st,r,x.lvs,T),sc=schedOf(x.st,T);return`<div class="hrrow"><b class="grow">${esc(x.st.name)} <span class="small">${sc?sc.s+'~'+sc.e:'일정 없음'}</span></b><span class="small num">${r&&r.in?hm(r.in)+' ~ '+(r.out?hm(r.out):''):''}</span>${hrPill(s)}</div>`}).join('')||'<div class="small">코치 계정을 먼저 만들어 주세요 (아래 코치 계정).</div>';
   const reqs=[];L.forEach(x=>{Object.entries(x.lvs).forEach(([k,l])=>{if(l.status==='pending')reqs.push({kind:'leave',x,k,v:l})});Object.entries(x.fix).forEach(([k,f])=>{if(f.status==='pending')reqs.push({kind:'fix',x,k,v:f})})});
@@ -4963,6 +4965,48 @@ async function renderStaffAdmin(){if(!$('#sfList'))return;const L=await loadStaf
   $$('#sfList [data-sf]').forEach(b=>b.onclick=()=>openStaff(L[+b.dataset.sf]));
   const gl=local.meta.gymLoc;$('#sfLoc').innerHTML=gl?`체육관 위치 저장됨 · 반경 <b>${gl.r}m</b> 안에서만 출퇴근`:'<span style="color:var(--red)">체육관 위치가 아직 없어요.</span> 위치 없이도 출퇴근은 되지만 어디서 눌렀는지 확인할 수 없어요.';
   try{renderLeaveCal()}catch(e){console.error('leavecal',e)}$('#sfRad').value=String(gl?gl.r:50);$('#sfGrace').innerHTML=[0,5,10,15].map(m=>`<option value="${m}" ${graceMin()===m?'selected':''}>${m}분</option>`).join('')}
+/* ---- 연차 사용촉진 (근로기준법 제61조) ----
+   기록은 hr/leave/{코치}/ 아래에 kind:'promo'(관장 통지) · kind:'promoAck'(코치 확인)으로 저장 — 휴가 목록과는 분리해서 씀 */
+function splitLv(o){const lvs={},pr={};Object.entries(o||{}).forEach(([k,v])=>{if(v&&(v.kind==='promo'||v.kind==='promoAck'))pr[k]=v;else lvs[k]=v});return{lvs,pr}}
+const promoList=pr=>Object.entries(pr||{}).filter(([k,v])=>v.kind==='promo').map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(a.at||0)-(b.at||0));
+const promoAck=(pr,id)=>Object.values(pr||{}).find(v=>v.kind==='promoAck'&&v.ref===id);
+function promoText(st,n){const Y=n.year;const L=[`[연차 사용촉진 ${n.step}차 통지]`,``,`받는 사람: ${st.name} 코치`,`보낸 날: ${n.at?dstr(new Date(n.at)):TODAY()}`,`대상: ${Y}년 연차`,`남은 연차: ${n.left}일`,``];
+  if(n.step===1)L.push(`근로기준법 제61조에 따라 ${Y}년 남은 연차 ${n.left}일을 알려 드립니다.`,`이 통지를 받은 날부터 10일 안에(${md(n.due)}까지) 남은 연차를 언제 쓸지 정해서 알려 주세요.`,`앱 → 휴가 탭에서 날짜를 골라 신청하면 됩니다.`,``,`정하지 않으면 회사가 사용일을 정해 2차로 알려 드리고,`,`남은 연차는 근로계약에 따라 다음 해로 넘어가지 않으며 연차수당도 지급되지 않을 수 있습니다.`);
+  else L.push(`1차 통지 후 사용 시기를 정하지 않아, 회사가 남은 연차의 사용일을 아래와 같이 정했습니다.`,``,...(n.dates||[]).map(d=>`· ${d} (${DAYN[new Date(d+'T00:00:00').getDay()]})`),``,`위 날짜에는 출근하지 않고 연차를 사용해 주세요.`,`근로계약에 따라 남은 연차는 다음 해로 넘어가지 않습니다.`);
+  L.push(``,`탕정 엔엔엔복싱 대표 (서명)              ${st.name} (확인 서명)`);return L.join('\n')}
+const PROMO_GUIDE=`<div class="small" style="line-height:1.55"><b>사용촉진 순서</b> (근로기준법 제61조)<br>① <b>1차</b>: 남은 연차 일수를 서면으로 알리고 10일 안에 사용 시기를 정하라고 요청<br>② 코치가 10일 안에 안 정하면 <b>2차</b>: 회사가 사용일을 정해 서면 통지<br>· 1년 이상 근무자(12/31 소멸): 1차 7월 1~10일, 2차 10월 31일까지<br>· 1년 미만 근무자: 1차는 소멸 3개월 전, 2차는 소멸 1개월 전 (입사일 기준이라 사람마다 달라요)<br>두 단계를 모두 기한 안에 해야 남은 연차의 수당 지급 의무가 없어져요. 정확한 날짜는 노무사에게 한 번 확인해 주세요.</div>`;
+function openPromo(x){const Y=String(LC.yr||TODAY().slice(0,4));const T=TODAY();
+  const left=()=>Math.max(0,+(x.st.leaveTotal||0)-leaveUsed(x.lvs,Y));
+  const draw=(el)=>{const ns=promoList(x.promo).filter(n=>n.year===Y);
+    el.querySelector('#prHist').innerHTML=ns.length?ns.map(n=>{const a=promoAck(x.promo,n.id);const req=Object.values(x.lvs).filter(l=>l.promoRef===n.id);return`<div class="memsum" style="display:flex;flex-direction:column;gap:4px"><div><b>${n.step}차 통지</b> · ${dstr(new Date(n.at))} 보냄 · 남은 연차 ${n.left}일${n.step===1?` · 기한 ${md(n.due)}`:''}</div>
+      ${n.step===2?`<div class="small">지정한 날: ${(n.dates||[]).map(md).join(', ')}</div>`:''}
+      <div class="small">${a?`✅ 코치 확인 ${dstr(new Date(a.at))}`:'⏳ 코치가 아직 확인 안 함'}${req.length?` · 코치가 정한 날: ${req.map(l=>md(l.from)+(l.status==='ok'?'(승인)':l.status==='no'?'(반려)':'(대기)')).join(', ')}`:''}</div>
+      <div class="row" style="gap:6px"><button class="btn sm ghost" data-prc="${n.id}">통지서 복사</button><button class="btn sm ghost" data-prp="${n.id}">인쇄</button></div></div>`}).join(''):'<div class="small">아직 보낸 통지가 없어요.</div>';
+    el.querySelectorAll('[data-prc]').forEach(b=>b.onclick=async()=>{const n=ns.find(z=>z.id===b.dataset.prc);try{await navigator.clipboard.writeText(promoText(x.st,n));toast('통지서 내용을 복사했어요. 카톡·문자에 붙여 넣으세요')}catch(e){prompt('복사해서 쓰세요',promoText(x.st,n))}});
+    el.querySelectorAll('[data-prp]').forEach(b=>b.onclick=()=>{const n=ns.find(z=>z.id===b.dataset.prp);const w=window.open('','_blank');if(!w){toast('팝업이 막혔어요');return}w.document.write(`<pre style="font:16px/1.8 sans-serif;white-space:pre-wrap;padding:40px">${esc(promoText(x.st,n))}</pre>`);w.document.close();w.print()})};
+  const n2=Math.ceil(left());
+  sheet(`<h2>📨 ${esc(x.st.name)} · 연차 사용촉진</h2><div class="memsum"><b>${Y}년 남은 연차 ${left()}일</b> · 입사 ${esc(x.st.joined||x.st.since||'-')}</div>${PROMO_GUIDE}
+    <div class="label">보낸 통지</div><div id="prHist" style="display:flex;flex-direction:column;gap:6px"></div>
+    <button class="btn red" id="prS1">1차 통지 보내기 (10일 안에 사용 시기 정하기)</button>
+    <details><summary class="small"><b>2차 통지: 회사가 사용일 지정</b></summary><div class="small">남은 ${left()}일만큼 날짜를 골라 주세요. 보내면 그 날짜가 승인된 연차로 등록돼요.</div><div id="prDates" style="display:flex;flex-direction:column;gap:6px;margin:6px 0">${Array.from({length:n2},(_,i)=>`<input type="date" class="prD" min="${T}" max="${Y}-12-31">`).join('')}</div><button class="btn ghost" id="prS2">2차 통지 보내기</button></details>
+    <button class="btn ghost" data-close>닫기</button>`,(el,close)=>{draw(el);
+    el.querySelector('#prS1').onclick=async()=>{const L0=left();if(!(L0>0)){toast('남은 연차가 없어요');return}const id='p'+Date.now().toString(36);const v={kind:'promo',step:1,year:Y,left:L0,at:Date.now(),due:dAdd(T,10),status:'notice',name:x.st.name};
+      if(await hset(`hr/leave/${x.code}/${id}`,v)){x.promo=Object.assign({},x.promo,{[id]:v});toast('1차 통지를 보냈어요. 코치 앱 휴가 탭에 떠요');draw(el)}};
+    el.querySelector('#prS2').onclick=async()=>{const ds=[...el.querySelectorAll('.prD')].map(i=>i.value).filter(Boolean).sort();if(!ds.length){toast('날짜를 골라 주세요');return}if(new Set(ds).size!==ds.length){toast('같은 날짜가 두 번 있어요');return}
+      const id='p'+Date.now().toString(36);const v={kind:'promo',step:2,year:Y,left:left(),at:Date.now(),dates:ds,status:'notice',name:x.st.name};if(!(await hset(`hr/leave/${x.code}/${id}`,v)))return;x.promo=Object.assign({},x.promo,{[id]:v});
+      let i=0;for(const d of ds){const half=(i===ds.length-1&&left()%1);const lv={type:half?'half':'annual',from:d,to:d,days:half?.5:1,reason:'연차 사용촉진 2차 지정',status:'ok',at:Date.now(),decidedAt:Date.now(),byAdmin:true,promoRef:id,name:x.st.name};const k='l'+Date.now().toString(36)+i;if(await hset(`hr/leave/${x.code}/${k}`,lv))x.lvs[k]=lv;i++}
+      toast('2차 통지를 보내고 지정한 날을 연차로 등록했어요',3500);draw(el);try{renderStaffAdmin()}catch(e){}}})}
+/* 코치 화면: 받은 사용촉진 통지 */
+function renderCoachPromo(){const box=$('#lvPromo');if(!box)return;const Y=TODAY().slice(0,4);const ns=promoList(CW.promo).filter(n=>n.year===Y);const open=ns.filter(n=>!promoAck(CW.promo,n.id));
+  try{const tb=document.querySelector('[data-ct="leave"]');if(tb)tb.textContent=open.length?'휴가 🔴':'휴가'}catch(e){}
+  box.hidden=!ns.length;if(!ns.length){box.innerHTML='';return}
+  box.innerHTML=`<h3 style="font-size:18px">📨 연차 사용촉진 통지</h3>${ns.slice().reverse().map(n=>{const a=promoAck(CW.promo,n.id);return`<div class="memsum" style="${a?'':'background:#FDE2E3;color:#8A1F24;'}display:flex;flex-direction:column;gap:6px"><pre style="white-space:pre-wrap;font:inherit;margin:0">${esc(promoText(CW.st,n))}</pre>
+    ${a?`<div class="small">✅ ${dstr(new Date(a.at))} 확인함</div>`:n.step===1?`<div class="small"><b>쓸 날짜를 골라 주세요</b> (남은 ${n.left}일)</div>${Array.from({length:Math.ceil(n.left)},()=>`<input type="date" class="pcD" data-n="${n.id}" min="${TODAY()}" max="${Y}-12-31">`).join('')}<button class="btn red" data-pca="${n.id}">이 날짜로 신청하고 확인</button><button class="btn sm ghost" data-pco="${n.id}">날짜는 나중에 · 읽었어요만 확인</button>`:`<button class="btn red" data-pco="${n.id}">확인했어요</button>`}</div>`}).join('')}`;
+  const ack=async id=>hset(`hr/leave/${CW.code}/a${Date.now().toString(36)}`,{kind:'promoAck',ref:id,status:'pending',at:Date.now(),name:CW.st.name});
+  box.querySelectorAll('[data-pco]').forEach(b=>b.onclick=async()=>{b.disabled=true;if(await ack(b.dataset.pco)){toast('확인했어요');renderCoachHR()}});
+  box.querySelectorAll('[data-pca]').forEach(b=>b.onclick=async()=>{const id=b.dataset.pca;const ds=[...box.querySelectorAll(`.pcD[data-n="${id}"]`)].map(i=>i.value).filter(Boolean).sort();if(!ds.length){toast('날짜를 골라 주세요');return}
+    b.disabled=true;const n=ns.find(z=>z.id===id);let i=0;for(const d of ds){const half=(i===ds.length-1&&ds.length===Math.ceil(n.left)&&n.left%1);await hset(`hr/leave/${CW.code}/l${Date.now().toString(36)}${i}`,{type:half?'half':'annual',from:d,to:d,days:half?.5:1,reason:'연차 사용촉진 1차 → 사용 시기 지정',status:'pending',at:Date.now(),promoRef:id,name:CW.st.name});i++}
+    await ack(id);toast('휴가를 신청했어요. 관장님 승인을 기다려 주세요',3500);renderCoachHR()})}
 /* 휴가 달력 · 연차 정산 */
 const LC={mon:null,yr:null};const LC_COL=['#E63946','#3E7BFA','#2E7D5B','#9B5DE5','#E0A100','#FF6F91','#00A6A6','#8D6E63'];
 function lvCovers(l,d){return l&&l.from&&d>=l.from&&d<=(l.to||l.from)}
@@ -4984,9 +5028,9 @@ function renderLeaveCal(){const L=(SF.L||[]);if(!$('#lcCal'))return;const T=TODA
   const expL=rows.filter(r=>r.x.active&&r.left>0);const isNow=Y===T.slice(0,4);
   const expHTML=`<div class="small">📌 ${LV_NOCARRY(Y)}</div>`+(isNow&&T.slice(5,7)>='11'&&expL.length?`<div class="memsum" style="background:#FDE2E3;color:#8A1F24">⏰ 12월 31일에 사라질 연차: ${expL.map(r=>`<b>${esc(r.x.st.name)} ${r.left}일</b>`).join(' · ')}<div class="small">코치들이 연말 전에 쓰도록 미리 알려 주세요.</div></div>`:'');
   $('#lsTbl').innerHTML=expHTML+(rows.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:right;border-bottom:2px solid var(--line)"><th style="text-align:left;padding:4px">이름</th><th>총 연차</th><th>사용</th><th>대기</th><th>남음</th><th style="text-align:left;padding-left:8px">기타 휴가</th></tr>
-    ${rows.map(r=>`<tr style="text-align:right;border-bottom:1px solid var(--mat)"><td style="text-align:left;padding:6px 4px"><button class="link" data-lsi="${r.idx}"><b>${esc(r.x.st.name)}</b></button></td><td class="num">${r.tot}</td><td class="num">${r.used}</td><td class="num" style="color:#8A5A00">${r.pend||''}</td><td class="num" style="font-weight:800;color:${r.left<0?'#C62828':r.left<=2?'#8A5A00':'#2E7D5B'}">${r.left}</td><td class="small" style="text-align:left;padding-left:8px">${Object.entries(r.other).map(([k,v])=>(LEAVE_T[k]||k)+' '+v+'일').join(' · ')||'-'}</td></tr>`).join('')}</table></div>
+    ${rows.map(r=>`<tr style="text-align:right;border-bottom:1px solid var(--mat)"><td style="text-align:left;padding:6px 4px"><button class="link" data-lsi="${r.idx}"><b>${esc(r.x.st.name)}</b></button>${(()=>{const ns=promoList(r.x.promo).filter(n=>n.year===Y);const last=ns[ns.length-1];return r.x.active&&(r.left>0||last)?`<br><button class="btn sm ghost" style="margin-top:3px;padding:2px 8px;font-size:12px" data-lsp="${r.idx}">📨 ${last?last.step+'차 통지함'+(promoAck(r.x.promo,last.id)?' ✅':' ⏳'):'사용촉진'}</button>`:''})()}</td><td class="num">${r.tot}</td><td class="num">${r.used}</td><td class="num" style="color:#8A5A00">${r.pend||''}</td><td class="num" style="font-weight:800;color:${r.left<0?'#C62828':r.left<=2?'#8A5A00':'#2E7D5B'}">${r.left}</td><td class="small" style="text-align:left;padding-left:8px">${Object.entries(r.other).map(([k,v])=>(LEAVE_T[k]||k)+' '+v+'일').join(' · ')||'-'}</td></tr>`).join('')}</table></div>
     ${rows.map(r=>r.list.length?`<details><summary class="small"><b>${esc(r.x.st.name)}</b> 휴가 내역 ${r.list.length}건</summary>${r.list.map(l=>`<div class="small num" style="padding:2px 0 2px 10px">${md(l.from)}${l.to&&l.to!==l.from?' ~ '+md(l.to):''} · ${LEAVE_T[l.type]||l.type} ${l.days}일 · ${l.status==='ok'?'승인':l.status==='pending'?'<b style="color:#8A5A00">대기</b>':'반려'}${l.reason?' · '+esc(l.reason):''}</div>`).join('')}</details>`:'').join('')}`:'<div class="small">코치 계정이 없어요.</div>');
-  $$('#lsTbl [data-lsi]').forEach(b=>b.onclick=()=>openStaff(L[+b.dataset.lsi]))}
+  $$('#lsTbl [data-lsi]').forEach(b=>b.onclick=()=>openStaff(L[+b.dataset.lsi]));$$('#lsTbl [data-lsp]').forEach(b=>b.onclick=()=>openPromo(L[+b.dataset.lsp]))}
 $('#lcPrev').onclick=()=>{const f=new Date((LC.mon||TODAY().slice(0,7))+'-01T00:00:00');f.setMonth(f.getMonth()-1);LC.mon=dstr(f).slice(0,7);renderLeaveCal()};
 $('#lcNext').onclick=()=>{const f=new Date((LC.mon||TODAY().slice(0,7))+'-01T00:00:00');f.setMonth(f.getMonth()+1);LC.mon=dstr(f).slice(0,7);renderLeaveCal()};
 $('#lsPrev').onclick=()=>{LC.yr=(LC.yr||+TODAY().slice(0,4))-1;renderLeaveCal()};$('#lsNext').onclick=()=>{LC.yr=(LC.yr||+TODAY().slice(0,4))+1;renderLeaveCal()};
