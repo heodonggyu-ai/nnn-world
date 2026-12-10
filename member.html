@@ -6099,6 +6099,8 @@ const md=d=>{const x=new Date(d+'T00:00:00');return`${x.getMonth()+1}월 ${x.get
 const mdw=d=>{const x=new Date(d+'T00:00:00');return`${x.getMonth()+1}월 ${x.getDate()}일(${'일월화수목금토'[x.getDay()]})`};
 function parsePlan(name){name=String(name||'');const mo=+(name.match(/(\d+)\s*개월/)||[])[1]||0;const wk=+(name.match(/주\s*(\d)\s*회/)||[])[1]||0;const pt=+(name.match(/PT\s*(\d+)\s*회/i)||[])[1]||0;
   return{months:mo||(pt?0:1),weekly:wk,pt}}
+/* 안내 문자용 기간: 처음 시작일이 아니라 이번에 새로 등록한 기간 (재등록으로 이어 붙인 경우 마지막 구간) */
+function memPeriodNow(mem){if(!mem||!mem.end)return'';const sg=Array.isArray(mem.segs)?mem.segs.filter(x=>x&&x.start&&x.end):[];const L=sg.length?sg[sg.length-1]:null;const st=L&&L.end===mem.end?L.start:(L&&L.start>mem.start?L.start:mem.start);return `${st} ~ ${mem.end}`}
 function planLabel(mem){if(!mem)return '';const a=[];if(mem.weekly)a.push(`주${mem.weekly}회${mem.free?" (요일 자유)":""}`);else if(mem.end)a.push('자유이용');if(mem.pt&&mem.pt.total)a.push(`PT ${mem.pt.total}회`);return a.join(' · ')}
 function memStatus(m){
   const mem=m&&m.mem;if(!mem||!mem.end)return{state:mem&&mem.pt&&mem.pt.total?'pt':'none'};
@@ -6826,7 +6828,7 @@ const tplOf=k=>((local.meta.tpl||{})[k]||'').trim()||TPL_DEFAULT[k];
 const remindCfg=()=>Object.assign({d7:true,d3:true,d2:true,d1:true,d0:true,after:true,rj7:true,rj14:true,rj30:true},local.meta.remind||{});
 function msgVars(m,pay,extra={}){const mem=m.mem||{};const st=memStatus(m);
   return{'이름':m.name||'','회원번호':String(m.id||''),'앱주소':appBase(),'약관주소':appBase()+'?terms=1','이용수칙':rulesTxt(),
-    '상품':mem.item||planLabel(mem)||'회원권','기간':mem.end?`${mem.start} ~ ${mem.end}`:(mem.pt&&mem.pt.total?`PT ${mem.pt.total}회`:'-'),
+    '상품':mem.item||planLabel(mem)||'회원권','기간':mem.end?memPeriodNow(mem):(mem.pt&&mem.pt.total?`PT ${mem.pt.total}회`:'-'),
     '요일':mem.weekly&&mem.free?`요일 자유 (한 주 ${mem.weekly}번까지)`:mem.weekly&&mem.days&&mem.days.length?`${daysTxt(mem.days)} (주${mem.weekly}회, 요일 고정)`:'자유 이용',
     '정지규정':mem.end?(holdPolicy(mem)?holdPolicy(mem).label:'불가 (3개월 이상 등록 시 가능)'):'해당 없음',
     '결제':pay?`${pay.amount?won(pay.amount):'-'} / ${payName(pay.method)||''} / ${pay.saleDate||String(pay.at||'').slice(0,10)}${pay._lk&&pay._lk.amt?` (+ ${lkCfg()[pay._lk.ty].name} ${won(pay._lk.amt)} 별도)`:''}`:m.legacy?'기존 등록분 (새로 결제된 것 아님)':'카운터 결제',
@@ -7208,7 +7210,7 @@ function fitLMS(text){
 const autoOn=()=>false; // 유료 대행사 없이 반자동(문자 앱·카톡 공유)으로 운영
 function kakaoVars(m,kind,pay){const mem=m.mem||{};const v={'#{이름}':m.name||''};
   if(kind==='welcome'){v['#{회원번호}']=String(m.id||'')}
-  if(kind==='pay'){v['#{상품}']=mem.item||planLabel(mem)||'회원권';v['#{기간}']=mem.end?`${mem.start} ~ ${mem.end}`:(mem.pt&&mem.pt.total?`PT ${mem.pt.total}회`:'-');
+  if(kind==='pay'){v['#{상품}']=mem.item||planLabel(mem)||'회원권';v['#{기간}']=mem.end?memPeriodNow(mem):(mem.pt&&mem.pt.total?`PT ${mem.pt.total}회`:'-');
     v['#{요일}']=mem.weekly&&mem.free?`요일 자유 (한 주 ${mem.weekly}번까지)`:mem.weekly&&mem.days&&mem.days.length?`${daysTxt(mem.days)} (주${mem.weekly}회, 요일 고정)`:'자유 이용 (요일 제한 없음)';
     v['#{정지규정}']=mem.end?(holdPolicy(mem)?holdPolicy(mem).label:'불가 (3개월 이상 등록 시 가능)'):'해당 없음';
     v['#{결제}']=pay?`${pay.amount?won(pay.amount):'-'} / ${payName(pay.method)||''} / ${pay.saleDate||String(pay.at||'').slice(0,10)}`:'카운터 결제'}
