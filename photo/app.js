@@ -46,6 +46,17 @@ const P={
  palette:'<path d="M12 3.5a8.5 8.5 0 100 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5h2.2a3.9 3.9 0 003.9-3.9C20.5 6.8 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1.2"/><circle cx="10.5" cy="7.3" r="1.2"/><circle cx="15" cy="7.6" r="1.2"/>',
  paw:'<circle cx="12" cy="15.5" r="3.8"/><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/><circle cx="9.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/>',
  glove:'<path d="M7 10V7a5 5 0 0110 0v5a6 6 0 01-6 6H9.5A3.5 3.5 0 016 14.5V12a2 2 0 012-2h3"/><path d="M8 18v2.5h8V17"/>',
+ umbrella:'<path d="M3.5 12a8.5 8.5 0 0117 0z"/><path d="M12 12v6.5a2 2 0 01-4 0"/><path d="M12 3.5V2.5"/>',
+ snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+ gate:'<path d="M3 8.5c3-1 6-2.5 9-4.5 3 2 6 3.5 9 4.5M5 8v12M19 8v12M3.5 12h17M9 12v8M15 12v8"/>',
+ ferris:'<circle cx="12" cy="10" r="6.5"/><circle cx="12" cy="10" r="1.2"/><path d="M12 3.5v13M5.5 10h13M7.4 5.4l9.2 9.2M16.6 5.4l-9.2 9.2M8.5 21l3.5-9.5 3.5 9.5"/>',
+ frame:'<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><rect x="7" y="8" width="10" height="8"/>',
+ tree:'<path d="M12 21v-5M7 16h10l-2.5-4h1.5L12 4l-4 8h1.5z"/>',
+ wave:'<path d="M2.5 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 3-2M2.5 19.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 3-2M8 10.5a4 4 0 018 0"/>',
+ walk:'<circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6.5 3 3V21M9 11.5l2.5-3.5 3 2 2.5 2M12 8l-2.5 5.5"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 3.5M16 6h3a3 3 0 01-3 3.5M12 13v4M8.5 20.5h7M9.5 17h5v3.5h-5z"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
 };
 const I=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 const CATI={sport:'glove',pet:'paw',night:'moon',basic:'compass',portrait:'user',people:'user',couple:'couple',travel:'plane',film:'film',master:'aperture',street:'city',land:'mountain',food:'fork'};
@@ -70,7 +81,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 document.body.insertAdjacentHTML('beforeend',`
 <main id="home"${C.tabsHome?' class="tabbed"':''}>
  <header class="top"><div class="brand">${C.logo}<span>${C.name}</span></div><div class="acts"><button class="ibtn" id="hFav" aria-label="즐겨찾기">${I('heart')}<span class="dot hidden"></span></button><button class="ibtn" id="hHelp" aria-label="사용법">${I('info')}</button></div></header>
- ${C.tabsHome?`<section class="view-home" data-v="home">
+ ${C.tabsHome?`<section class="view-home" data-v="home">${C.homeHTML?C.homeHTML(I)+'</section>':`
   <h2 class="sec first">무엇을 찍나요?</h2><p class="secsub">고르면 그 장면에 맞는 구도를 바로 보여줘요</p><div class="crow" id="crow"></div>
   <div class="vfc" id="goCam" role="button" tabindex="0" aria-label="카메라 켜기"><canvas id="vfCv" width="708" height="760"></canvas>
    <span class="dchip a">${I('spark')}장면: <b id="dScene"></b></span><span class="dchip b">추천 구도: <b id="dComp"></b></span><span class="dchip c">${I('palette')}<b id="dLook"></b></span>
@@ -78,7 +89,7 @@ document.body.insertAdjacentHTML('beforeend',`
   <section class="myfav" id="myFav"><div class="mfh"><h2 class="sec">${I('heart','fill')}내 즐겨찾기</h2><span class="secsub">누르면 바로 그걸로 찍어요</span></div>
    <div class="mfl">구도</div><div class="frow" id="favComp"></div><div class="mfl">색감</div><div class="frow" id="favLook"></div></section>
   <h2 class="sec">오늘의 색감</h2><p class="secsub">누르면 그 색감으로 카메라가 켜져요</p><div class="lrow" id="lrow"></div>
- </section>
+ </section>`}${Object.entries(C.views||{}).map(([k,v])=>`<section class="view-${k} hidden" data-v="${k}">${v(I)}</section>`).join('')}
  <section class="view-looks hidden" data-v="looks"><h2 class="sec">색감 ${window.LOOKS?LOOKS.list.filter(l=>l.id!=='none').length:''}종</h2><p class="secsub">누르면 그 색감으로 카메라가 켜져요. 농도는 카메라에서 조절해요</p><div class="cchips light" id="lgG"></div><div class="lgrid" id="lgL"></div></section>
  <section class="view-edit hidden" data-v="edit"><h2 class="sec">사진 편집</h2><p class="secsub">사진첩 사진을 골라 색감·자르기·지우기·AI 인물 편집을 해요</p>
   <div class="ebig"><canvas id="eCv" width="708" height="520"></canvas><span class="dsplit"><i>원본</i><i>보정</i></span></div>
@@ -102,7 +113,7 @@ document.body.insertAdjacentHTML('beforeend',`
  <p class="foot">${C.foot||'샘플 그림은 각 촬영 기법을 설명하려고 직접 그린 일러스트예요.'}</p>
  ${C.tabsHome?'</div>':''}
 </main>
-${C.tabsHome?`<nav class="ftab" id="ftab">${[['home','home','홈'],['refs','grid','구도'],['cam','camera',''],['looks','palette','색감'],['edit','image','보정']].map(([k,ic,n])=>k==='cam'?`<button class="cm" data-t="cam" aria-label="카메라 켜기">${I('camera')}</button>`:`<button data-t="${k}"${k==='home'?' class="on"':''}>${I(ic)}<span>${n}</span></button>`).join('')}</nav>`:''}
+${C.tabsHome?`<nav class="ftab" id="ftab">${(C.tabs||[['home','home','홈'],['refs','grid','구도'],['cam','camera',''],['looks','palette','색감'],['edit','image','보정']]).map(([k,ic,n])=>k==='cam'?`<button class="cm" data-t="cam" aria-label="카메라 켜기">${I('camera')}</button>`:`<button data-t="${k}"${k==='home'?' class="on"':''}>${I(ic)}<span>${n}</span></button>`).join('')}</nav>`:''}
 ${C.dock?`<div class="dock" id="dock"><button class="btn pri" id="dCam">${I('camera')}${C.heroCTA||'카메라 켜기'}</button>${C.photoAnalyze!==false?`<button class="btn glass" id="dPhoto" aria-label="사진 분석">${I('image')}</button>`:''}</div>`:''}
 <section id="cam" class="hidden" aria-label="촬영">
  <div class="ctop"><button class="cbtn" id="cBack" aria-label="홈으로">${I('back')}</button><button class="gpick" id="cPick"><em id="cAuto" class="hidden">자동</em><span id="cName"></span>${I('chev')}</button><button class="cbtn" id="cFav" aria-label="이 구도 즐겨찾기">${I('heart')}</button><button class="cbtn" id="cAspect">3:4</button><button class="cbtn" id="cInfo" aria-label="촬영 방법">${I('info')}</button></div>
@@ -135,29 +146,30 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 
 /* ---------- 홈: 히어로 ---------- */
 if(C.tabsHome)(function(){const P=()=>C.startPool?C.startPool():null;
-  const D=C.demos.filter(d=>BY[d.id]),d=D[Math.floor(Math.random()*D.length)],cv=$('#vfCv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,k=Math.max(W/300,H/400);
+  if($('#vfCv')){const D=C.demos.filter(d=>BY[d.id]),d=D[Math.floor(Math.random()*D.length)],cv=$('#vfCv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,k=Math.max(W/300,H/400);
   const paintDemo=()=>{const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d');x.setTransform(k,0,0,k,(W-300*k)/2,-(400*k-H)*.2);PC.drawThumb(d.id,x,300,400,{guide:true});
   let o=t;try{if(window.LOOKS)o=LOOKS.apply(t,d.look,.9)}catch(e){}c.drawImage(o,0,0)};paintDemo();
   $('#dScene').textContent=d.scene;$('#dComp').textContent=BY[d.id].name;$('#dLook').textContent=window.LOOKS&&LOOKS.byId[d.look]?LOOKS.byId[d.look].name:'';
   $('.vfa').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;e.stopPropagation();const g=b.dataset.go;if(g==='auto')openCam(P());else if(g==='look')openCam(P(),{look:1});else openCam(P(),{photo:1})};
+  window._paintDemo=paintDemo;window._demoId=d.id;}
   /* 분류 줄 */
-  const cov=k=>{const pre=((C.catGrid||{}).covers||{})[k];return pre&&BY[pre]?pre:ITEMS.find(i=>i.cat===k).id};
+  if($('#crow')){const cov=k=>{const pre=((C.catGrid||{}).covers||{})[k];return pre&&BY[pre]?pre:ITEMS.find(i=>i.cat===k).id};
   $('#crow').innerHTML=CATS.map(k=>`<button class="ct" data-c="${k}"><span class="cti"><img data-id="${cov(k)}" data-plain="1" alt=""></span><b>${k==='basic'?'기본':PC.cats[k]}</b></button>`).join('');$$('#crow img[data-id]').forEach(i=>io.observe(i));
-  $('#crow').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;LS.set('cat',cat);q='';$('#q').value='';renderTabs();renderGrid();showV('refs');setTimeout(()=>{const t=$('#gSub').previousElementSibling;scrollTo({top:t.getBoundingClientRect().top+scrollY-8})},30)};
+  $('#crow').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;LS.set('cat',cat);q='';$('#q').value='';renderTabs();renderGrid();showV('refs');setTimeout(()=>{const t=$('#gSub').previousElementSibling;scrollTo({top:t.getBoundingClientRect().top+scrollY-8})},30)}};
   /* 색감 견본 */
   if(window.LOOKS){const TH={},LS_ID=C.lookSample||'st_cafe_hand',ED_ID=C.editSample||'st_lake_mirror';const mkTH=()=>{const s=document.createElement('canvas');s.width=150;s.height=200;PC.drawThumb(LS_ID,s.getContext('2d'),150,200,{guide:false});LOOKS.list.forEach(l=>{try{TH[l.id]=LOOKS.apply(s,l.id,1).toDataURL('image/jpeg',.82)}catch(e){}})};mkTH();
     const card=l=>`<button class="lk-c" data-lk="${l.id}"><span class="lki"><img src="${TH[l.id]||''}" alt=""><span class="lfb${lfavs.has(l.id)?' on':''}" data-lf="${l.id}" role="button" aria-label="색감 즐겨찾기">${I('heart',lfavs.has(l.id)?'fill':'')}</span></span><b>${l.name}</b><small>${l.d||''}</small></button>`;
-    $('#lrow').innerHTML=(C.todayLooks||['fuji_cneg','kodak_portra','teal_orange','leica_mono','wkw','kodak_gold']).filter(i=>LOOKS.byId[i]).map(i=>card(LOOKS.byId[i])).join('');
+    if($('#lrow'))$('#lrow').innerHTML=(C.todayLooks||['fuji_cneg','kodak_portra','teal_orange','leica_mono','wkw','kodak_gold']).filter(i=>LOOKS.byId[i]).map(i=>card(LOOKS.byId[i])).join('');
     let lg='film';const paintL=()=>{$('#lgG').innerHTML=Object.entries(LOOKS.groups).map(([k,n])=>`<button class="cc${lg===k?' on':''}" data-lg="${k}">${n}</button>`).join('');$('#lgL').innerHTML=LOOKS.list.filter(l=>l.g===lg&&l.id!=='none').map(card).join('')};paintL();
     $('#lgG').onclick=e=>{const b=e.target.closest('[data-lg]');if(b){lg=b.dataset.lg;paintL()}};
-    const pickL=e=>{const hf=e.target.closest('[data-lf]');if(hf){e.stopPropagation();toggleLF(hf.dataset.lf);$$(`[data-lf="${hf.dataset.lf}"]`).forEach(x=>{x.classList.toggle('on',lfavs.has(hf.dataset.lf));x.innerHTML=I('heart',lfavs.has(hf.dataset.lf)?'fill':'')});return}const b=e.target.closest('[data-lk]');if(!b)return;look=b.dataset.lk;LS.set('look',look);if(lookStr<.3){lookStr=1;LS.set('lookStr',1)}toast(LOOKS.byId[look].name+' 색감으로 찍어요');openCam(P())};$('#lrow').onclick=pickL;$('#lgL').onclick=pickL;window._lookCard=card;window._pickL=pickL;
+    const pickL=e=>{const hf=e.target.closest('[data-lf]');if(hf){e.stopPropagation();toggleLF(hf.dataset.lf);$$(`[data-lf="${hf.dataset.lf}"]`).forEach(x=>{x.classList.toggle('on',lfavs.has(hf.dataset.lf));x.innerHTML=I('heart',lfavs.has(hf.dataset.lf)?'fill':'')});return}const b=e.target.closest('[data-lk]');if(!b)return;look=b.dataset.lk;LS.set('look',look);if(lookStr<.3){lookStr=1;LS.set('lookStr',1)}toast(LOOKS.byId[look].name+' 색감으로 찍어요');openCam(P())};if($('#lrow'))$('#lrow').onclick=pickL;$('#lgL').onclick=pickL;window._lookCard=card;window._pickL=pickL;
     /* 보정 탭 그림 */
     const paintEdit=()=>{const e2=$('#eCv'),ec=e2.getContext('2d'),et=document.createElement('canvas');et.width=e2.width;et.height=e2.height;const ex=et.getContext('2d'),kk=Math.max(et.width/300,et.height/400);ex.setTransform(kk,0,0,kk,(et.width-300*kk)/2,-(400*kk-et.height)*.25);PC.drawThumb(ED_ID,ex,300,400,{guide:false});
     ec.drawImage(et,0,0);try{const eo=LOOKS.apply(et,'kodak_portra',1);ec.drawImage(eo,e2.width/2,0,e2.width/2,e2.height,e2.width/2,0,e2.width/2,e2.height)}catch(e){}};paintEdit();
-    let rt=null;window._homePhoto=id=>{if(![d.id,LS_ID,ED_ID].includes(id))return;clearTimeout(rt);rt=setTimeout(()=>{paintDemo();if(id===LS_ID){mkTH();$$('#lrow [data-lk] img,#lgL [data-lk] img').forEach(im=>{const b=im.closest('[data-lk]');if(TH[b.dataset.lk])im.src=TH[b.dataset.lk]})}if(id===ED_ID)paintEdit()},120)};}
+    let rt=null;window._homePhoto=id=>{if(![window._demoId,LS_ID,ED_ID].includes(id))return;clearTimeout(rt);rt=setTimeout(()=>{window._paintDemo&&window._paintDemo();if(id===LS_ID){mkTH();$$('#lrow [data-lk] img,#lgL [data-lk] img').forEach(im=>{const b=im.closest('[data-lk]');if(TH[b.dataset.lk])im.src=TH[b.dataset.lk]})}if(id===ED_ID)paintEdit()},120)};}
   let eTool=null;$('#ePick').onclick=()=>{eTool=null;$('#file2').click()};$('#eTools').onclick=e=>{const b=e.target.closest('[data-et]');if(b){eTool=b.dataset.et;$('#file2').click()}};$('#eAna').onclick=()=>openCam(P(),{photo:1});
   $('#file2').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,eTool)};
-  renderMyFav();$('#myFav').onclick=e=>{const g=e.target.closest('[data-go]');if(g){showV(g.dataset.go);return}const c=e.target.closest('[data-fc]');if(c){const {f,u}=myCompIds();openCam({ids:[...f,...u],first:c.dataset.fc,tab:'fav'});return}if(e.target.closest('#favLook')&&window._pickL)window._pickL(e)};
+  renderMyFav();if($('#myFav'))$('#myFav').onclick=e=>{const g=e.target.closest('[data-go]');if(g){showV(g.dataset.go);return}const c=e.target.closest('[data-fc]');if(c){const {f,u}=myCompIds();openCam({ids:[...f,...u],first:c.dataset.fc,tab:'fav'});return}if(e.target.closest('#favLook')&&window._pickL)window._pickL(e)};
   $('#ftab').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;if(t==='cam'){openCam(P());return}showV(t)};
 })();
 if(C.features)(function demo(){const D=C.demos.filter(d=>BY[d.id]),d=D[Math.floor(Math.random()*D.length)],cv=$('#demoCv'),c=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/300;
@@ -176,7 +188,7 @@ if(C.features)(function demo(){const D=C.demos.filter(d=>BY[d.id]),d=D[Math.floo
   $('#file2').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0)}})();
 else (function hero(){const ids=(C.heroIds||['st_back_walk']).filter(i=>BY[i]),id=ids[Math.floor(Math.random()*ids.length)];const cv=$('#heroCv'),c=cv.getContext('2d');
   c.scale(2,1.95);PC.drawThumb(id,c,300,400,{guide:false});$('#heroTag').textContent='예시 · '+BY[id].name})();
-$('#goCam').onclick=()=>openCam(C.startPool?C.startPool():null);$('#goCam').onkeydown=e=>{if(e.key==='Enter')$('#goCam').click()};
+if($('#goCam')){$('#goCam').onclick=()=>openCam(C.startPool?C.startPool():null);$('#goCam').onkeydown=e=>{if(e.key==='Enter')$('#goCam').click()}}
 $('#dCam')&&($('#dCam').onclick=()=>openCam(C.startPool?C.startPool():null));
 $('#dPhoto')&&($('#dPhoto').onclick=()=>openCam(C.startPool?C.startPool():null,{photo:1}));
 $('#goPhoto')&&($('#goPhoto').onclick=()=>{openCam(C.startPool?C.startPool():null,{photo:1})});
@@ -341,11 +353,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
 $('#shutter').onclick=async()=>{if(S.mode==='still'){$('#file').click();return}if(S.mode!=='live'||!vid.videoWidth){startCam();return}if(busy)return;busy=true;
   try{if(timer){const ce=$('#count');ce.classList.remove('hidden');for(let n=timer;n>0;n--){ce.textContent=n;await sleep(1000)}ce.classList.add('hidden')}
     shots=[];origs=[];for(let i=0;i<burst;i++){$('#shotN').textContent=burst>1?i+1:'';$('#flash').animate([{opacity:.55},{opacity:0}],{duration:180});shots.push(await grab());if(i<burst-1)await sleep(240)}$('#shotN').textContent='';
-    USE.c[active]=(USE.c[active]||0)+1;if(look!=='none')USE.l[look]=(USE.l[look]||0)+1;LS.set('use',USE);const u=URL.createObjectURL(shots[shots.length-1]);$('#cLast').innerHTML=`<img src="${u}" alt="">`;showShots()}finally{busy=false}};
+    USE.c[active]=(USE.c[active]||0)+1;if(look!=='none')USE.l[look]=(USE.l[look]||0)+1;LS.set('use',USE);try{C.onShot&&C.onShot(session,active,shots.length)}catch(e){}const u=URL.createObjectURL(shots[shots.length-1]);$('#cLast').innerHTML=`<img src="${u}" alt="">`;showShots()}finally{busy=false}};
 $('#cLast').onclick=()=>{shots.length?showShots():$('#file').click()};
-function saveFiles(files){try{if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files}).catch(()=>{})}catch(e){}files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});toast('저장했어요')}
+const NATIVE=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.savePhoto;
+function saveFiles(files){if(NATIVE){Promise.all(files.map(f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}))).then(urls=>{urls.forEach(u=>NATIVE.postMessage(u));toast(files.length>1?`사진첩에 ${files.length}장 저장했어요`:'사진첩에 저장했어요');try{C.onSave&&C.onSave(files.length)}catch(e){}});return}try{C.onSave&&C.onSave(files.length)}catch(e){}try{if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files}).catch(()=>{})}catch(e){}files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});toast('저장했어요')}
 function showShots(){const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-'),files=shots.map((b,i)=>new File([b],`${C.filePrefix||'photo'}-${ts}-${i+1}.jpg`,{type:'image/jpeg'}));
-  openSheet(shots.length>1?`찍은 사진 ${shots.length}장`:'찍은 사진',`<div class="shots">${shots.map((b,i)=>`<figure><img id="sh${i}" alt="찍은 사진 ${i+1}">${LK&&origs[i]?`<button class="lk" data-e="${i}">${I('palette')}편집</button>`:''}<button data-s="${i}">${I('download')}저장</button></figure>`).join('')}</div><p class="note">아이폰은 저장을 누른 뒤 아래 메뉴에서 ‘이미지 저장’을 고르면 사진첩에 들어가요. 안드로이드는 갤러리에 바로 저장돼요.${C.reviewTip?'<br>'+C.reviewTip:''}</p>`,
+  openSheet(shots.length>1?`찍은 사진 ${shots.length}장`:'찍은 사진',`<div class="shots">${shots.map((b,i)=>`<figure><img id="sh${i}" alt="찍은 사진 ${i+1}">${LK&&origs[i]?`<button class="lk" data-e="${i}">${I('palette')}편집</button>`:''}<button data-s="${i}">${I('download')}저장</button></figure>`).join('')}</div><p class="note">${NATIVE?'저장을 누르면 사진첩에 바로 들어가요.':'아이폰은 저장을 누른 뒤 아래 메뉴에서 ‘이미지 저장’을 고르면 사진첩에 들어가요. 안드로이드는 갤러리에 바로 저장돼요.'}${C.reviewTip?'<br>'+C.reviewTip:''}</p>`,
    `<button class="btn pri wide" id="saveAll">${I('download')}${shots.length>1?'전부 사진첩에 저장':'사진첩에 저장'}</button>`,{dark:true});
   shots.forEach((b,i)=>{const fr=new FileReader();fr.onload=()=>{const im=$('#sh'+i);if(im)im.src=fr.result};fr.readAsDataURL(b)});
   $('#shB').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){openEditor(+ed.dataset.e);return}const b=e.target.closest('[data-s]');if(b)saveFiles([files[+b.dataset.s]])};$('#saveAll').onclick=()=>saveFiles(files)}
@@ -379,5 +392,6 @@ function openEditor(i,tool){const o=origs[i];if(!o)return;if(!window.PhotoEditor
   PhotoEditor.init({I,toast,LOOKS,PC,lookChips,lookThumbs,adjPanel,lookCtx});hideSheetSilently();
   PhotoEditor.open({blob:o.b,look:o.look,str:o.str,adj:o.adj,tool,onCancel:()=>showShots(),onSave:(blob,base,st)=>{shots[i]=blob;origs[i]={b:base,look:st.look,str:st.str,adj:st.adj};toast('편집을 저장했어요');showShots()}})}
 function Renderer2(cv){return new LOOKS.Renderer(cv)}
-window.APP={openSheet,closeSheet,openCam,openDetail,I,toast,BY};
+window.APP={openSheet,closeSheet,openCam,openDetail,I,toast,BY,showV,thumbURL,io,LS,favs,toggleFav,openEditor:(f,tool)=>{shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)},pickPhoto:tool=>{const inp=$('#file2');inp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)};inp.click()}};
+try{C.homeInit&&C.homeInit(window.APP)}catch(e){console.error(e)}
 })();

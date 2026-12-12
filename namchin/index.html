@@ -3,131 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFF1F3">
+<meta name="theme-color" content="#F4F3F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="인생샷 남친">
+<meta name="apple-mobile-web-app-title" content="똥손탈출">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../photo/app.css?v=20261125a">
-<title>인생샷 남친 — 여자친구·아내 사진 가이드</title>
-<style>
-.ng{border-radius:20px;background:var(--bg);padding:14px;margin-bottom:14px}
-.ng h4{margin:0 0 4px;font-size:16px;font-weight:800;letter-spacing:-.02em}
-.ng p{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:var(--sub)}
-.ng .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ng figure{margin:0}
-.ng canvas{width:100%;aspect-ratio:3/4;display:block;border-radius:14px;border:3px solid}
-.ng .bad canvas{border-color:#FF5A6E}.ng .good canvas{border-color:#2FC77A}
-.ng figcaption{font-size:12.5px;font-weight:700;margin-top:6px;line-height:1.4;display:flex;gap:4px;align-items:flex-start}
-.ng .bad figcaption{color:#E0364D}.ng .good figcaption{color:#1E9E5E}
-.ng figcaption .ic{width:15px;height:15px;flex:none;margin-top:1px}
-.ck{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--bg);margin-bottom:8px;cursor:pointer}
-.ck input{appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);background:var(--card);flex:none;margin:0;display:grid;place-items:center}
-.ck input:checked{background:var(--accent);border-color:var(--accent)}
-.ck input:checked::after{content:"";width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.ck b{display:block;font-size:15px;margin-bottom:3px}
-.ck small{color:var(--sub);font-size:13px;line-height:1.5}
-.mini{position:relative;width:60px;height:80px;border-radius:10px;overflow:hidden;border:2.5px solid;display:block}
-.mini canvas{width:100%;height:100%;display:block}
-.mini.bad{border-color:#FF5A6E;transform:rotate(-5deg)}.mini.good{border-color:#2FC77A;transform:rotate(4deg) translateY(-4px)}
-.mini i{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#fff}
-.mini.bad i{background:#FF5A6E}.mini.good i{background:#2FC77A}
-.ckdone{text-align:center;font-weight:800;margin:14px 0 4px}
-</style>
+<link rel="stylesheet" href="../photo/app.css?v=20261212a">
+<link rel="stylesheet" href="../photo/gudo.css?v=20261212a">
+<link rel="stylesheet" href="ddong.css?v=20261212a">
+<title>똥손탈출 — 여자친구·아내 사진 잘 찍는 법</title>
 </head>
 <body>
-<script src="../photo/kit.js?v=20261125a"></script>
-<script src="../photo/styles.js?v=20261125a"></script>
-<script src="../photo/styles2.js?v=20261125a"></script>
-<script src="../photo/styles3.js?v=20261125a"></script>
-<script src="../photo/photos.js?v=20261125a"></script>
-<script src="../photo/looks.js?v=20261125a"></script>
-<script src="../photo/looks2.js?v=20261125a"></script>
-<script src="../photo/core.js?v=20261125a"></script>
+<script src="../photo/kit.js?v=20261212a"></script>
+<script src="../photo/styles.js?v=20261212a"></script>
+<script src="../photo/styles2.js?v=20261212a"></script>
+<script src="../photo/styles3.js?v=20261212a"></script>
+<script src="../photo/photos.js?v=20261212a"></script>
+<script src="../photo/looks.js?v=20261212a"></script>
+<script src="../photo/looks2.js?v=20261212a"></script>
+<script src="../photo/core.js?v=20261212a"></script>
 <script>
 (function(){
 const K=KIT,O=K.ops,GF={col:'#f3e6ea',pants:'#5a6b8c',hair:'#3a2418',long:1,smile:1};
+/* ---------- 사진 (Unsplash 라이선스, 앱에서는 함께 묶인 파일을 씀) ---------- */
+const PH=(pid,w=480,h=640)=>window.DDONG_NATIVE?`img/${pid}.jpg`:`https://images.unsplash.com/${pid}?w=${w}&h=${h}&fit=crop&q=72&auto=format`;
+
+/* ---------- 남친 사진학원: 잘못 찍은 사진 ↔ 고친 사진 ---------- */
 const street=(c,w,h)=>O.wall(c,w,h,'#ece4d8',.8,'#b3a592'),soft=(c,w,h)=>O.studio(c,w,h,'#f3dfe6'),
   travel=(c,w,h)=>{O.sky(c,w,h,{t:'day',to:1/3});O.peak(c,w,h,.62,.12,.35,'#6b7e96');O.sea(c,w,h,1/3,.6);O.ground(c,w,h,.6,'grass')},sun=(c,w,h)=>{O.sky(c,w,h,{t:'golden',sun:[.5,.4,.6,.14]})};
 const fig=(c,w,h,x,fy,hh,o)=>K.person(c,w*x,h*fy,h*hh,Object.assign({},GF,o||{}));
 const squash=(c,w,h,f)=>{c.save();c.translate(w*.5,h*.98);c.scale(1.12,.74);c.translate(-w*.5,-h*.98);f();c.restore()};
+const widen=(c,w,h,f)=>{c.save();c.translate(w*.5,h*.4);c.scale(1.28,1);c.translate(-w*.5,-h*.4);f();c.restore()};
 const NG=[
- {t:'위에서 내려찍기',p:'남자 키 높이에서 찍으면 머리는 크고 다리는 짧아져요. 폰을 무릎 높이로 내리세요.',
-  bad:(c,w,h)=>{street(c,w,h);squash(c,w,h,()=>fig(c,w,h,.5,.98,.92))},bl:'서서 위에서 — 다리가 짧아 보여요',
-  good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,.97,.9)},gl:'무릎 높이에서 — 다리가 길어 보여요'},
+ {t:'위에서 내려찍기',p:'남자 눈높이에서 찍으면 머리는 크고 다리는 짧아져요. 폰을 무릎 높이로 내리세요.',
+  bad:(c,w,h)=>{street(c,w,h);squash(c,w,h,()=>fig(c,w,h,.5,.98,.92))},bl:'서서 위에서: 다리가 짧아 보여요',
+  good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,.97,.9)},gl:'무릎 높이에서: 다리가 길어 보여요'},
  {t:'발 잘라먹기',p:'전신은 발끝까지가 기본이에요. 발목이 잘리면 키가 작아 보여요.',
   bad:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,1.1,.95)},bl:'발목에서 잘렸어요',good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,.95,.86)},gl:'발끝을 화면 아래에 붙이기'},
- {t:'머리 위가 휑해요',p:'얼굴을 화면 가운데 두면 머리 위가 텅 비어요. 눈은 위 1/3 선에 맞추세요.',
-  bad:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.55,1.0)},bl:'얼굴이 아래로 처졌어요',good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'눈은 위 1/3 선에'},
+ {t:'머리 위가 휑해요',p:'얼굴을 화면 가운데 두면 머리 위가 텅 비어요. 눈은 위쪽 1/3 선에 맞추세요.',
+  bad:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.55,1.0)},bl:'얼굴이 아래로 처졌어요',good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'눈은 위쪽 1/3 선에'},
  {t:'관절에서 자르기',p:'무릎·허리·발목에서 자르면 몸이 잘린 느낌이 나요. 허벅지 중간에서 자르세요.',
   bad:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,1.25,1.05)},bl:'무릎에서 딱 잘렸어요',good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,1.45,1.35)},gl:'허벅지 중간에서 자르기'},
- {t:'여행지 정가운데에 크게',p:'사람을 크게 가운데 두면 어디 갔는지 모르는 사진이 돼요. 1/3 선에 작게, 배경을 크게.',
-  bad:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,1.02,.88)},bl:'배경을 다 가렸어요',good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,1/3,.9,.36)},gl:'1/3 선에 작게 · 배경 살리기'},
- {t:'기울어진 수평선',p:'바다·건물이 기울면 아무리 예뻐도 어색해요. 수평계가 초록일 때 찍으세요.',
+ {t:'여행지에서 정가운데 크게',p:'사람을 크게 가운데 두면 어디 갔는지 모르는 사진이 돼요. 1/3 선에 작게, 배경은 크게.',
+  bad:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,1.02,.88)},bl:'배경을 다 가렸어요',good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,1/3,.9,.36)},gl:'1/3 선에 작게, 배경 살리기'},
+ {t:'기울어진 수평선',p:'바다·건물이 기울면 아무리 예뻐도 어색해요. 수평계가 초록색일 때 찍으세요.',
   bad:(c,w,h)=>{c.save();c.translate(w/2,h/2);c.rotate(.12);c.scale(1.22,1.22);c.translate(-w/2,-h/2);travel(c,w,h);fig(c,w,h,1/3,.9,.36);c.restore()},bl:'수평이 기울었어요',
   good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,1/3,.9,.36)},gl:'수평 맞추기'},
- {t:'역광에 얼굴이 시커멓게',p:'해를 등지면 얼굴이 어두워져요. 화면의 얼굴을 탭해서 밝기를 올리거나, 그녀가 빛을 보게 돌려 세우세요.',
-  bad:(c,w,h)=>{sun(c,w,h);fig(c,w,h,.5,1.42,1.25,{sil:'#2a2024'})},bl:'얼굴이 안 보여요',good:(c,w,h)=>{sun(c,w,h);K.rect(c,0,0,w,h,'rgba(255,255,255,.2)');fig(c,w,h,.5,1.42,1.25)},gl:'얼굴 탭 → 밝기 올리기'},
+ {t:'역광에 얼굴이 새까매요',p:'해를 등지면 얼굴이 어두워져요. 화면에서 얼굴을 탭해 밝기를 올리거나, 그녀가 빛을 보게 돌려 세우세요.',
+  bad:(c,w,h)=>{sun(c,w,h);fig(c,w,h,.5,1.42,1.25,{sil:'#2a2024'})},bl:'얼굴이 안 보여요',good:(c,w,h)=>{sun(c,w,h);K.rect(c,0,0,w,h,'rgba(255,255,255,.2)');fig(c,w,h,.5,1.42,1.25)},gl:'얼굴 탭해서 밝기 올리기'},
+ {t:'1x로 바짝 다가가기',p:'기본 렌즈(1x)로 가까이 가면 얼굴이 넓적하고 코가 커 보여요. 두 걸음 물러나서 2x로 찍으세요.',
+  bad:(c,w,h)=>{soft(c,w,h);widen(c,w,h,()=>fig(c,w,h,.5,1.5,1.32))},bl:'얼굴이 넓적해졌어요',good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'물러나서 2x 줌'},
+ {t:'머리에서 전봇대가 솟아요',p:'머리 바로 뒤에 기둥·나무·간판이 있으면 머리에 뭔가 꽂힌 것처럼 보여요. 한 걸음 옆으로 옮기세요.',
+  bad:(c,w,h)=>{street(c,w,h);K.rect(c,w*.47,0,w*.06,h,'#6f6658');fig(c,w,h,.5,.97,.9)},bl:'머리 위로 기둥이 솟았어요',
+  good:(c,w,h)=>{street(c,w,h);K.rect(c,w*.84,0,w*.06,h,'#6f6658');fig(c,w,h,.42,.97,.9)},gl:'한 걸음 옆으로, 기둥은 비켜서'},
+ {t:'수평선이 목을 지나가요',p:'바다·지평선이 목이나 머리를 가로지르면 목이 잘린 것처럼 보여요. 수평선은 허리 아래나 머리 위로.',
+  bad:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,1.18,.98)},bl:'수평선이 목을 지나가요',good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,.97,.56)},gl:'수평선은 머리 위로'},
+ {t:'배경이 너무 어수선해요',p:'뒤에 사람·간판·물건이 많으면 그녀가 안 보여요. 단색 벽이나 하늘 쪽으로 방향을 바꾸세요.',
+  bad:(c,w,h)=>{street(c,w,h);[['#d65a5a',.05,.1,.22,.18],['#4d7fc4',.7,.05,.26,.22],['#e3b23c',.08,.5,.18,.3],['#6aa86a',.74,.42,.2,.35],['#9b6bbf',.3,.02,.14,.12]].forEach(([col,x,y,ww,hh])=>K.rect(c,w*x,h*y,w*ww,h*hh,col));fig(c,w,h,.5,.97,.88)},bl:'눈이 어디로 갈지 몰라요',
+  good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,.97,.88)},gl:'깔끔한 배경 앞에서'},
+ {t:'밤에 정면 플래시',p:'정면 플래시는 얼굴은 하얗게 날리고 배경은 시커멓게 만들어요. 플래시는 끄고 간판·가로등 불빛을 얼굴 쪽에 두세요.',
+  bad:(c,w,h)=>{K.rect(c,0,0,w,h,'#121218');fig(c,w,h,.5,1.42,1.25);K.rect(c,w*.22,h*.08,w*.56,h*.92,'rgba(255,255,255,.34)')},bl:'얼굴은 하얗고 배경은 까매요',
+  good:(c,w,h)=>{K.rect(c,0,0,w,h,'#2a2238');K.rect(c,0,0,w*.5,h,'rgba(255,160,90,.22)');fig(c,w,h,.5,1.42,1.25)},gl:'플래시 끄고 불빛 쪽으로'},
+ {t:'셀카를 아래에서',p:'폰을 턱 아래에서 들면 턱과 콧구멍이 커 보여요. 폰을 눈보다 살짝 위에 두고 턱은 살짝 당기세요.',
+  bad:(c,w,h)=>{soft(c,w,h);c.save();c.translate(w*.5,h*.2);c.scale(1.12,.86);c.translate(-w*.5,-h*.2);fig(c,w,h,.5,1.5,1.3);c.restore()},bl:'아래에서: 턱이 커 보여요',
+  good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'눈보다 살짝 위에서'},
 ];
-const CK=[['렌즈 닦기','옷에 한 번 쓱. 뿌연 사진의 대부분은 지문이에요.'],['카메라 격자 켜기','아이폰: 설정 → 카메라 → 격자 / 갤럭시: 카메라 → 설정 → 수직/수평 안내선'],['2x 줌으로 찍기','1x로 가까이 가면 얼굴이 넓어져요. 한두 걸음 물러나서 2x로 찍으세요.'],
- ['폰 높이 정하기','전신은 무릎 높이, 상반신은 가슴 높이, 얼굴은 눈높이. 내 눈높이에서 내려찍지 않기.'],['얼굴 탭해서 초점·밝기','화면에서 그녀 얼굴을 탭 → 초점 맞추고 밝기를 살짝 올리기.'],['한 장만 찍지 않기','최소 20장. 연사로 찍고 고르세요. 좋은 표정은 찍는 사이사이에 나와요.'],
- ['말 걸면서 찍기','"하나 둘 셋" 대신 대화하면서. 웃긴 얘기 하나 준비하기.'],['찍고 바로 보여주기','"어떤 게 제일 맘에 들어?" 하고 고르게 해주면 다음 사진도 협조적이에요.']];
-const LSK='namchin:ck';
+const CK=[['렌즈 닦기','옷에 한 번 쓱. 뿌연 사진은 대부분 지문 때문이에요.'],['격자 켜기','이 앱 카메라는 기본으로 켜져 있어요. 기본 카메라도 설정 → 카메라 → 격자.'],['2x 줌으로 찍기','1x로 가까이 가면 얼굴이 넓어져요. 한두 걸음 물러나서 2x로.'],
+ ['폰 높이 정하기','전신은 무릎, 상반신은 가슴, 얼굴은 눈높이. 내 눈높이에서 내려찍지 않기.'],['얼굴 탭해서 초점·밝기','화면에서 그녀 얼굴을 탭해 초점을 맞추고 밝기를 살짝 올리기.'],['한 장만 찍지 않기','최소 20장. 연사로 찍고 고르세요. 좋은 표정은 찍는 사이사이에 나와요.'],
+ ['말 걸면서 찍기','"하나 둘 셋" 대신 대화하면서. 웃긴 얘기 하나 준비하기.'],['찍고 바로 보여주기','"어떤 게 제일 맘에 들어?" 하고 고르게 하면 다음 사진도 협조적이에요.']];
+
+/* ---------- 장소 16곳 ---------- */
+const SC=[
+ {id:'cafe',ph:['photo-1559076294-ad5d97e1e7c4','Krisztina Papp'],cover:'st_window_outside',icon:'cafe',name:'카페',sub:'창가 자리 일상',g:['off','close','half','st_laugh_cover','st_coffee_walk','st_window_outside','st_detail_hands','st_cafe45'],auto:1,
+  m:['창밖 한번 봐줘','컵 두 손으로 잡고 나 봐줘','빨대 물고 딴 데 봐','턱 괴고 살짝 웃어봐'],t:['창가 자리가 최고의 조명이에요. 그녀가 창을 바라보게 앉히세요','테이블 위 컵·디저트를 화면 아래에 살짝 걸치기','다른 손님이 얼굴 뒤에 겹치지 않게 한 걸음 옆으로']},
+ {id:'ootd',ph:['photo-1548094775-c38d9f9c7da9','Yoab Anderson'],cover:'st_low_long',icon:'shirt',name:'전신 OOTD',sub:'다리 길게',g:['full','half','st_low_long','st_wall_lean','st_coat_walk','st_crouch_street','st_mirror_selfie','st_wide_hip','st_hair_flip'],auto:1,
+  m:['나 쪽으로 천천히 걸어와봐','한 발 앞으로 내밀어줘','한쪽 다리에 체중 실어봐','가방 끈 잡고 아래 봐줘'],t:['폰을 무릎 높이로! 쪼그려 앉아서 찍으면 다리가 길어 보여요','발끝은 화면 맨 아래에, 머리 위는 조금만','걷는 장면은 연사로 찍어요. 다리가 벌어진 순간이 예뻐요']},
+ {id:'travel',ph:['photo-1534430224470-f52e596ced9f','Juliana Malta'],cover:'st_follow_me',icon:'plane',name:'여행 명소',sub:'배경도 그녀도',g:['travel','st_landmark_split','st_back_view_vista','st_back_walk','st_look_back','st_follow_me','st_alley_life','st_tower_tiny'],
+  m:['저 멀리 천천히 걸어가봐','뒤돌아보면서 웃어줘','난간에 기대서 풍경 봐줘','두 팔 벌리고 하늘 봐!'],t:['사람은 가운데 말고 1/3 선에 두고 배경을 살리세요','수평선은 1/3 선에, 꼭 수평으로','명소는 그녀 반대쪽 1/3에']},
+ {id:'walk',ph:['photo-1530738046683-a69d4f269d9c','Juan Manuel Núñez Méndez'],cover:'st_back_walk',icon:'walk',name:'산책·뒷모습',sub:'걷는 순간',g:['full','st_back_walk','st_look_back','st_follow_me','st_coat_walk','st_wave_walk','st_bike_walk'],auto:1,
+  m:['저기까지 천천히 걸어가봐','걷다가 이름 부르면 돌아봐','손 잡고 끌고 가줘'],t:['길이 화면 가운데로 뻗게 하면 시선이 그녀에게 가요','걷는 장면은 연사로, 다리가 벌어진 순간','뒷모습은 머리 위 여백을 넉넉히']},
+ {id:'sunset',ph:['photo-1576630961453-2ee8d36db033','Tim Mossholder'],cover:'st_golden_backlight',icon:'sun',name:'노을·역광',sub:'얼굴까지 살리기',g:['profile','st_golden_backlight','st_couple_sunset_sil','st_window_sil','st_hair_flip','st_spielberg_sil'],
+  m:['해 쪽으로 옆모습 보여줘','머리카락 바람에 날리게 해봐','눈 감고 바람 느껴봐'],t:['얼굴이 어두우면 화면에서 얼굴을 탭하고 밝기 올리기','노을에선 까만 실루엣도 예뻐요. 옆모습으로','해를 그녀 머리 뒤에 숨기면 머리카락이 빛나요']},
+ {id:'beach',ph:['photo-1605910959675-2e28d06cc321','Joshua Wilson'],cover:'st_beach_shore',icon:'wave',name:'바닷가',sub:'수평선 조심',g:['full','travel','st_beach_shore','st_wave_walk','st_hammock','st_back_view_vista','st_jump_sky'],
+  m:['파도 쪽으로 걸어가봐','물 차는 척 해봐','모자 잡고 바다 봐줘'],t:['수평선은 허리 아래나 머리 위로. 목을 지나가지 않게','한낮엔 모자 그늘로 눈 밑 그림자 줄이기','물가를 따라 걷게 하면 자연스러워요']},
+ {id:'flower',ph:['photo-1653649625724-6fe2558bd84a','Christiana Kamprogianni'],cover:'st_blossom_tunnel',icon:'flower',name:'꽃·벚꽃',sub:'꽃이 감싸게',g:['close','st_bouquet_hold','st_twirl_dress','st_blossom_tunnel','st_tulip_low','st_sunflower_field','st_flower_face'],
+  m:['꽃 냄새 맡는 척 해줘','꽃가지를 얼굴 옆으로','꽃잎 날리는 거 올려다봐'],t:['렌즈 바로 앞에 꽃을 걸쳐 흐린 테두리 만들기','인물 모드를 켜면 뒤쪽 꽃이 부드럽게 흐려져요']},
+ {id:'food',ph:['photo-1762829105165-4e736bc13cbf','Rafael Sales'],cover:'st_drink_sky',icon:'fork',name:'맛집·디저트',sub:'먹는 순간 귀엽게',g:['close','off','st_bite_hold','st_drink_sky','st_hand_landmark','st_cafe45','st_bakery_window'],
+  m:['한입 먹는 척 하면서 웃어','포크 들고 나 봐줘','잔 들어서 건배!'],t:['맞은편에 앉아 눈높이로','음식은 화면 아래 1/3에 걸치기','머리 위 조명이면 얼굴에 그림자가 져요. 창가 쪽으로']},
+ {id:'night',ph:['photo-1760768323070-51db3c50b775','Brandi Alexandra'],cover:'st_wkw_neon',icon:'moon',name:'야경',sub:'흔들림 없이',g:['off','st_night_lights','st_neon_sign','st_wkw_neon','st_rooftop_city','st_night_neon_portrait'],
+  m:['불빛 쪽 봐줘','3초만 가만히 있어줘!','웃으면서 멈춰!'],t:['플래시 끄고, 숨 참고, 팔꿈치를 몸에 붙이기','가로등·간판 불빛을 얼굴 쪽에 두기']},
+ {id:'rain',ph:['photo-1609130059772-3f0a7de9d08c','Colby Winfield'],cover:'st_clear_umbrella',icon:'umbrella',name:'비 오는 날',sub:'우산이 소품',g:['half','close','st_umbrella_rain','st_clear_umbrella','st_through_fg','st_puddle_reflect','st_rain_window'],
+  m:['우산 살짝 기울여서 나 봐','손 내밀어서 빗방울 받아봐','웅덩이 피해서 폴짝!'],t:['투명 우산이면 얼굴이 밝게 나와요','물웅덩이에 비친 모습도 노려보기','젖은 바닥은 불빛을 반사해서 분위기가 살아요']},
+ {id:'snow',ph:['photo-1634848742654-bff320130b54','Vlad Rudkov'],cover:'st_snow_village',icon:'snow',name:'눈 오는 날',sub:'하얗게 밝게',g:['full','close','st_snow_village','st_snow_footprints','st_back_walk','st_look_back'],
+  m:['눈 손으로 받아봐','하늘 보면서 입김 불어봐','눈 위로 천천히 걸어가봐'],t:['눈이 많으면 사진이 어둡게 나와요. 화면을 탭하고 밝기 올리기','내리는 눈은 어두운 배경 앞에서 잘 보여요','눈 위 발자국을 길잡이 선으로 쓰기']},
+ {id:'palace',ph:['photo-1757549250047-2deba67f9c70','Harrison Lin'],cover:'st_hanok_eaves',icon:'gate',name:'고궁·한옥',sub:'한복이면 더 예쁘게',g:['full','travel','st_hanok_eaves','st_temple_stairs','st_frame_arch','st_back_walk','st_look_back'],
+  m:['처마 밑에서 하늘 한번 봐줘','치맛자락 살짝 잡고 걸어와','문 사이로 고개만 빼꼼'],t:['문·담장 사이를 액자처럼 써서 그녀를 가운데에','기와 지붕선이 기울지 않게 수평 맞추기','한복은 전신이 예뻐요. 폰을 허리 높이로']},
+ {id:'picnic',ph:['photo-1741118889856-6bd867a8a61e','Amrit Das'],cover:'st_picnic_top',icon:'tree',name:'공원·피크닉',sub:'돗자리 위에서',g:['off','close','half','st_picnic_top','st_lie_grass','st_bench_view','st_candid_laugh'],
+  m:['돗자리에 누워서 나 봐','과일 하나 입에 물어봐','책 읽는 척 해줘'],t:['위에서 내려다보는 탑뷰로 돗자리와 음식까지 담기','나무 그늘의 부드러운 빛이 얼굴에 제일 예뻐요','누워 있을 땐 폰을 얼굴 위 정면에']},
+ {id:'museum',ph:['photo-1639677740980-fe64bcd5c488','Lucrezia Carnelos'],cover:'st_env_portrait',icon:'frame',name:'전시·미술관',sub:'작품과 함께',g:['full','off','st_env_portrait','st_frame_arch','st_symmetry_pastel','st_back_view_vista'],
+  m:['작품 앞에서 가만히 감상해줘','뒷짐 지고 천천히 걸어봐','작품 쪽으로 고개만 살짝'],t:['작품 정면에서, 그녀는 1/3 선에','작품 크기가 보이게 한 걸음 물러나기','플래시 금지. 벽 조명을 얼굴 쪽에']},
+ {id:'fun',ph:['photo-1603557276515-71aae61b2d7c','Robert | Visual Diary'],cover:'st_night_ferris',icon:'ferris',name:'놀이공원',sub:'신나는 표정',g:['half','close','st_balloons','st_night_ferris','st_candid_laugh','st_jump_sky'],
+  m:['풍선 들고 빙글 돌아봐','머리띠 만지면서 웃어','관람차 쪽 가리켜봐'],t:['관람차·회전목마는 그녀 뒤 1/3에','머리띠·간식 같은 소품을 얼굴 옆에','밤에는 조명 쪽으로 얼굴을 돌리게']},
+ {id:'couple',ph:['photo-1647913097114-5975d965a1ff','Richard Sagredo'],cover:'st_forehead_touch',icon:'couple',name:'커플샷',sub:'둘 다 잘 나오게',g:['two','selfie','st_forehead_touch','st_cheek_kiss','st_walk_back_couple','st_hands_close','st_couple_shadow','st_piggyback'],
+  m:['볼 맞대자','이마 맞대고 웃기','너는 카메라, 나는 너 볼게'],t:['셀카는 폰을 눈보다 살짝 위로, 턱은 살짝 당기기','둘이 다 나오려면 타이머와 연사','그녀 얼굴을 렌즈에서 조금 더 멀리 두면 얼굴이 작게 나와요']},
+];
+
+/* ---------- 손 등급·미션 ---------- */
+const DK='ddong:prog';
+const ld=()=>{try{return Object.assign({les:{},ck:0,shots:0,saved:0,mis:{},seen:0},JSON.parse(localStorage.getItem(DK)||'{}'))}catch(e){return{les:{},ck:0,shots:0,saved:0,mis:{},seen:0}}};
+const sv=d=>{try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}};
+const LV=[[0,'똥손','이제 시작이에요'],[60,'노력하는 손','감 잡는 중'],[150,'쓸만한 손','그녀가 가끔 칭찬해요'],[280,'은손','친구들이 부탁해요'],[450,'금손','인생샷 전담']];
+const misDone=d=>Object.values(d.mis).reduce((a,v)=>a+v.length,0);
+const xpOf=d=>Object.keys(d.les).length*15+(d.ck?30:0)+Math.min(d.shots,40)*3+misDone(d)*20+Math.min(d.saved,15)*2;
+const lvOf=x=>{let i=0;LV.forEach((l,k)=>{if(x>=l[0])i=k});return i};
+const MIS=[
+ {id:'m_knee',t:'무릎 높이에서 전신 한 장',s:'ootd',ids:['full','st_low_long']},{id:'m_window',t:'창가에서 옆모습',s:'cafe',ids:['profile','st_window_light']},
+ {id:'m_look',t:'걷다가 뒤돌아보기',s:'walk',ids:['st_look_back']},{id:'m_back',t:'역광인데 얼굴 밝게',s:'sunset',ids:['st_golden_backlight']},
+ {id:'m_zoom',t:'2x 줌으로 상반신',s:'cafe',ids:['half','off']},{id:'m_third',t:'1/3 선에 작게, 배경 크게',s:'travel',ids:['travel','st_back_view_vista']},
+ {id:'m_hand',t:'손만 나오는 디테일 컷',s:'food',ids:['st_detail_hands','st_bite_hold']},{id:'m_hair',t:'머리 넘기는 순간 연사',s:'ootd',ids:['st_hair_flip']},
+ {id:'m_selfie',t:'둘이 같이 셀카',s:'couple',ids:['selfie','two']},{id:'m_laugh',t:'웃긴 얘기하면서 찍기',s:'picnic',ids:['st_candid_laugh','st_laugh_cover']},
+ {id:'m_horizon',t:'수평선 반듯하게',s:'beach',ids:['travel','st_beach_shore']},{id:'m_frame',t:'문·창을 액자로 쓰기',s:'palace',ids:['st_frame_arch','st_window_outside']},
+];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const todayMis=()=>{const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=[];for(let k=0;r.length<3;k++){const m=MIS[(n*5+k*7)%MIS.length];if(!r.includes(m))r.push(m)}return r};
+let A=null;
+
+function lvCard(){const d=ld(),x=xpOf(d),i=lvOf(x),nx=LV[i+1],cur=LV[i][0],pct=nx?Math.round((x-cur)/(nx[0]-cur)*100):100;
+  return `<div class="lv-top"><span class="lv-n">${i+1}단계</span><b>${LV[i][1]}</b><small>${LV[i][2]}</small></div>
+  <div class="lv-bar"><i style="width:${pct}%"></i></div>
+  <div class="lv-steps">${LV.map((l,k)=>`<span class="${k<=i?'on':''}">${l[1].replace(' 손','')}</span>`).join('')}</div>
+  <p class="lv-next">${nx?`<b>${LV[i+1][1]}</b>까지 ${nx[0]-x}점 남았어요`:'금손 달성! 이제 그녀의 전담 사진사예요'}</p>
+  <div class="lv-st"><span><b>${Object.keys(d.les).length}<i>/${NG.length}</i></b><small>수업</small></span><span><b>${d.shots}</b><small>촬영</small></span><span><b>${misDone(d)}</b><small>미션</small></span><span><b>${x}</b><small>점수</small></span></div>`}
+function paintHome(){const d=ld(),done=d.mis[today()]||[];const el=document.getElementById('lvc');if(el)el.innerHTML=lvCard();
+  const ms=document.getElementById('mis');if(ms)ms.innerHTML=todayMis().map(m=>{const s=SC.find(x=>x.id===m.s),ok=done.includes(m.id);return`<button class="mi${ok?' ok':''}" data-m="${m.id}"><span class="mi-ph"><img src="${PH(s.ph[0],160,200)}" alt="" loading="lazy"></span><span class="mi-tx"><b>${m.t}</b><small>${s.name} · ${ok?'완료':'+20점'}</small></span><span class="mi-ck">${A.I(ok?'check':'camera')}</span></button>`}).join('');
+  const hb=document.getElementById('hLv');if(hb){const i=lvOf(xpOf(d));hb.textContent=LV[i][1]}}
+function bump(f){const d=ld(),b=lvOf(xpOf(d));f(d);sv(d);const a=lvOf(xpOf(d));paintHome();paintSchool();if(a>b)setTimeout(()=>levelUp(a),400)}
+function levelUp(i){A.openSheet('등급이 올랐어요',`<div class="lvup"><div class="lvup-b">${A.I('trophy')}</div><p class="lvup-from">${LV[i-1][1]} →</p><h3>${LV[i][1]}</h3><p>${LV[i][2]}. 지금처럼만 찍어도 그녀가 알아봐요.</p></div>`,`<button class="btn pri wide" id="lvOk">좋아요</button>`);document.getElementById('lvOk').onclick=A.closeSheet}
+
+/* ---------- 수업 탭 ---------- */
+function paintSchool(){const d=ld(),el=document.getElementById('les');if(!el)return;
+  el.querySelectorAll('[data-done]').forEach(b=>{const i=+b.dataset.done,ok=!!d.les[i];b.classList.toggle('ok',ok);b.innerHTML=ok?A.I('check')+'배웠어요':'알겠어요 +15점'});
+  const n=Object.keys(d.les).length,p=document.getElementById('lesP');if(p)p.textContent=`${n} / ${NG.length} 완료`;
+  const ck=document.getElementById('ckD');if(ck)ck.textContent=d.ck?'준비 완료 (+30점 받았어요)':''}
+function buildSchool(){const el=document.getElementById('les');
+  el.innerHTML=NG.map((n,i)=>`<article class="ng"><div class="ng-h"><span class="ng-i">${String(i+1).padStart(2,'0')}</span><h4>${n.t}</h4></div><p>${n.p}</p><div class="pair"><figure class="bad"><canvas width="300" height="400" data-ng="${i}b"></canvas><figcaption>${A.I('close')}${n.bl}</figcaption></figure><figure class="good"><canvas width="300" height="400" data-ng="${i}g"></canvas><figcaption>${A.I('check')}${n.gl}</figcaption></figure></div><button class="ng-ok" data-done="${i}"></button></article>`).join('');
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const cv=e.target;io2.unobserve(cv);const k=cv.dataset.ng,i=parseInt(k),c=cv.getContext('2d');try{(k.endsWith('b')?NG[i].bad:NG[i].good)(c,300,400);K.post(c,300,400)}catch(er){}}),{rootMargin:'400px'});
+  el.querySelectorAll('canvas[data-ng]').forEach(c=>io2.observe(c));
+  el.onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const i=+b.dataset.done;bump(d=>{if(d.les[i])delete d.les[i];else d.les[i]=1})};
+  const st=ld();const ckEl=document.getElementById('ck');let cs=[];try{cs=JSON.parse(localStorage.getItem('ddong:ck')||'[]')}catch(e){}
+  ckEl.innerHTML=CK.map(([t,s],i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${cs[i]?'checked':''}><div><b>${t}</b><small>${s}</small></div></label>`).join('');
+  ckEl.onchange=()=>{const v=[...ckEl.querySelectorAll('input')].map(x=>x.checked);try{localStorage.setItem('ddong:ck',JSON.stringify(v))}catch(e){}if(v.every(Boolean)&&!ld().ck){bump(d=>{d.ck=1});A.toast('체크리스트 완료! +30점')}};
+  const mt=document.getElementById('ments');mt.innerHTML=SC.map(s=>`<div class="mt"><b>${A.I(s.icon)}${s.name}</b><div>${s.m.map(m=>`<span>“${m}”</span>`).join('')}</div></div>`).join('');
+  paintSchool()}
+
 window.APP_CONFIG={
-  id:'namchin',name:'인생샷 남친',filePrefix:'insaengshot',burst:6,photoAnalyze:false,
-  theme:{bg:'#FFF1F3',card:'#FFFFFF',ink:'#2A1520',sub:'#8A6A75',line:'#F2D9DF',accent:'#FF4F7B',accentInk:'#FFFFFF'},
-  logo:'<svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#FF4F7B"/><path d="M8 12.5V8h4.5M17.5 8H22v4.5M22 17.5V22h-4.5M12.5 22H8v-4.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 19s-4-2.4-4-5.3a2.2 2.2 0 014-1.3 2.2 2.2 0 014 1.3C19 16.6 15 19 15 19z" fill="#fff"/></svg>',
-  heroTitle:'여자친구 사진,\n이제 칭찬받자',heroCTA:'바로 촬영',
-  heroSub:'장소를 고르면 구도·폰 높이·포즈 멘트를 알려주고, 얼굴 위치에 맞춰 실시간으로 안내해요.',
-  heroIds:['st_hair_flip','st_twirl_dress','st_golden_backlight','st_blossom_tunnel','st_look_back','st_follow_me'],
+  id:'namchin',name:'똥손탈출',filePrefix:'ddongson',burst:6,photoAnalyze:false,tabsHome:true,sceneRec:true,bigView:true,
+  theme:{bg:'#F4F3F6',card:'#FFFFFF',ink:'#1B1622',sub:'#6F6979',line:'#E4E1E8',accent:'#F5B400',accentInk:'#1B1622',cam:'#0E0C12'},
+  logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9.5" fill="#1B1622"/><path d="M9 21.5V14a1.6 1.6 0 013.2 0v3.2V10a1.6 1.6 0 013.2 0v6.6V9.2a1.6 1.6 0 013.2 0v7.6-5a1.6 1.6 0 013.2 0V19a6.5 6.5 0 01-6.5 6.5h-1A5.3 5.3 0 019 21.5z" fill="#F5B400"/><path d="M24.3 5.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#fff"/></svg>',
   cats:['people','couple','travel','portrait','night','film','master','street','food'],
   filter:it=>!['basic','land','sport','pet'].includes(it.cat),
   galleryTitle:'인생샷 구도',searchPH:'카페, 노을, 전신, 커플…',
   startPool:()=>({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영'}),
-  scenarioTitle:'어디서 찍어요?',scenarioSub:'장소를 고르면 어울리는 구도와 포즈 멘트를 준비해요',
-  scenarios:[
-   {id:'cafe',cover:'st_window_outside',icon:'cafe',name:'카페',sub:'창가 자리 일상',g:['off','close','half','st_laugh_cover','st_coffee_walk','st_window_outside','st_detail_hands'],auto:1,
-    m:['창밖 한번 봐줘','컵 두 손으로 잡고 나 봐줘','빨대 물고 딴 데 봐','턱 괴고 살짝 웃어봐'],t:['창가 자리 = 최고의 조명. 그녀가 창을 바라보게 앉히세요','테이블 위 컵·디저트를 화면 아래에 살짝 걸치기','배경 손님이 얼굴 뒤에 겹치지 않게 한 걸음 옆으로']},
-   {id:'ootd',cover:'st_low_long',icon:'shirt',name:'전신 OOTD',sub:'다리 길게',g:['full','half','st_low_long','st_wall_lean','st_coat_walk','st_crouch_street','st_mirror_selfie','st_wide_hip'],auto:1,
-    m:['나 쪽으로 천천히 걸어와봐','한 발 앞으로 내밀어줘','한쪽 다리에 체중 실어봐','가방 끈 잡고 아래 봐줘'],t:['폰을 무릎 높이로! 쪼그려 앉아서 찍으면 다리가 길어 보여요','발끝을 화면 맨 아래에, 머리 위는 조금만','걷는 장면은 연사로 — 다리가 벌어진 순간이 예뻐요']},
-   {id:'travel',cover:'st_follow_me',icon:'plane',name:'여행 명소',sub:'배경도 그녀도',g:['travel','st_landmark_split','st_back_view_vista','st_back_walk','st_look_back','st_follow_me','st_alley_life'],
-    m:['저 멀리 천천히 걸어가봐','뒤돌아보면서 웃어줘','난간에 기대서 풍경 봐줘','두 팔 벌리고 하늘 봐!'],t:['사람을 가운데 말고 1/3 선에 — 배경을 살리세요','수평선은 1/3 선에, 꼭 수평으로','명소는 그녀 반대쪽 1/3에']},
-   {id:'sunset',cover:'st_golden_backlight',icon:'sun',name:'바다·노을',sub:'역광에도 얼굴 살리기',g:['profile','st_golden_backlight','st_couple_sunset_sil','st_window_sil','st_hair_flip'],
-    m:['해 쪽으로 옆모습 보여줘','머리카락 바람에 날리게 해봐','눈 감고 바람 느껴봐'],t:['얼굴이 어두우면 화면에서 얼굴을 탭 → 밝기 올리기','노을에선 까만 실루엣도 예뻐요 — 옆모습으로','해를 그녀 머리 뒤에 숨기면 머리카락이 빛나요']},
-   {id:'flower',cover:'st_blossom_tunnel',icon:'flower',name:'꽃·벚꽃',sub:'꽃이 감싸게',g:['close','st_bouquet_hold','st_twirl_dress','st_blossom_tunnel','st_tulip_low','st_sunflower_field'],
-    m:['꽃 냄새 맡는 척 해줘','꽃가지를 얼굴 옆으로','꽃잎 날리는 거 올려다봐'],t:['렌즈 바로 앞에 꽃을 걸쳐 흐린 테두리 만들기','인물모드를 켜면 배경 꽃이 부드럽게 흐려져요']},
-   {id:'food',cover:'st_drink_sky',icon:'fork',name:'맛집·디저트',sub:'먹는 순간 귀엽게',g:['close','off','st_bite_hold','st_drink_sky','st_hand_landmark','st_cafe45'],
-    m:['한입 먹는 척 하면서 웃어','포크 들고 나 봐줘','잔 들어서 건배!'],t:['맞은편에 앉아 눈높이로','음식은 화면 아래 1/3에 걸치기','머리 위 조명이면 얼굴에 그림자 — 창가 쪽으로']},
-   {id:'night',cover:'st_wkw_neon',icon:'moon',name:'야경',sub:'흔들림 없이',g:['off','st_night_lights','st_neon_sign','st_wkw_neon','st_rooftop_city','st_umbrella_rain'],
-    m:['불빛 쪽 봐줘','3초만 가만히 있어줘!','웃으면서 멈춰!'],t:['야간모드 켜고, 숨 참고, 팔꿈치를 몸에 붙이기','가로등·간판 불빛을 얼굴 쪽에 두기']},
-   {id:'couple',cover:'st_forehead_touch',icon:'couple',name:'커플샷',sub:'둘 다 잘 나오게',g:['two','selfie','st_forehead_touch','st_cheek_kiss','st_walk_back_couple','st_hands_close','st_couple_shadow','st_piggyback'],
-    m:['볼 맞대자','이마 맞대고 웃기','너는 카메라, 나는 너 볼게'],t:['셀카는 폰을 눈보다 살짝 위로, 턱은 살짝 당기기','둘이 다 나오려면 타이머 + 연사','그녀 얼굴을 렌즈에서 조금 더 멀리 — 얼굴이 작게 나와요']},
-  ],
-  extras:[
-   {icon:'book',title:'남친 사진학원',sub:'남자들이 꼭 하는 실수 7가지, 고친 사진과 나란히 비교해요',cta:'7개 수업 보기',tint:1,
-    art(el){el.innerHTML='<span class="mini bad"><canvas width="150" height="200"></canvas><i>✕</i></span><span class="mini good"><canvas width="150" height="200"></canvas><i>✓</i></span>';const cs=el.querySelectorAll('canvas');
-      [[NG[0].bad,cs[0]],[NG[0].good,cs[1]]].forEach(([f,cv])=>{const c=cv.getContext('2d');c.scale(.5,.5);f(c,300,400);K.post(c,300,400)})},
-    open(A){
-     A.openSheet('남친 사진학원',`<p class="dt-desc">왼쪽은 남자들이 흔히 찍는 사진, 오른쪽은 그녀가 원하는 사진이에요.</p>`+NG.map((n,i)=>`<div class="ng"><h4>${n.t}</h4><p>${n.p}</p><div class="pair"><figure class="bad"><canvas width="300" height="400" data-ng="${i}b"></canvas><figcaption>${A.I('close')}${n.bl}</figcaption></figure><figure class="good"><canvas width="300" height="400" data-ng="${i}g"></canvas><figcaption>${A.I('check')}${n.gl}</figcaption></figure></div></div>`).join(''));
-     document.querySelectorAll('[data-ng]').forEach(cv=>{const k=cv.dataset.ng,i=parseInt(k),c=cv.getContext('2d');(k.endsWith('b')?NG[i].bad:NG[i].good)(c,300,400);K.post(c,300,400)})}},
-   {icon:'list',title:'찍기 전 체크리스트',sub:'렌즈 닦기부터 폰 높이까지, 30초면 사진이 달라져요',cta:'체크하러 가기',
-    art(el){let st=[];try{st=JSON.parse(localStorage.getItem(LSK)||'[]')}catch(e){}const n=st.filter(Boolean).length,T=CK.length,R=36,L=2*Math.PI*R;
-      el.innerHTML=`<svg class="ring" viewBox="0 0 96 96" width="92" height="92"><circle cx="48" cy="48" r="${R}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="48" cy="48" r="${R}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-n/T)}" transform="rotate(-90 48 48)"/><text x="48" y="46" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${n}/${T}</text><text x="48" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="var(--sub)">${n===T?'준비 완료':'완료'}</text></svg>`},
-    open(A){let st=[];try{st=JSON.parse(localStorage.getItem(LSK)||'[]')}catch(e){}
-     A.openSheet('찍기 전 체크리스트',CK.map(([t,s],i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><div><b>${t}</b><small>${s}</small></div></label>`).join('')+'<div class="ckdone" id="ckD"></div>');
-     const upd=()=>{const v=[...document.querySelectorAll('.ck input')].map(x=>x.checked);try{localStorage.setItem(LSK,JSON.stringify(v))}catch(e){}const n=v.filter(Boolean).length;document.getElementById('ckD').textContent=n===CK.length?'준비 완료. 이제 찍으러 가요':`${n} / ${CK.length} 완료`;A.refresh&&A.refresh()};
-     document.getElementById('shB').onchange=upd;upd()}},
-  ],
+  todayLooks:['kodak_portra','fuji_cneg','kodak_gold','teal_orange'],
+  tabs:[['home','home','홈'],['refs','grid','구도'],['cam','camera',''],['school','book','수업'],['edit','image','보정']],
+  homeHTML:I=>`<section class="dh"><p class="dh-k"><span id="hLv">똥손</span>님, 오늘은</p><h1>그녀를 어디서<br>찍어 줄까요?</h1><p class="dh-s">장소를 고르면 구도, 폰 높이, 포즈 멘트까지 알려줘요</p></section>
+   <div class="sgrid" id="sgrid"></div><button class="more" id="sMore">장소 ${SC.length-8}곳 더 보기</button>
+   <section class="lvc" id="lvc" role="button" tabindex="0"></section>
+   <div class="sech"><h2 class="sec">오늘의 미션</h2><span class="secsub">하나 찍을 때마다 금손에 가까워져요</span></div><div class="mis" id="mis"></div>
+   <button class="tease" id="tease"><span class="tease-tx"><b>남친 사진학원</b><small>남자들이 꼭 하는 실수 ${NG.length}가지, 고친 사진과 나란히</small></span><span class="tease-art"><canvas width="150" height="200" id="tzB"></canvas><canvas width="150" height="200" id="tzG"></canvas></span></button>
+   <p class="foot">장소 사진: Unsplash 작가들의 사진이에요. 설명 그림은 앱에서 직접 그렸어요.</p>`,
+  views:{school:I=>`<div class="sch-h"><h2 class="sec first">남친 사진학원</h2><span class="secsub" id="lesP"></span></div><p class="secsub">왼쪽은 흔히 찍는 사진, 오른쪽은 그녀가 원하는 사진이에요. 다 읽고 ‘알겠어요’를 누르면 점수가 올라가요.</p><div class="les" id="les"></div>
+   <div class="sch-h"><h2 class="sec">찍기 전 체크리스트</h2><span class="secsub" id="ckD"></span></div><p class="secsub">30초면 사진이 달라져요. 다 체크하면 +30점</p><div id="ck"></div>
+   <h2 class="sec">말문 막힐 때 멘트</h2><p class="secsub">카메라에서도 화면 위에 띄워 줘요</p><div class="ments" id="ments"></div>`},
   defaultMents:['편하게 나 보고 웃어줘','방금 그 표정 좋았어, 한 번 더!','딴 데 보다가 천천히 돌아봐','하나 둘 셋 말고, 그냥 얘기하면서 찍을게'],
   reviewTip:'그녀에게 보여주고 고르게 하면 점수가 올라가요.',
-  helpTitle:'인생샷 남친 사용법',
-  help:'<b>1. 장소 고르기</b> — 카페·전신·여행·노을 등 장소를 고르면 어울리는 구도와 포즈 멘트가 준비돼요.<br><br><b>2. 촬영</b> — 그녀 얼굴을 비추면 거리·위치를 안내해요. 선이 초록색이 되면 찍으세요. 기본으로 6장 연사돼요.<br><br><b>3. 인생샷 구도</b> — 인플루언서·영화감독·사진가 기법을 그림으로 보고 그대로 따라 찍어요. ♡를 눌러 모아두세요.<br><br><b>4. 저장</b> — 아이폰은 저장 → ‘이미지 저장’, 안드로이드는 바로 갤러리에 저장돼요.',
+  helpTitle:'똥손탈출 사용법',
+  help:'<b>1. 장소 고르기</b> — 홈에서 카페·전신·여행·노을 등 장소를 고르면 어울리는 구도와 포즈 멘트가 준비돼요.<br><br><b>2. 촬영</b> — 그녀 얼굴을 비추면 거리·위치를 안내해요. 선이 초록색이 되면 찍으세요. 한 번에 6장 연사돼요.<br><br><b>3. 수업</b> — 남자들이 자주 하는 실수를 고친 사진과 비교해 보고, 체크리스트로 준비해요.<br><br><b>4. 손 등급</b> — 수업·미션·촬영을 할수록 똥손에서 금손으로 올라가요.<br><br><b>5. 보정</b> — 색감, 자르기, 지우기, 배경 흐림까지 한 번에.',
+  onShot(sess){bump(d=>{d.shots++;if(sess&&sess.mission){const t=today();d.mis[t]=d.mis[t]||[];if(!d.mis[t].includes(sess.mission)){d.mis[t].push(sess.mission);setTimeout(()=>A.toast('미션 완료! +20점'),900)}}})},
+  onSave(n){bump(d=>{d.saved+=n})},
+  homeInit(api){A=api;const g=document.getElementById('sgrid');
+    g.innerHTML=SC.map(s=>`<button class="sc" data-sc="${s.id}"><img src="${PH(s.ph[0])}" alt="" loading="lazy" data-fb="${s.cover}"><span class="sc-g"></span><span class="sc-i">${api.I(s.icon)}</span><span class="sc-t"><b>${s.name}</b><small>${s.sub}</small></span></button>`).join('');
+    const mb=document.getElementById('sMore');mb.onclick=()=>{g.classList.toggle('all');mb.textContent=g.classList.contains('all')?'접기':`장소 ${SC.length-8}곳 더 보기`};
+    g.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=api.thumbURL(im.dataset.fb,1)});
+    const go=(s,extra)=>api.openCam(Object.assign({ids:s.g,title:s.name,ments:s.m,tips:s.t,face:s.face,auto:s.auto},extra||{}));
+    g.onclick=e=>{const b=e.target.closest('[data-sc]');if(b)go(SC.find(x=>x.id===b.dataset.sc))};
+    document.getElementById('mis').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=MIS.find(x=>x.id===b.dataset.m),s=SC.find(x=>x.id===m.s);go(s,{ids:[...m.ids,...s.g.filter(i=>!m.ids.includes(i))],title:'미션 · '+m.t,mission:m.id,auto:0})};
+    const toS=()=>api.showV('school');document.getElementById('tease').onclick=toS;document.getElementById('lvc').onclick=toS;
+    [['tzB','bad'],['tzG','good']].forEach(([id,k])=>{const c=document.getElementById(id).getContext('2d');c.scale(.5,.5);try{NG[0][k](c,300,400);K.post(c,300,400)}catch(e){}});
+    buildSchool();paintHome();
+    const d=ld();if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>장소를 고르면</b> 어울리는 구도와 폰 높이를 알려줘요</li><li><b>화면의 선에 맞추면</b> 초록색으로 바뀌어요. 그때 찍기</li><li><b>수업과 미션</b>으로 똥손에서 금손까지</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},700)}}
 };
 })();
 </script>
-<script src="../photo/fill.js?v=20261125a"></script><script src="../photo/edit.js?v=20261125a"></script>
-<script src="../photo/app.js?v=20261125a"></script>
+<script src="../photo/fill.js?v=20261212a"></script><script src="../photo/edit.js?v=20261212a"></script>
+<script src="../photo/app.js?v=20261212a"></script>
 </body>
 </html>
