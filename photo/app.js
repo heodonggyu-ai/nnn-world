@@ -286,8 +286,8 @@ $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.cre
 
 /* 가이드 띠 */
 let stab='rec',scn=null,scnN=0,recIds=[];
-function stripIds(){if(!C.sceneRec)return pool;if(stab==='rec')return recIds.length?recIds:pool;if(stab==='fav'){const {f,u}=myCompIds();return[...f,...u]}return ITEMS.filter(i=>i.cat===stab).map(i=>i.id)}
-function renderChips(){const el=$('#cchips');if(!el)return;el.innerHTML=[['rec','추천','spark'],['fav','즐겨찾기','heart'],...CATS.map(k=>[k,PC.cats[k],CATI[k]||'grid'])].map(([k,n,ic])=>`<button class="cc${stab===k?' on':''}" data-s="${k}">${I(ic)}${n}</button>`).join('');
+function stripIds(){if(!C.sceneRec)return pool;if(stab==='rec')return recIds.length?recIds:pool;if(stab==='fav'){const {f,u}=myCompIds();return[...f,...u]}{const ct=C.camTabs&&C.camTabs.find(t=>t.k===stab);if(ct)return ct.ids.filter(i=>BY[i])}return ITEMS.filter(i=>i.cat===stab).map(i=>i.id)}
+function renderChips(){const el=$('#cchips');if(!el)return;el.innerHTML=[['rec','추천','spark'],['fav','즐겨찾기','heart'],...(C.camTabs?C.camTabs.map(t=>[t.k,t.n,t.ic]):CATS.map(k=>[k,PC.cats[k],CATI[k]||'grid']))].map(([k,n,ic])=>`<button class="cc${stab===k?' on':''}" data-s="${k}">${I(ic)}${n}</button>`).join('');
   const on=el.querySelector('.on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
 $('#cchips')&&($('#cchips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;if(k==='rec'&&stab==='rec'){turnAuto(true)}stab=k;renderChips();renderStrip();$('#cstrip').scrollLeft=0;navigator.vibrate&&navigator.vibrate(6)});
 function turnAuto(on){if(!autoPool.length){auto=false;return}auto=on;if(auto&&feat)rankNow(true);renderToggles();renderActive();renderStrip();toast(auto?'장면에 맞는 구도를 자동으로 골라요':'자동 추천을 껐어요')}

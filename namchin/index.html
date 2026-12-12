@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../photo/app.css?v=20261212a">
 <link rel="stylesheet" href="../photo/gudo.css?v=20261212a">
-<link rel="stylesheet" href="ddong.css?v=20261212c">
+<link rel="stylesheet" href="ddong.css?v=20261212d">
 <title>똥손탈출 — 여자친구·아내 사진 잘 찍는 법</title>
 </head>
 <body>
@@ -159,46 +159,126 @@ function buildSchool(){const el=document.getElementById('les');
   const mt=document.getElementById('ments');mt.innerHTML=SC.map(s=>`<div class="mt"><b>${A.I(s.icon)}${s.name}</b><div>${s.m.map(m=>`<span>“${m}”</span>`).join('')}</div></div>`).join('');
   paintSchool()}
 
+/* ---------- E. 따라찍기 피드 ---------- */
+const DIFF=['쉬움','보통','어려움'];
+const SCD={cafe:0,ootd:0,travel:0,walk:0,sunset:1,beach:0,flower:0,food:0,night:2,rain:1,snow:1,palace:1,picnic:0,museum:1,fun:1,couple:1};
+const TAG={cafe:'date',ootd:'body',travel:'trip',walk:'date',sunset:'trip',beach:'trip',flower:'season',food:'date',night:'night',rain:'season',snow:'season',palace:'trip',picnic:'date',museum:'date',fun:'date',couple:'couple'};
+const XTRA=[['st_golden_backlight','sunset','trip',1],['st_walk_back_couple','couple','couple',0],['st_couple_long_shadow','couple','couple',1],['st_tiny_explorer','travel','trip',0],['st_cafe_hand','cafe','date',0],['st_plane_window','travel','trip',0],['st_puddle_reflect','rain','season',2],['st_snow_footprints','snow','season',0]];
+const FCH=[['all','추천'],['date','데이트'],['body','전신'],['trip','여행'],['night','야경'],['couple','커플'],['season','계절']];
+let FEED=[];
+function seasonBadge(sc){const m=new Date().getMonth()+1;if(['snow'].includes(sc)&&(m===12||m<=2))return'❄️ 제철';if(sc==='flower'&&(m===3||m===4))return'🌸 제철';if(sc==='rain'&&(m>=6&&m<=8))return'☔ 제철';if(sc==='sunset'&&(m>=9&&m<=11))return'🍂 제철';return''}
+function buildFeed(){const BY=window.PhotoCore.byId,R=window.REF_PHOTOS||{};
+  FEED=SC.map(s=>({k:'p_'+s.id,id:s.cover,sc:s.id,ph:s.ph[0],t:(BY[s.cover]||{}).name||s.name,tag:TAG[s.id],d:SCD[s.id]}))
+   .concat(XTRA.filter(([id])=>BY[id]&&R[BY[id].sid]).map(([id,sc,tag,d])=>({k:'x_'+id,id,sc,ph:R[BY[id].sid][0],t:BY[id].name,tag,d})));
+  const o=[0,16,1,17,2,4,18,3,19,5,6,20,7,8,21,9,10,22,11,12,23,13,14,15];FEED=o.filter(i=>FEED[i]).map(i=>FEED[i]).concat(FEED.filter((_,i)=>!o.includes(i)))}
+let fcat='all',fq='',pick=false,picked=new Set();
+function feedCard(f){const s=SC.find(x=>x.id===f.sc),b=seasonBadge(f.sc),inPlan=planHas(f.id);
+  return`<div class="it${picked.has(f.k)?' sel':''}" data-f="${f.k}"><div class="it-ph"><img src="${PH(f.ph,400,f.k.charCodeAt(2)%3?560:480)}" alt="" loading="lazy" data-fb="${f.id}">${b?`<span class="bd">${b}</span>`:''}
+   ${pick?`<span class="pk">${picked.has(f.k)?A.I('check'):''}</span>`:`<button class="ff" data-go="${f.k}" aria-label="따라 찍기">${A.I('camera')}</button><button class="fa${inPlan?' on':''}" data-add="${f.k}" aria-label="샷리스트에 담기">${A.I(inPlan?'check':'list')}</button>`}</div>
+   <b>${f.t}</b><small>${s?s.name:''} · ${DIFF[f.d]}</small></div>`}
+function paintFeed(){const el=document.getElementById('feed');if(!el)return;const q=fq.trim();
+  const L=FEED.filter(f=>(fcat==='all'||f.tag===fcat)&&(!q||(f.t+(SC.find(x=>x.id===f.sc)||{}).name).includes(q)));
+  el.innerHTML=L.length?L.map(feedCard).join(''):'<p class="empty">찾는 사진이 없어요. 다른 말로 찾아보세요.</p>';
+  el.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});
+  document.getElementById('fch').innerHTML=FCH.map(([k,n])=>`<button class="${fcat===k?'on':''}" data-c="${k}">${n}</button>`).join('');
+  const pb=document.getElementById('pickBar');if(pb){pb.classList.toggle('hidden',!pick);pb.querySelector('b').textContent=`${picked.size}장 골랐어요`}}
+function goShoot(f,extra){const s=SC.find(x=>x.id===f.sc);A.openCam(Object.assign({ids:[f.id,...s.g.filter(i=>i!==f.id)],first:f.id,title:f.t,ments:s.m,tips:s.t,tab:'p_'+s.id},extra||{}))}
+
+/* ---------- F. 데이트 샷리스트 ---------- */
+const PK='ddong:plan';
+const lp=()=>{try{return JSON.parse(localStorage.getItem(PK)||'null')}catch(e){return null}},spn=v=>{try{localStorage.setItem(PK,JSON.stringify(v))}catch(e){}};
+const allShots=p=>p?p.stops.flatMap(s=>s.shots):[];
+function planHas(id){return allShots(lp()).some(x=>x.id===id)}
+function mkStop(scId){const s=SC.find(x=>x.id===scId),BY=window.PhotoCore.byId;return{sc:scId,shots:[s.cover,...s.g.filter(i=>i!==s.cover&&BY[i])].slice(0,3).map(id=>({id,t:BY[id].name}))}}
+function addShot(id,her){let p=lp();if(!p)p={date:today(),stops:[]};if(allShots(p).some(x=>x.id===id))return false;
+  let st=p.stops.find(x=>x.sc==='saved');if(!st){st={sc:'saved',shots:[]};p.stops.push(st)}const BY=window.PhotoCore.byId;st.shots.push({id,t:(BY[id]||{}).name||'',her:her?1:0});spn(p);return true}
+let planSel=[];
+function paintPlan(){const el=document.getElementById('plan');if(!el)return;const p=lp();
+  if(!p||!p.stops.length){el.innerHTML=`<div class="pl-h"><small>${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}</small><h1>오늘 데이트 코스를<br>순서대로 골라 주세요</h1><p>코스마다 꼭 남길 사진 3장씩 준비해 드려요</p></div>
+    <div class="pl-pick">${SC.map(s=>{const n=planSel.indexOf(s.id);return`<button data-ps="${s.id}" class="${n>=0?'on':''}"><img src="${PH(s.ph[0],160,160)}" alt="" data-fb="${s.cover}">${n>=0?`<i>${n+1}</i>`:''}<span>${s.name}</span></button>`}).join('')}</div>
+    <button class="btn pri wide pl-mk" id="plMk" ${planSel.length?'':'disabled'}>${planSel.length?`코스 ${planSel.length}곳으로 샷리스트 만들기`:'장소를 하나 이상 골라 주세요'}</button>
+    <button class="pl-her" id="plHer">${A.I('heart')}그녀에게 찍고 싶은 사진 고르게 하기</button>`;
+    el.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});return}
+  const sh=allShots(p),ok=sh.filter(x=>x.ok).length,T=sh.length,nx=sh.find(x=>!x.ok),R=25,Lc=2*Math.PI*R,hers=sh.filter(x=>x.her).length;
+  el.innerHTML=`<div class="pl-h"><small>${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})} 데이트</small><h1>오늘 꼭 남길<br>사진 ${T}장</h1></div>
+   <div class="pl-prog"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${R}" fill="none" stroke="#3a3344" stroke-width="7"/><circle cx="30" cy="30" r="${R}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Lc}" stroke-dashoffset="${Lc*(1-ok/Math.max(T,1))}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${ok}/${T}</text></svg><div><b>${ok===T?'오늘 사진 다 찍었어요!':ok?'잘하고 있어요!':'시작해 볼까요?'}</b><p>${nx?'다음: '+nx.t:'그녀에게 보여주고 고르게 하세요'}</p></div></div>
+   ${hers?`<div class="pl-req">${A.I('heart','fill')}<span><b>그녀가 고른 사진 ${hers}장</b>이 들어 있어요</span></div>`:''}
+   ${p.stops.map((st,i)=>{const s=SC.find(x=>x.id===st.sc);return`<div class="pl-st"><div class="pl-sh"><span class="n">${i+1}</span><b>${s?s.name:'담아둔 사진'}</b><small>${st.shots.filter(x=>x.ok).length}/${st.shots.length}</small></div>
+     <div class="pl-shots">${st.shots.map(x=>`<button class="pl-s${x.ok?' ok':''}${x.her?' her':''}" data-shot="${x.id}"><img data-id="${x.id}" data-plain="1" alt=""><span>${x.t}</span><i class="ck" data-tg="${x.id}">${A.I('check')}</i></button>`).join('')}<button class="pl-add" data-goadd="1">${A.I('list')}피드에서<br>더 담기</button></div></div>`}).join('')}
+   <div class="pl-tools"><button id="plHer">${A.I('heart')}그녀에게 고르게 하기</button><button id="plPaste">${A.I('chat')}받은 사진 넣기</button><button id="plNew">${A.I('flip')}새 코스</button></div>
+   <button class="btn pri wide pl-go" id="plGo">${A.I('camera')}${nx?'다음 사진 찍으러 가기':'처음부터 다시 찍기'}</button>`;
+  el.querySelectorAll('img[data-id]').forEach(im=>A.io.observe(im))}
+function sharePick(){const u=location.origin+location.pathname+'?pick=1';const t='우리 데이트 때 찍고 싶은 사진 골라줘! 고르고 보내기 누르면 돼';
+  if(navigator.share)navigator.share({title:'똥손탈출',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 그녀에게 보내 주세요')}}
+function takeHer(str){const m=(str||'').match(/her=([\w,.-]+)/);if(!m){A.toast('그녀가 보낸 링크를 붙여 넣어 주세요');return}
+  const ks=m[1].split(','),BY=window.PhotoCore.byId;let n=0;ks.forEach(k=>{const f=FEED.find(x=>x.k===k);const id=f?f.id:k;if(BY[id]&&addShot(id,1))n++});
+  paintPlan();paintFeed();A.showV('plan');A.toast(n?`그녀가 고른 사진 ${n}장을 담았어요`:'이미 다 담겨 있어요')}
+
 window.APP_CONFIG={
   id:'namchin',name:'똥손탈출',filePrefix:'ddongson',burst:6,photoAnalyze:false,tabsHome:true,sceneRec:true,bigView:true,
   theme:{bg:'#F4F3F6',card:'#FFFFFF',ink:'#1B1622',sub:'#6F6979',line:'#E4E1E8',accent:'#F5B400',accentInk:'#1B1622',cam:'#0E0C12'},
   logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9.5" fill="#1B1622"/><path d="M9 21.5V14a1.6 1.6 0 013.2 0v3.2V10a1.6 1.6 0 013.2 0v6.6V9.2a1.6 1.6 0 013.2 0v7.6-5a1.6 1.6 0 013.2 0V19a6.5 6.5 0 01-6.5 6.5h-1A5.3 5.3 0 019 21.5z" fill="#F5B400"/><path d="M24.3 5.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#fff"/></svg>',
   cats:['people','couple','travel','portrait','night','film','master','street','food'],
   filter:it=>!['basic','land','sport','pet'].includes(it.cat),
-  galleryTitle:'인생샷 구도',searchPH:'카페, 노을, 전신, 커플…',
+  galleryTitle:'구도 전체',searchPH:'카페, 노을, 전신, 커플…',
   startPool:()=>({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영'}),
+  camTabs:SC.map(s=>({k:'p_'+s.id,n:s.name,ic:s.icon,ids:s.g})),
   todayLooks:['kodak_portra','fuji_cneg','kodak_gold','teal_orange'],
-  tabs:[['home','home','홈'],['refs','grid','구도'],['cam','camera',''],['school','book','수업'],['edit','image','보정']],
-  homeHTML:I=>`<section class="dh"><p class="dh-k"><span id="hLv">똥손</span>님, 오늘은</p><h1>그녀를 어디서<br>찍어 줄까요?</h1><p class="dh-s">장소를 고르면 구도, 폰 높이, 포즈 멘트까지 알려줘요</p></section>
-   <div class="sgrid" id="sgrid"></div><button class="more" id="sMore">장소 ${SC.length-8}곳 더 보기</button>
-   <section class="lvc" id="lvc" role="button" tabindex="0"></section>
+  tabs:[['home','home','피드'],['plan','list','샷리스트'],['cam','camera',''],['school','book','수업'],['edit','image','보정']],
+  homeHTML:I=>`<div class="fd-h"><p class="dh-k"><span id="hLv">똥손</span>님, 오늘은 어떤 사진?</p>
+   <label class="fd-s">${I('search')}<input id="fq" type="search" placeholder="카페, 노을, 전신, 커플…" autocomplete="off"></label><div class="fd-ch" id="fch"></div></div>
+   <button class="fd-plan hidden" id="fdPlan"></button>
+   <div class="feed" id="feed"></div>
+   <div class="pickbar hidden" id="pickBar"><b></b><button class="btn pri" id="pkSend">${I('heart')}이 사진들 찍어달라고 보내기</button></div>
+   <p class="foot">사진: Unsplash 작가들의 사진이에요. 설명 그림은 앱에서 직접 그렸어요.</p>`,
+  views:{plan:I=>`<div id="plan"></div>`,
+   school:I=>`<section class="lvc" id="lvc"></section>
    <div class="sech"><h2 class="sec">오늘의 미션</h2><span class="secsub">하나 찍을 때마다 금손에 가까워져요</span></div><div class="mis" id="mis"></div>
-   <button class="tease" id="tease"><span class="tease-tx"><b>남친 사진학원</b><small>남자들이 꼭 하는 실수 ${NG.length}가지, 고친 사진과 나란히</small></span><span class="tease-art"><canvas width="150" height="200" id="tzB"></canvas><canvas width="150" height="200" id="tzG"></canvas></span></button>
-   <p class="foot">장소 사진: Unsplash 작가들의 사진이에요. 설명 그림은 앱에서 직접 그렸어요.</p>`,
-  views:{school:I=>`<div class="sch-h"><h2 class="sec first">남친 사진학원</h2><span class="secsub" id="lesP"></span></div><p class="secsub">왼쪽은 흔히 찍는 사진, 오른쪽은 그녀가 원하는 사진이에요. 다 읽고 ‘알겠어요’를 누르면 점수가 올라가요.</p><div class="les" id="les"></div>
+   <div class="sch-h"><h2 class="sec">남친 사진학원</h2><span class="secsub" id="lesP"></span></div><p class="secsub">왼쪽은 흔히 찍는 사진, 오른쪽은 그녀가 원하는 사진이에요. 다 읽고 ‘알겠어요’를 누르면 점수가 올라가요.</p><div class="les" id="les"></div>
    <div class="sch-h"><h2 class="sec">찍기 전 체크리스트</h2><span class="secsub" id="ckD"></span></div><p class="secsub">30초면 사진이 달라져요. 다 체크하면 +30점</p><div id="ck"></div>
-   <h2 class="sec">말문 막힐 때 멘트</h2><p class="secsub">카메라에서도 화면 위에 띄워 줘요</p><div class="ments" id="ments"></div>`},
+   <h2 class="sec">말문 막힐 때 멘트</h2><p class="secsub">카메라에서도 화면 위에 띄워 줘요</p><div class="ments" id="ments"></div>
+   <h2 class="sec">설정</h2><label class="ck"><input type="checkbox" id="optCam"><div><b>앱을 켜면 바로 카메라</b><small>데이트 중에 급할 때 피드 대신 카메라부터 열어요</small></div></label>`},
   defaultMents:['편하게 나 보고 웃어줘','방금 그 표정 좋았어, 한 번 더!','딴 데 보다가 천천히 돌아봐','하나 둘 셋 말고, 그냥 얘기하면서 찍을게'],
   reviewTip:'그녀에게 보여주고 고르게 하면 점수가 올라가요.',
   helpTitle:'똥손탈출 사용법',
-  help:'<b>1. 장소 고르기</b> — 홈에서 카페·전신·여행·노을 등 장소를 고르면 어울리는 구도와 포즈 멘트가 준비돼요.<br><br><b>2. 촬영</b> — 그녀 얼굴을 비추면 거리·위치를 안내해요. 선이 초록색이 되면 찍으세요. 한 번에 6장 연사돼요.<br><br><b>3. 수업</b> — 남자들이 자주 하는 실수를 고친 사진과 비교해 보고, 체크리스트로 준비해요.<br><br><b>4. 손 등급</b> — 수업·미션·촬영을 할수록 똥손에서 금손으로 올라가요.<br><br><b>5. 보정</b> — 색감, 자르기, 지우기, 배경 흐림까지 한 번에.',
-  onShot(sess){bump(d=>{d.shots++;if(sess&&sess.mission){const t=today();d.mis[t]=d.mis[t]||[];if(!d.mis[t].includes(sess.mission)){d.mis[t].push(sess.mission);setTimeout(()=>A.toast('미션 완료! +20점'),900)}}})},
+  help:'<b>1. 피드</b> — 예쁜 사진을 구경하다가 📸를 누르면 똑같이 따라 찍는 화면이 열려요. 목록 버튼을 누르면 샷리스트에 담겨요.<br><br><b>2. 샷리스트</b> — 데이트 코스를 고르면 코스마다 꼭 남길 사진을 정해 줘요. 찍으면 저절로 체크돼요. 그녀에게 링크를 보내 찍고 싶은 사진을 고르게 할 수도 있어요.<br><br><b>3. 카메라</b> — 아래 장소 칩으로 바로 바꿔요. 선이 초록색이 되면 찍으세요. 한 번에 6장 연사돼요.<br><br><b>4. 수업</b> — 남자들이 자주 하는 실수, 체크리스트, 멘트, 손 등급과 미션.<br><br><b>5. 보정</b> — 색감, 자르기, 지우기, 배경 흐림.',
+  onShot(sess,active){bump(d=>{d.shots++;if(sess&&sess.mission){const t=today();d.mis[t]=d.mis[t]||[];if(!d.mis[t].includes(sess.mission)){d.mis[t].push(sess.mission);setTimeout(()=>A.toast('미션 완료! +20점'),900)}}});
+    const p=lp();if(p){const x=allShots(p).find(s=>s.id===active&&!s.ok);if(x){x.ok=1;spn(p);paintPlan();const sh=allShots(p);setTimeout(()=>A.toast(`샷리스트 체크! ${sh.filter(s=>s.ok).length}/${sh.length}`),1500)}}},
   onSave(n){bump(d=>{d.saved+=n})},
-  homeInit(api){A=api;const g=document.getElementById('sgrid');
-    g.innerHTML=SC.map(s=>`<button class="sc" data-sc="${s.id}"><img src="${PH(s.ph[0])}" alt="" loading="lazy" data-fb="${s.cover}"><span class="sc-g"></span><span class="sc-i">${api.I(s.icon)}</span><span class="sc-t"><b>${s.name}</b><small>${s.sub}</small></span></button>`).join('');
-    const mb=document.getElementById('sMore');mb.onclick=()=>{g.classList.toggle('all');mb.textContent=g.classList.contains('all')?'접기':`장소 ${SC.length-8}곳 더 보기`};
-    g.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=api.thumbURL(im.dataset.fb,1)});
-    const go=(s,extra)=>api.openCam(Object.assign({ids:s.g,title:s.name,ments:s.m,tips:s.t,face:s.face,auto:s.auto},extra||{}));
-    g.onclick=e=>{const b=e.target.closest('[data-sc]');if(b)go(SC.find(x=>x.id===b.dataset.sc))};
-    document.getElementById('mis').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=MIS.find(x=>x.id===b.dataset.m),s=SC.find(x=>x.id===m.s);go(s,{ids:[...m.ids,...s.g.filter(i=>!m.ids.includes(i))],title:'미션 · '+m.t,mission:m.id,auto:0})};
-    const toS=()=>api.showV('school');document.getElementById('tease').onclick=toS;document.getElementById('lvc').onclick=toS;
-    [['tzB','bad'],['tzG','good']].forEach(([id,k])=>{const c=document.getElementById(id).getContext('2d');c.scale(.5,.5);try{NG[0][k](c,300,400);K.post(c,300,400)}catch(e){}});
+  homeInit(api){A=api;buildFeed();const q=new URLSearchParams(location.search);pick=q.get('pick')==='1';if(pick)document.body.classList.add('picking');
+    paintFeed();
+    document.getElementById('fch').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fcat=b.dataset.c;paintFeed()}};
+    document.getElementById('fq').oninput=e=>{fq=e.target.value;paintFeed()};
+    document.getElementById('feed').onclick=e=>{const it=e.target.closest('[data-f]');if(!it)return;const f=FEED.find(x=>x.k===it.dataset.f);
+      if(pick){picked.has(f.k)?picked.delete(f.k):picked.add(f.k);paintFeed();return}
+      if(e.target.closest('[data-add]')){if(planHas(f.id)){A.toast('이미 샷리스트에 있어요');return}addShot(f.id);paintFeed();paintPlan();paintFdPlan();A.toast('샷리스트에 담았어요');return}
+      goShoot(f)};
+    document.getElementById('pkSend').onclick=()=>{if(!picked.size){A.toast('찍고 싶은 사진을 눌러서 골라 주세요');return}const u=location.origin+location.pathname+'?her='+[...picked].join(',');const t=`이 사진들 찍어줘! (${picked.size}장)`;
+      if(navigator.share)navigator.share({title:'똥손탈출',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 남자친구에게 보내 주세요')}};
+    if(q.get('her'))setTimeout(()=>takeHer(location.search),600);
+    const plan=document.getElementById('plan');
+    plan.onclick=e=>{const t=e.target;
+      const ps=t.closest('[data-ps]');if(ps){const id=ps.dataset.ps,n=planSel.indexOf(id);n>=0?planSel.splice(n,1):planSel.push(id);paintPlan();return}
+      if(t.closest('#plMk')){const old=lp(),saved=old&&old.stops.find(x=>x.sc==='saved');spn({date:today(),stops:planSel.map(mkStop).concat(saved?[saved]:[])});planSel=[];paintPlan();paintFdPlan();return}
+      if(t.closest('#plHer')){sharePick();return}
+      if(t.closest('#plPaste')){const v=prompt('그녀가 보낸 링크를 붙여 넣어 주세요','');if(v)takeHer(v);return}
+      if(t.closest('#plNew')){if(confirm('지금 샷리스트를 지우고 새 코스를 만들까요?')){spn(null);paintPlan();paintFdPlan()}return}
+      if(t.closest('[data-goadd]')){A.showV('home');return}
+      const tg=t.closest('[data-tg]');if(tg){const p=lp(),x=allShots(p).find(s=>s.id===tg.dataset.tg);x.ok=x.ok?0:1;spn(p);paintPlan();paintFdPlan();return}
+      const sh=t.closest('[data-shot]'),go=t.closest('#plGo');if(sh||go){const p=lp(),L=allShots(p),rest=L.filter(x=>!x.ok).map(x=>x.id),ids=rest.length?rest:L.map(x=>x.id),first=sh?sh.dataset.shot:ids[0];
+        api.openCam({ids:[first,...ids.filter(i=>i!==first)],first,title:'샷리스트',ments:SC[0].m,tab:'rec',plan:1})}};
+    paintPlan();paintFdPlan();document.getElementById('fdPlan').onclick=()=>api.showV('plan');
     buildSchool();paintHome();
-    const d=ld();if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>장소를 고르면</b> 어울리는 구도와 폰 높이를 알려줘요</li><li><b>화면의 선에 맞추면</b> 초록색으로 바뀌어요. 그때 찍기</li><li><b>수업과 미션</b>으로 똥손에서 금손까지</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},700)}}
+    let oc=false;try{oc=localStorage.getItem('ddong:cam')==='1'}catch(e){}const ocEl=document.getElementById('optCam');ocEl.checked=oc;ocEl.onchange=()=>{try{localStorage.setItem('ddong:cam',ocEl.checked?'1':'0')}catch(e){}A.toast(ocEl.checked?'다음부터 켜면 바로 카메라가 열려요':'다음부터 피드부터 보여줘요')};
+    const d=ld();if(pick){setTimeout(()=>api.openSheet('찍고 싶은 사진을 골라 주세요',`<div class="wel"><p>남자친구가 보낸 링크예요 💌</p><ol><li>마음에 드는 사진을 <b>눌러서 골라요</b></li><li>아래 <b>보내기</b>를 누르면 그대로 찍어 줄 거예요</li></ol></div>`,`<button class="btn pri wide" id="welOk">고르러 가기</button>`),400);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},600)}
+    else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},700)}
+    else if(oc&&!q.get('her'))setTimeout(()=>api.openCam({ids:SC[1].g,title:'바로 촬영',ments:SC[1].m,tab:'p_ootd'}),300)}
 };
+function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;const p=lp(),sh=allShots(p);if(!sh.length){b.classList.add('hidden');return}const ok=sh.filter(x=>x.ok).length,nx=sh.find(x=>!x.ok);
+  b.classList.remove('hidden');b.innerHTML=`<span class="fp-n">${ok}/${sh.length}</span><span class="fp-t"><b>오늘 샷리스트</b><small>${nx?'다음: '+nx.t:'다 찍었어요!'}</small></span>${A.I('next')}`}
 })();
 </script>
 <script src="../photo/fill.js?v=20261212a"></script><script src="../photo/edit.js?v=20261212a"></script>
-<script src="../photo/app.js?v=20261212a"></script>
+<script src="../photo/app.js?v=20261212d"></script>
 </body>
 </html>
