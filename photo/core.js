@@ -145,7 +145,7 @@ const CATS=Object.assign({basic:'기본 구도',portrait:'인물 구도'},window
 
 /* 실사 사진 */
 const RP=window.REF_PHOTOS||{},PIMG={},PWAIT=new Set();let onPhoto=null;
-function photoOf(it){if(!it||it.kind!=='style')return null;const r=RP[it.sid];if(!r)return null;let p=PIMG[r[0]];if(!p){p=PIMG[r[0]]={img:new Image(),ok:false,by:r[1],ids:new Set()};p.img.crossOrigin='anonymous';
+function photoOf(it){if(!it)return null;const r=RP[it.sid||it.id];if(!r)return null;let p=PIMG[r[0]];if(!p){p=PIMG[r[0]]={img:new Image(),ok:false,by:r[1],ids:new Set()};p.img.crossOrigin='anonymous';
   p.img.onload=()=>{p.ok=true;p.ids.forEach(i=>onPhoto&&onPhoto(i))};p.img.src='https://images.unsplash.com/'+r[0]+'?w=720&h=960&fit=crop&crop=entropy&q=72&auto=format'}p.ids.add(it.id);return p}
 function drawThumb(id,c,w,h,opt={}){const it=BY[id];if(!it)return;c.save();
   const ph=opt.illust?null:photoOf(it);if(ph&&ph.ok){const im=ph.img,k=Math.max(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,(w-im.naturalWidth*k)/2,(h-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);c.restore();return}

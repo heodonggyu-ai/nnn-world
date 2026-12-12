@@ -10,21 +10,21 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../photo/app.css?v=20261212a">
-<link rel="stylesheet" href="../photo/gudo.css?v=20261212a">
-<link rel="stylesheet" href="ddong.css?v=20261212f">
+<link rel="stylesheet" href="../photo/app.css?v=20261213a">
+<link rel="stylesheet" href="../photo/gudo.css?v=20261213a">
+<link rel="stylesheet" href="ddong.css?v=20261213a">
 <title>똥손탈출 — 여자친구·아내 사진 잘 찍는 법</title>
 </head>
 <body>
 <script>(function(){var k=new URLSearchParams(location.search).get('skin');if(k)document.body.classList.add('skin','s'+k)})()</script>
-<script src="../photo/kit.js?v=20261212a"></script>
-<script src="../photo/styles.js?v=20261212a"></script>
-<script src="../photo/styles2.js?v=20261212a"></script>
-<script src="../photo/styles3.js?v=20261212a"></script>
-<script src="../photo/photos.js?v=20261212a"></script>
-<script src="../photo/looks.js?v=20261212a"></script>
-<script src="../photo/looks2.js?v=20261212a"></script>
-<script src="../photo/core.js?v=20261212a"></script>
+<script src="../photo/kit.js?v=20261213a"></script>
+<script src="../photo/styles.js?v=20261213a"></script>
+<script src="../photo/styles2.js?v=20261213a"></script>
+<script src="../photo/styles3.js?v=20261213a"></script>
+<script src="../photo/photos.js?v=20261213a"></script>
+<script src="../photo/looks.js?v=20261213a"></script>
+<script src="../photo/looks2.js?v=20261213a"></script>
+<script src="../photo/core.js?v=20261213a"></script>
 <script>
 (function(){
 const K=KIT,O=K.ops,GF={col:'#f3e6ea',pants:'#5a6b8c',hair:'#3a2418',long:1,smile:1};
@@ -169,7 +169,7 @@ let FEED=[];
 function seasonBadge(sc){const m=new Date().getMonth()+1;if(['snow'].includes(sc)&&(m===12||m<=2))return'❄️ 제철';if(sc==='flower'&&(m===3||m===4))return'🌸 제철';if(sc==='rain'&&(m>=6&&m<=8))return'☔ 제철';if(sc==='sunset'&&(m>=9&&m<=11))return'🍂 제철';return''}
 function buildFeed(){const BY=window.PhotoCore.byId,R=window.REF_PHOTOS||{};
   FEED=SC.map(s=>({k:'p_'+s.id,id:s.cover,sc:s.id,ph:s.ph[0],t:(BY[s.cover]||{}).name||s.name,tag:TAG[s.id],d:SCD[s.id]}))
-   .concat(XTRA.filter(([id])=>BY[id]&&R[BY[id].sid]).map(([id,sc,tag,d])=>({k:'x_'+id,id,sc,ph:R[BY[id].sid][0],t:BY[id].name,tag,d})));
+   .concat(XTRA.filter(([id])=>BY[id]&&R[BY[id].sid||id]).map(([id,sc,tag,d])=>({k:'x_'+id,id,sc,ph:R[BY[id].sid||id][0],t:BY[id].name,tag,d})));
   const o=[0,16,1,17,2,4,18,3,19,5,6,20,7,8,21,9,10,22,11,12,23,13,14,15];FEED=o.filter(i=>FEED[i]).map(i=>FEED[i]).concat(FEED.filter((_,i)=>!o.includes(i)))}
 let fcat='all',fq='',pick=false,picked=new Set();
 function feedCard(f){const s=SC.find(x=>x.id===f.sc),b=seasonBadge(f.sc),inPlan=planHas(f.id);
@@ -277,7 +277,7 @@ window.APP_CONFIG={
 };
 /* 카메라에서 장소를 누르면: 피드처럼 사진으로 골라서 바로 찍기 */
 function placeSheet(s){const BY=window.PhotoCore.byId,ids=[s.cover,...s.g.filter(i=>i!==s.cover)].filter(i=>BY[i]),R=window.REF_PHOTOS||{};
-  const card=(id,i)=>{const it=BY[id],rp=R[it.sid],src=i===0?PH(s.ph[0],400,540):rp?PH(rp[0],400,500):A.thumbURL(id,1);
+  const card=(id,i)=>{const it=BY[id],rp=R[it.sid||it.id],src=i===0?PH(s.ph[0],400,540):rp?PH(rp[0],400,500):A.thumbURL(id,1);
     return`<button class="it pc" data-pc="${id}"><div class="it-ph"><img src="${src}" alt="" data-fb="${id}">${i===0?'<span class="bd">대표 사진</span>':''}<span class="ff">${A.I('camera')}</span></div><b>${it.name}</b><small>${(it.phone||'').replace(/\s*\(.*\)/,'')||DIFF[SCD[s.id]||0]}</small></button>`};
   A.openSheet(s.name+' 구도 '+ids.length+'가지',`<p class="pc-sub">찍고 싶은 사진을 누르면 그 구도로 바로 바뀌어요</p><div class="feed pcf">${ids.map(card).join('')}</div>
     <div class="say pc-say"><b>이렇게 말해보세요</b>${s.m.map(m=>'“'+m+'”').join('<br>')}</div>`,'',{dark:true});
@@ -288,7 +288,7 @@ function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;co
   b.classList.remove('hidden');b.innerHTML=`<span class="fp-n">${ok}/${sh.length}</span><span class="fp-t"><b>오늘 샷리스트</b><small>${nx?'다음: '+nx.t:'다 찍었어요!'}</small></span>${A.I('next')}`}
 })();
 </script>
-<script src="../photo/fill.js?v=20261212a"></script><script src="../photo/edit.js?v=20261212a"></script>
-<script src="../photo/app.js?v=20261212g"></script>
+<script src="../photo/fill.js?v=20261213a"></script><script src="../photo/edit.js?v=20261213a"></script>
+<script src="../photo/app.js?v=20261213a"></script>
 </body>
 </html>
