@@ -213,3 +213,10 @@ html:has(body.s5){background:#fff}
 #cam .cc.ph img{width:46px;height:46px;border-radius:15px;object-fit:cover;border:2.5px solid transparent;display:block}
 #cam .cc.ph.on{color:var(--accent);background:none}#cam .cc.ph.on img{border-color:var(--accent)}
 #cam #cchips{align-items:flex-start;gap:4px}
+/* 카메라 장소 → 사진 피드 시트 */
+.pc-sub{margin:0 0 10px;color:#b9b2c4;font-size:13.5px}
+.sheet.dark .pcf .it{border:0;background:none;padding:0;text-align:left;color:#fff;width:100%;display:block}
+.sheet.dark .pcf .it small{color:#a9a2b4}
+.pcf .it:first-child .it-ph img{aspect-ratio:3/4.1!important}
+.pcf .ff{pointer-events:none}
+.pc-say{margin-top:6px}

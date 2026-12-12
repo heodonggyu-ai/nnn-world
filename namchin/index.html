@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../photo/app.css?v=20261212a">
 <link rel="stylesheet" href="../photo/gudo.css?v=20261212a">
-<link rel="stylesheet" href="ddong.css?v=20261212e">
+<link rel="stylesheet" href="ddong.css?v=20261212f">
 <title>똥손탈출 — 여자친구·아내 사진 잘 찍는 법</title>
 </head>
 <body>
@@ -245,6 +245,7 @@ window.APP_CONFIG={
   onShot(sess,active){bump(d=>{d.shots++;if(sess&&sess.mission){const t=today();d.mis[t]=d.mis[t]||[];if(!d.mis[t].includes(sess.mission)){d.mis[t].push(sess.mission);setTimeout(()=>A.toast('미션 완료! +20점'),900)}}});
     const p=lp();if(p){const x=allShots(p).find(s=>s.id===active&&!s.ok);if(x){x.ok=1;spn(p);paintPlan();const sh=allShots(p);setTimeout(()=>A.toast(`샷리스트 체크! ${sh.filter(s=>s.ok).length}/${sh.length}`),1500)}}},
   onSave(n){bump(d=>{d.saved+=n})},
+  onCamTab(k){if(!k.startsWith('p_'))return;const s=SC.find(x=>'p_'+x.id===k);if(!s)return;A.setMents(s.m);placeSheet(s)},
   homeInit(api){A=api;buildFeed();const q=new URLSearchParams(location.search);pick=q.get('pick')==='1';if(pick)document.body.classList.add('picking');
     paintFeed();
     document.getElementById('fch').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fcat=b.dataset.c;paintFeed()}};
@@ -274,12 +275,20 @@ window.APP_CONFIG={
     else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=()=>{api.closeSheet();if(oc)setTimeout(openD,350)}},700)}
     else if(oc&&!q.get('her'))setTimeout(openD,250)}
 };
+/* 카메라에서 장소를 누르면: 피드처럼 사진으로 골라서 바로 찍기 */
+function placeSheet(s){const BY=window.PhotoCore.byId,ids=[s.cover,...s.g.filter(i=>i!==s.cover)].filter(i=>BY[i]),R=window.REF_PHOTOS||{};
+  const card=(id,i)=>{const it=BY[id],rp=R[it.sid],src=i===0?PH(s.ph[0],400,540):rp?PH(rp[0],400,500):A.thumbURL(id,1);
+    return`<button class="it pc" data-pc="${id}"><div class="it-ph"><img src="${src}" alt="" data-fb="${id}">${i===0?'<span class="bd">대표 사진</span>':''}<span class="ff">${A.I('camera')}</span></div><b>${it.name}</b><small>${(it.phone||'').replace(/\s*\(.*\)/,'')||DIFF[SCD[s.id]||0]}</small></button>`};
+  A.openSheet(s.name+' 구도 '+ids.length+'가지',`<p class="pc-sub">찍고 싶은 사진을 누르면 그 구도로 바로 바뀌어요</p><div class="feed pcf">${ids.map(card).join('')}</div>
+    <div class="say pc-say"><b>이렇게 말해보세요</b>${s.m.map(m=>'“'+m+'”').join('<br>')}</div>`,'',{dark:true});
+  const sb=document.getElementById('shB');sb.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});
+  sb.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;A.closeSheet();setTimeout(()=>A.pickComp(b.dataset.pc),250)}}
 function openD(){const p=lp(),rest=allShots(p).filter(x=>!x.ok);if(rest.length){const ids=rest.map(x=>x.id);A.openCam({ids,first:ids[0],title:'샷리스트',ments:SC[0].m,tab:'rec',plan:1});return}A.openCam({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영',ments:SC[1].m,tab:'rec'})}
 function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;const p=lp(),sh=allShots(p);if(!sh.length){b.classList.add('hidden');return}const ok=sh.filter(x=>x.ok).length,nx=sh.find(x=>!x.ok);
   b.classList.remove('hidden');b.innerHTML=`<span class="fp-n">${ok}/${sh.length}</span><span class="fp-t"><b>오늘 샷리스트</b><small>${nx?'다음: '+nx.t:'다 찍었어요!'}</small></span>${A.I('next')}`}
 })();
 </script>
 <script src="../photo/fill.js?v=20261212a"></script><script src="../photo/edit.js?v=20261212a"></script>
-<script src="../photo/app.js?v=20261212e"></script>
+<script src="../photo/app.js?v=20261212g"></script>
 </body>
 </html>
