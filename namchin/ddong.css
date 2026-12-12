@@ -208,3 +208,8 @@ html:has(body.s5){background:#fff}
 .pl-tools{display:flex;gap:6px;margin-top:20px}.pl-tools button{flex:1;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px}.pl-tools .ic{width:16px;height:16px}
 .pl-go{margin-top:12px}
 .view-school>.lvc:first-child{margin-top:4px}
+/* 카메라(D): 장소 칩을 사진 동그라미로 */
+#cam .cc.ph{height:auto;flex-direction:column;gap:4px;padding:0;background:none;border:0;width:58px;font-size:11.5px;font-weight:700;color:#fff;box-shadow:none}
+#cam .cc.ph img{width:46px;height:46px;border-radius:15px;object-fit:cover;border:2.5px solid transparent;display:block}
+#cam .cc.ph.on{color:var(--accent);background:none}#cam .cc.ph.on img{border-color:var(--accent)}
+#cam #cchips{align-items:flex-start;gap:4px}

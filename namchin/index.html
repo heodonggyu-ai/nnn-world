@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../photo/app.css?v=20261212a">
 <link rel="stylesheet" href="../photo/gudo.css?v=20261212a">
-<link rel="stylesheet" href="ddong.css?v=20261212d">
+<link rel="stylesheet" href="ddong.css?v=20261212e">
 <title>똥손탈출 — 여자친구·아내 사진 잘 찍는 법</title>
 </head>
 <body>
@@ -222,7 +222,7 @@ window.APP_CONFIG={
   filter:it=>!['basic','land','sport','pet'].includes(it.cat),
   galleryTitle:'구도 전체',searchPH:'카페, 노을, 전신, 커플…',
   startPool:()=>({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영'}),
-  camTabs:SC.map(s=>({k:'p_'+s.id,n:s.name,ic:s.icon,ids:s.g})),
+  camTabs:SC.map(s=>({k:'p_'+s.id,n:s.name,ic:s.icon,ids:s.g,img:PH(s.ph[0],120,120)})),
   todayLooks:['kodak_portra','fuji_cneg','kodak_gold','teal_orange'],
   tabs:[['home','home','피드'],['plan','list','샷리스트'],['cam','camera',''],['school','book','수업'],['edit','image','보정']],
   homeHTML:I=>`<div class="fd-h"><p class="dh-k"><span id="hLv">똥손</span>님, 오늘은 어떤 사진?</p>
@@ -237,7 +237,7 @@ window.APP_CONFIG={
    <div class="sch-h"><h2 class="sec">남친 사진학원</h2><span class="secsub" id="lesP"></span></div><p class="secsub">왼쪽은 흔히 찍는 사진, 오른쪽은 그녀가 원하는 사진이에요. 다 읽고 ‘알겠어요’를 누르면 점수가 올라가요.</p><div class="les" id="les"></div>
    <div class="sch-h"><h2 class="sec">찍기 전 체크리스트</h2><span class="secsub" id="ckD"></span></div><p class="secsub">30초면 사진이 달라져요. 다 체크하면 +30점</p><div id="ck"></div>
    <h2 class="sec">말문 막힐 때 멘트</h2><p class="secsub">카메라에서도 화면 위에 띄워 줘요</p><div class="ments" id="ments"></div>
-   <h2 class="sec">설정</h2><label class="ck"><input type="checkbox" id="optCam"><div><b>앱을 켜면 바로 카메라</b><small>데이트 중에 급할 때 피드 대신 카메라부터 열어요</small></div></label>`},
+   <h2 class="sec">설정</h2><label class="ck"><input type="checkbox" id="optCam"><div><b>앱을 켜면 바로 카메라</b><small>켜자마자 카메라가 열리고, 아래 칩으로 장소를 바꿔요. 끄면 피드부터 보여줘요</small></div></label>`},
   defaultMents:['편하게 나 보고 웃어줘','방금 그 표정 좋았어, 한 번 더!','딴 데 보다가 천천히 돌아봐','하나 둘 셋 말고, 그냥 얘기하면서 찍을게'],
   reviewTip:'그녀에게 보여주고 고르게 하면 점수가 올라가요.',
   helpTitle:'똥손탈출 사용법',
@@ -269,16 +269,17 @@ window.APP_CONFIG={
         api.openCam({ids:[first,...ids.filter(i=>i!==first)],first,title:'샷리스트',ments:SC[0].m,tab:'rec',plan:1})}};
     paintPlan();paintFdPlan();document.getElementById('fdPlan').onclick=()=>api.showV('plan');
     buildSchool();paintHome();
-    let oc=false;try{oc=localStorage.getItem('ddong:cam')==='1'}catch(e){}const ocEl=document.getElementById('optCam');ocEl.checked=oc;ocEl.onchange=()=>{try{localStorage.setItem('ddong:cam',ocEl.checked?'1':'0')}catch(e){}A.toast(ocEl.checked?'다음부터 켜면 바로 카메라가 열려요':'다음부터 피드부터 보여줘요')};
+    let oc=true;try{oc=localStorage.getItem('ddong:cam')!=='0'}catch(e){}const ocEl=document.getElementById('optCam');ocEl.checked=oc;ocEl.onchange=()=>{try{localStorage.setItem('ddong:cam',ocEl.checked?'1':'0')}catch(e){}A.toast(ocEl.checked?'다음부터 켜면 바로 카메라가 열려요':'다음부터 피드부터 보여줘요')};
     const d=ld();if(pick){setTimeout(()=>api.openSheet('찍고 싶은 사진을 골라 주세요',`<div class="wel"><p>남자친구가 보낸 링크예요 💌</p><ol><li>마음에 드는 사진을 <b>눌러서 골라요</b></li><li>아래 <b>보내기</b>를 누르면 그대로 찍어 줄 거예요</li></ol></div>`,`<button class="btn pri wide" id="welOk">고르러 가기</button>`),400);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},600)}
-    else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},700)}
-    else if(oc&&!q.get('her'))setTimeout(()=>api.openCam({ids:SC[1].g,title:'바로 촬영',ments:SC[1].m,tab:'p_ootd'}),300)}
+    else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=()=>{api.closeSheet();if(oc)setTimeout(openD,350)}},700)}
+    else if(oc&&!q.get('her'))setTimeout(openD,250)}
 };
+function openD(){const p=lp(),rest=allShots(p).filter(x=>!x.ok);if(rest.length){const ids=rest.map(x=>x.id);A.openCam({ids,first:ids[0],title:'샷리스트',ments:SC[0].m,tab:'rec',plan:1});return}A.openCam({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영',ments:SC[1].m,tab:'rec'})}
 function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;const p=lp(),sh=allShots(p);if(!sh.length){b.classList.add('hidden');return}const ok=sh.filter(x=>x.ok).length,nx=sh.find(x=>!x.ok);
   b.classList.remove('hidden');b.innerHTML=`<span class="fp-n">${ok}/${sh.length}</span><span class="fp-t"><b>오늘 샷리스트</b><small>${nx?'다음: '+nx.t:'다 찍었어요!'}</small></span>${A.I('next')}`}
 })();
 </script>
 <script src="../photo/fill.js?v=20261212a"></script><script src="../photo/edit.js?v=20261212a"></script>
-<script src="../photo/app.js?v=20261212d"></script>
+<script src="../photo/app.js?v=20261212e"></script>
 </body>
 </html>
