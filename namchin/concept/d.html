@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>시안 D · 카메라 바로</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:'Pretendard Variable',-apple-system,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.02em}
+.vf{position:fixed;inset:0;background:center/cover}
+.vf::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 62%,rgba(0,0,0,.75))}
+svg.g{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.top{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.top .b{height:38px;padding:0 12px;border-radius:13px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700}
+.top .b.y{background:#F5B400;color:#111;margin-left:auto}
+.coach{position:fixed;z-index:3;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#2FC77A;color:#06210f;font-weight:800;font-size:15px;border-radius:99px;padding:9px 16px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.say{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(214px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);color:#111;border-radius:18px;padding:11px 14px;font-size:15px;font-weight:700}
+.say small{display:block;font-size:11.5px;color:#888;font-weight:600}
+.dock{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:0 0 calc(14px + env(safe-area-inset-bottom))}
+.pl{display:flex;gap:8px;overflow-x:auto;padding:0 14px 14px;scrollbar-width:none}
+.pl button{flex:none;border:0;padding:0;background:none;color:#fff;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:5px;width:62px}
+.pl img{width:56px;height:56px;border-radius:18px;object-fit:cover;border:2.5px solid transparent}
+.pl .on img{border-color:#F5B400}.pl .on{color:#F5B400}
+.ctl{display:flex;align-items:center;justify-content:space-around;padding:4px 30px}
+.sh{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#F5B400;box-shadow:0 0 0 3px rgba(245,180,0,.35)}
+.sm{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px}
+.tag{position:fixed;z-index:4;top:calc(112px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:11.5px;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px;white-space:nowrap}
+</style></head><body>
+<div class="vf" id="vf"><svg class="g" viewBox="0 0 390 844" preserveAspectRatio="none"><g stroke="rgba(255,255,255,.5)" stroke-width="1"><path d="M130 0V844M260 0V844M0 281H390M0 562H390"/></g><path d="M130 160c-30 60-30 520 0 600" stroke="#2FC77A" stroke-width="3" fill="none" stroke-dasharray="6 6"/><circle cx="130" cy="281" r="10" fill="none" stroke="#2FC77A" stroke-width="3"/></svg></div>
+<div class="top"><span class="b">✋ 쓸만한 손</span><span class="b">3:4</span><span class="b y">📖 수업</span></div>
+<div class="coach">✓ 좋아요! 지금 찍으세요</div>
+<span class="tag">시안 D · 카메라 바로 — 켜자마자 카메라, 장소는 아래에서 고르기</span>
+<div class="say"><small>이렇게 말해보세요</small>“나 쪽으로 천천히 걸어와봐”</div>
+<div class="dock"><div class="pl" id="pl"></div><div class="ctl"><span class="sm">🖼️</span><span class="sh"></span><span class="sm">🎨</span></div></div>
+<script>
+const PH=(p,w,h)=>`https://images.unsplash.com/${p}?w=${w}&h=${h}&fit=crop&q=72&auto=format`;
+const P=[['photo-1548094775-c38d9f9c7da9','전신'],['photo-1559076294-ad5d97e1e7c4','카페'],['photo-1530738046683-a69d4f269d9c','산책'],['photo-1534430224470-f52e596ced9f','여행'],['photo-1576630961453-2ee8d36db033','노을'],['photo-1760768323070-51db3c50b775','야경'],['photo-1647913097114-5975d965a1ff','커플']];
+document.getElementById('vf').style.backgroundImage=`url(${PH(P[0][0],900,1600)})`;
+document.getElementById('pl').innerHTML=P.map((x,i)=>`<button class="${i?'':'on'}"><img src="${PH(x[0],140,140)}" alt="">${x[1]}</button>`).join('');
+</script></body></html>
