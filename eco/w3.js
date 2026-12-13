@@ -165,11 +165,11 @@ function animalHead(head,sp,hood,body){const A=ANIMALS[sp];const F=A.fur,Lt=A.li
 W.look={sp:'rabbit',cloth:0,hat:'safari'};
 const PROP={
  bear:{sc:1.38,head:[1.1,1.02,1.04],legL:.62,bodyW:2.2,bodyH:1.35,neck:-.03,eye:.68,ex:.19,ey:.05,eyeRot:0,blush:.3,arm:1.7,face:{eye:'half',mouth:'smile'},feet:'bigboot'},
- deer:{sc:1.15,head:[.74,.76,.76],legL:1.85,bodyW:1.2,bodyH:1.15,neck:.14,eye:1.3,ex:.15,ey:.07,eyeRot:0,blush:.24,arm:.85,face:{eye:'normal',mouth:'o'},feet:'hoof'},
- otter:{sc:.95,head:[1.05,.92,1.0],legL:.42,bodyW:1.45,bodyH:1.55,neck:-.05,eye:.78,ex:.12,ey:.05,eyeRot:0,blush:.27,arm:.9,face:{eye:'normal',mouth:'teeth'},feet:'web'},
- raccoon:{sc:.82,head:[1.12,.98,1.0],legL:.55,bodyW:1.85,bodyH:1.15,neck:-.02,eye:.95,ex:.15,ey:0,eyeRot:0,blush:.27,arm:1.1,face:{eye:'normal',mouth:'smirk'},feet:'sneaker'},
- rabbit:{sc:.66,head:[1.18,1.18,1.12],legL:.85,bodyW:1.4,bodyH:1.08,neck:0,eye:1.32,ex:.16,ey:-.02,eyeRot:0,blush:.25,arm:.9,face:{eye:'normal',mouth:'open'},feet:'boot'},
- cat:{sc:.86,head:[.92,.9,.94],legL:1.2,bodyW:1.25,bodyH:1.12,neck:.02,eye:1.12,ex:.16,ey:.03,eyeRot:.32,blush:.25,arm:.9,face:{eye:'half',mouth:'cat'},feet:'catboot'}};
+ deer:{sc:1.15,head:[.74,.76,.76],legL:1.85,bodyW:.66,bodyH:1.12,neck:.14,eye:1.3,ex:.15,ey:.07,eyeRot:0,blush:.24,arm:.85,face:{eye:'normal',mouth:'o'},feet:'hoof'},
+ otter:{sc:.95,head:[1.05,.92,1.0],legL:.42,bodyW:.92,bodyH:1.75,neck:-.05,eye:.78,ex:.12,ey:.05,eyeRot:0,blush:.27,arm:.9,face:{eye:'normal',mouth:'teeth'},feet:'web'},
+ raccoon:{sc:.82,head:[1.12,.98,1.0],legL:.55,bodyW:1.45,bodyH:.98,neck:-.02,eye:.95,ex:.15,ey:0,eyeRot:0,blush:.27,arm:1.1,face:{eye:'normal',mouth:'smirk'},feet:'sneaker'},
+ rabbit:{sc:.66,head:[1.18,1.18,1.12],legL:.85,bodyW:1.02,bodyH:.92,neck:0,eye:1.32,ex:.16,ey:-.02,eyeRot:0,blush:.25,arm:.9,face:{eye:'normal',mouth:'open'},feet:'boot'},
+ cat:{sc:.86,head:[.92,.9,.94],legL:1.2,bodyW:.74,bodyH:1.1,neck:.02,eye:1.12,ex:.16,ey:.03,eyeRot:.32,blush:.25,arm:.9,face:{eye:'half',mouth:'cat'},feet:'catboot'}};
 W.PROP=PROP;
 const dk=(c,k)=>new T.Color(c).multiplyScalar(k||.78).getStyle();
 function outfit(sp,add,col,F,Lt){const CL=col;
