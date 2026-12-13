@@ -331,7 +331,7 @@ $('#passB').onclick=()=>{SFX.tap();const B=$('#jbody');const st=S.stamps||[];
   B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🛂 생태 탐험 여권</h2><div class="sub">한 나라를 되살리면 도장을 받고 다음 나라로 떠날 수 있어요 · 지금: <b>${AUR?'호주':'대한민국'}</b> (활성도 ${Math.round(activity()*100)}%)</div>`+
   D.map(([k,n,d])=>{const done=st.includes(k),here=(k==='au')===AUR&&(k==='kr'||k==='au');const open=k==='kr'||k==='au';
     return `<div class="dest"><div class="s ${done?'ok':''}">${done?'탐험<br>완료':here?'지금<br>여기':open?'✈️':'🔒'}</div><div style="flex:1"><b>${n}</b><div class="sub">${d}${open?'':' · '+(k==='au'?'대한민국 도장을 받으면 열려요':'곧 열려요')}</div></div>${open&&!here?`<button class="btn" data-go="${k}" style="padding:6px 10px;font-size:13px">떠나기 ✈️</button>`:''}</div>`}).join('');
-  B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;save();try{localStorage.setItem('nnneco_region',k)}catch(e){}SFX.found();B.innerHTML=`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✈️</div><h2>${k==='au'?'호주':'대한민국'}로 떠나요!</h2></div>`;setTimeout(()=>location.reload(),900)})}
+  B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;if(k==='au'&&!AUR&&rankI()<2){toast('🔒 🍃 나뭇잎 탐험대원이 되면 호주에 갈 수 있어요!',3);return}save();try{localStorage.setItem('nnneco_region',k)}catch(e){}SFX.found();B.innerHTML=`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✈️</div><h2>${k==='au'?'호주':'대한민국'}로 떠나요!</h2></div>`;setTimeout(()=>location.reload(),900)})}
 function checkStamp(){const SK=AUR?'au':'kr';if(S.stamps.includes(SK))return;if(activity()>=1){S.stamps.push(SK);S.coins+=200;save();setTimeout(()=>{const B=$('#cardB');B.innerHTML=`<h2>🛂 ${AUR?'호주':'대한민국'} 탐험 완료!</h2><div class="sub">생물 친구들을 모두 다시 불러오고 잘 돌봤어요</div><div style="position:relative;height:150px"><div class="stamp" style="left:50%;top:20px;right:auto;width:120px;height:120px;margin-left:-60px;font-size:20px">${AUR?'호주':'대한민국'}<br>생태 탐험<br>완료</div></div><div class="hint">🍃 잎사귀 +200 · ${AUR?'다음 나라 <b>아프리카 사바나</b>는 곧 열려요!':'이제 <b>호주</b>로 떠날 수 있어요! 일지 → 🛂 여권에서 출발!'}</div><div class="row"><button class="btn">좋아요!</button></div>`;B.querySelector('button').onclick=()=>closeModal('#cardM');openModal('#cardM');SFX.stamp()},600)}}
 /* ---------- 소개 ---------- */
 const INTRO=[['생태 탐험 섬에 온 걸 환영해!','나는 탐험대장 <b>부엉 박사</b>야. 그런데 큰일이야… 이 섬의 생물 친구들이 모두 떠나 버렸어! 너는 섬을 되살릴 <b>새 탐험대원</b>이야.'],
@@ -1007,7 +1007,7 @@ function mapDraw(cv){const c=cv.getContext('2d'),N=cv.width,Rr=58;c.clearRect(0,
   const P=W.player.p;const [px,pz]=toS(P.x,P.z);c.fillStyle='#e8402a';c.beginPath();c.arc(px,pz,N/45,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
 function openMap(){const B=$('#cardB');const dest=[['camp','🏕️ 캠프','home'],['mtn',REM.mtn+' '+WD.RN.mtn,'mtn'],['val',REM.val+' '+WD.RN.val,'val'],['paddy',REM.paddy+' '+WD.RN.paddy,'paddy'],['flat',REM.flat+' '+WD.RN.flat,'flat']];if(!AUR)dest.push(['bamboo','🎋 대나무숲','val']);
   B.innerHTML=`<h2>🗺️ 섬 지도</h2><div class="sub">가고 싶은 곳을 누르면 바로 이동해요 · 빨간 점이 나예요</div><canvas id="mapC" width="300" height="300" style="width:min(70vw,300px,42vh);height:auto;display:block;margin:6px auto;border-radius:16px"></canvas><div id="mapL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="row"><button class="btn gray">닫기</button></div>`;
-  mapDraw(B.querySelector('#mapC'));const L=B.querySelector('#mapL');for(const [k,nm,r] of dest){const t=regTotal(r);const b=document.createElement('button');b.className='btn';b.style.cssText='padding:8px 6px;font-size:14px;line-height:1.2';b.innerHTML=`${nm}<br><span style="font-size:11px;opacity:.85">친구 ${t.fa}/${t.a.length} · 식물 ${t.fp}/${t.p.length}${S.regDone[r]?' 🏅':''}</span>`;b.onclick=()=>{closeModal('#cardM');fastTravel(k,nm)};L.appendChild(b)}
+  mapDraw(B.querySelector('#mapC'));const L=B.querySelector('#mapL');for(const [k,nm,r] of dest){const t=regTotal(r);const b=document.createElement('button');b.className='btn';b.style.cssText='padding:8px 6px;font-size:14px;line-height:1.2';b.innerHTML=`${nm}<br><span style="font-size:11px;opacity:.85">친구 ${t.fa}/${t.a.length} · 식물 ${t.fp}/${t.p.length}${S.regDone[r]?' 🏅':''}</span>`;b.dataset.k=k;b.onclick=()=>{closeModal('#cardM');fastTravel(k,nm)};L.appendChild(b)}
   B.querySelector('.btn.gray').onclick=()=>closeModal('#cardM');openModal('#cardM')}
 function fastTravel(k,nm){const [x,z]=TRAVEL[k];const fd=document.createElement('div');fd.style.cssText='position:fixed;inset:0;background:#fff8e8;z-index:30;opacity:0;transition:opacity .35s;pointer-events:none';document.body.appendChild(fd);requestAnimationFrame(()=>fd.style.opacity=1);SFX.tap();tone(523,.1,'triangle',.05);tone(784,.15,'triangle',.05,0,.12);
   setTimeout(()=>{W.player.p.set(x,0,z);W.player.goal=null;W.camS.tx=x;W.camS.tz=z;fd.style.opacity=0;toast(`${nm}에 도착했어요!`,2.2);setTimeout(()=>fd.remove(),400)},380)}
@@ -1029,6 +1029,28 @@ function fishCatch(w){const L=WD.fish.filter(o=>o.w===w);const o=L[Math.floor(Ma
 /* ---- 시작 ---- */
 wildSpawn();floraSpawn();
 function wildTick(dt,t){const v=SM.env(S);wildUpdate(dt,t,v);if(t%1<dt)floraUpdate();regTick(dt);fishTick(dt)}
+/* ================= 시작할 때 나라·지역 고르기 (등급이 오르면 더 많이) ================= */
+const LOCS=[['kr','camp','🏕️ 캠프',0],['kr','paddy','🌾 남쪽 논·들판',0],['kr','mtn','⛰️ 북쪽 산',1],['kr','val','🏞️ 서쪽 계곡',1],['kr','flat','🦀 동쪽 갯벌',2],['kr','bamboo','🎋 대나무숲',2],
+ ['au','camp','🏕️ 캠프',2],['au','paddy','🌾 초원',2],['au','mtn','🪨 붉은 바위산',3],['au','val','🏞️ 개울',3],['au','flat','🌿 맹그로브 갯벌',3]];
+const CTRY=[['kr','🇰🇷','대한민국',0],['au','🇦🇺','호주',2],['af','🦁','아프리카 사바나',4,1],['am','🌴','아마존 열대우림',5,1],['po','🐧','극지방',5,1]];
+const curC=AUR?'au':'kr';
+function locMin(c,k){const l=LOCS.find(x=>x[0]===c&&x[1]===k);return l?l[3]:0}
+function locOK(c,k){return rankI()>=locMin(c,k)||(c===curC&&k==='camp')}
+function rankName(i){return RANKS[Math.min(i,RANKS.length-1)][1]}
+function goStart(k,quiet){const [x,z]=TRAVEL[k]||TRAVEL.camp;W.player.p.set(x,0,z);W.player.goal=null;W.camS.tx=x;W.camS.tz=z;if(!quiet)toast(`${(LOCS.find(l=>l[0]===curC&&l[1]===k)||[])[2]||''}에서 탐험을 시작해요!`,2.5)}
+function startPick(done){let sel=curC;const B=$('#cardB');const ri=rankI();
+  const draw=()=>{const cs=CTRY.map(([c,fl,nm,mr,fut])=>{const ok=!fut&&(ri>=mr||c===curC);return`<button class="btn ${c===sel?'':'gray'}" data-c="${c}" ${ok?'':'disabled'} style="padding:8px 6px;font-size:14px;line-height:1.2;${ok?'':'opacity:.45'}">${fl} ${nm}<br><span style="font-size:11px">${fut?`🔒 ${rankName(mr)}부터 · 준비 중`:ok?(c===curC?'지금 여기':'갈 수 있어요'):`🔒 ${rankName(mr)}부터`}</span></button>`}).join('');
+    const rs=LOCS.filter(l=>l[0]===sel).map(([c,k,nm,mr])=>{const ok=locOK(c,k);let pr='';if(c===curC&&k!=='camp'){const t=regTotal(k==='bamboo'?'val':k);pr=` · 친구 ${t.fa}/${t.a.length}`}return`<button class="btn" data-k="${k}" ${ok?'':'disabled'} style="padding:10px 6px;font-size:15px;line-height:1.2;${ok?'':'opacity:.45;background:#b8b0a0;box-shadow:none'}">${nm}<br><span style="font-size:11px;opacity:.9">${ok?'출발!'+pr:`🔒 ${rankName(mr)} 탐험대원부터`}</span></button>`}).join('');
+    B.innerHTML=`<h2>🧭 어디로 탐험을 떠날까요?</h2><div class="sub">지금 등급 <b>${rankName(ri)} 탐험대원</b> · 등급이 오르면 갈 수 있는 곳이 늘어나요</div><div class="lbl">나라</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${cs}</div><div class="lbl" style="margin-top:8px">지역</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${rs}</div>`;
+    B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=b.dataset.c;SFX.tap();draw()});
+    B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const k=b.dataset.k;SFX.tap();
+      if(sel===curC){closeModal('#cardM');goStart(k);setTimeout(done,300);return}
+      save();try{localStorage.setItem('nnneco_region',sel);localStorage.setItem('nnneco_startAt',k);sessionStorage.setItem('nnneco_skipPick','1')}catch(e){}SFX.found();B.innerHTML=`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✈️</div><h2>${sel==='au'?'호주':'대한민국'}로 떠나요!</h2></div>`;setTimeout(()=>location.reload(),900)})};
+  draw();openModal('#cardM')}
+{const _op=opening;opening=function(){let skip=false,at=null;try{skip=sessionStorage.getItem('nnneco_skipPick')==='1';sessionStorage.removeItem('nnneco_skipPick');at=localStorage.getItem('nnneco_startAt');localStorage.removeItem('nnneco_startAt')}catch(e){}
+  if(skip){if(at&&locOK(curC,at))goStart(at);_op();return}setTimeout(()=>startPick(()=>_op()),500)}}
+/* 지도 빠른 이동도 등급에 맞춰 */
+{const _om=openMap;openMap=function(){_om();$('#cardB').querySelectorAll('#mapL .btn').forEach(b=>{const k=b.dataset.k;if(!k)return;if(!locOK(curC,k)){b.disabled=true;b.style.opacity=.45;b.style.background='#b8b0a0';b.style.boxShadow='none';b.innerHTML=b.innerHTML.replace(/<br>.*$/,`<br><span style="font-size:11px">🔒 ${rankName(locMin(curC,k))}부터 · 걸어서는 갈 수 있어요</span>`);b.onclick=()=>{SFX.tap();toast('등급이 오르면 바로 이동할 수 있어요. 지금은 걸어서 가 봐요!',2.5)}}})}}
 /* ---------- 메인 루프 ---------- */
 let last=performance.now(),tAcc=0,stepT=0,stepAlt=false;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
