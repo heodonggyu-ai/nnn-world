@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>별빛 캠핑</title>
-<meta name="claude:search" content="모닥불과 별이 있는 힐링 캠핑 게임입니다. 캠핑장을 고르고 가방에 짐을 테트리스처럼 싸고, 팩을 박아 텐트를 치고, 장작을 주워 불을 피운 뒤 고기와 마시멜로를 굽습니다. 밤에는 소나기, 바람, 너구리, 반딧불이, 별자리 찾기 같은 일이 생기고 아침에는 캠핑 일기와 꾸미기 상점이 나옵니다. 낮에는 낚시와 해먹 낮잠 구름 맞히기를 하고, 고양이 친구와 함께 갈 수 있습니다. 손으로 그린 듯한 평면 일러스트 풍경에 불멍 모드가 있습니다.">
+<meta name="claude:search" content="모닥불과 별이 있는 종이접기 아이소메트릭 힐링 캠핑 게임입니다. 7×7칸 캠핑 사이트에 텐트와 짐을 펼쳐 감성 점수를 받습니다. 캠핑장을 고르고 가방에 짐을 테트리스처럼 싸고, 팩을 박아 텐트를 치고, 장작을 주워 불을 피운 뒤 고기와 마시멜로를 굽습니다. 밤에는 소나기, 바람, 너구리, 반딧불이, 별자리 찾기 같은 일이 생기고 아침에는 캠핑 일기와 꾸미기 상점이 나옵니다. 낮에는 낚시와 해먹 낮잠 구름 맞히기를 하고, 고양이 친구와 함께 갈 수 있습니다. 손으로 그린 듯한 평면 일러스트 풍경에 불멍 모드가 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,9 @@ button:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
 .game{max-width:1000px;margin:0 auto 20px;background:var(--wood);border-radius:24px;padding:10px;box-shadow:0 10px 30px rgba(40,25,10,.25)}
 .view{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#27346a;user-select:none;-webkit-user-select:none}
 #scene{display:block;width:100%;height:100%}
-#fx{position:absolute;inset:0;overflow:hidden}
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fx .spot{pointer-events:auto}
+#hits.on polygon{cursor:pointer}
 .fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .8s ease-in-out infinite alternate}
 .f2{animation-duration:.6s}.f3{animation-duration:.45s}
 @keyframes fl{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.9,1.1) skewX(3deg)}100%{transform:scale(1.06,.94) skewX(-3deg)}}
@@ -145,6 +147,15 @@ button:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
 @keyframes bobf{50%{transform:translateY(4px)}}
 @keyframes shk{50%{transform:translate(3px,8px)}}
 .gauge.tens b{background:#5fb158}.gauge.tens b.hot{background:#e0503a}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
+.tray .it.done{border-color:#5fb158;background:color-mix(in srgb,#5fb158 12%,transparent)}
+.rules{display:grid;gap:6px;margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.rl{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35}
+.rl span{flex:1}.rl b{font:16px Jua;font-weight:400}
+.rl i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 sans-serif;color:#fff;font-style:normal}
+.rl.ok i{background:#3a9a5c}.rl.ok i::after{content:'✓'}.rl.ok b{color:#3a9a5c}
+.rl.no i{background:#c8553d}.rl.no i::after{content:'✕'}.rl.no b{color:#c8553d}
+.rl.wait i{border:2px dashed #9a8b78}.rl.wait{color:color-mix(in srgb,var(--ink) 65%,transparent)}
 .foot{max-width:1000px;margin:0 auto 30px;padding:0 16px;font-size:14px;color:color-mix(in srgb,var(--ink) 60%,transparent)}
 </style>
 <section id="panel" class="panel" aria-live="polite"><h2>캠핑장으로 가는 중…</h2></section>
@@ -186,7 +197,7 @@ const josa=(w,a,b)=>{const k=w.charCodeAt(w.length-1)-0xAC00;return w+(k>=0&&k<1
 const DECOR=[{id:'flag',n:'삼각 깃발',p:15},{id:'rug',n:'캠핑 러그',p:20},{id:'lights',n:'꼬마전구 줄',p:30},{id:'hammock',n:'해먹',p:40},{id:'dog',n:'캠핑 강아지 보리',p:60}];
 const WX_TIP={'맑음':'하늘이 맑아요. 별 보기 딱 좋은 밤!','소나기':'밤에 소나기 소식이 있어요. 타프가 있으면 좋겠어요.','눈':'밤에 눈 소식이 있어요. 타프가 있으면 포근해요.','바람':'밤에 바람이 세게 분대요. 텐트를 단단히 쳐야 해요.'};
 
-function newRun(site,friend){return{site,friend:friend||null,fish:[],nap:false,played:{},time:'day',weather:'맑음',pack:new Set(),sturdy:0,tent:'none',pegs:0,fire:'none',wood:0,cone:0,lamp:false,score:0,mem:[],act:null,fly:false,big:false}}
+function newRun(site,friend){const WD=[[1,0],[-1,0],[0,1],[0,-1]];return{site,friend:friend||null,lay:{},arr:null,wind:WD[Math.random()*4|0],fish:[],nap:false,played:{},time:'day',weather:'맑음',pack:new Set(),sturdy:0,tent:'none',pegs:0,fire:'none',wood:0,cone:0,lamp:false,score:0,mem:[],act:null,fly:false,big:false}}
 let S=newRun(SITES[0],store.get('friend',null));
 const fn=()=>S.friend?FRIENDS[S.friend].n:'';
 const has=id=>S.pack.has(id);
@@ -196,76 +207,176 @@ let tick=null,last=performance.now(),tos=[];
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(tick)tick(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 const later=(f,ms)=>tos.push(setTimeout(f,ms));
-function reset(){tick=null;S.act=null;tos.forEach(clearTimeout);tos=[];fx.innerHTML=''}
+let VB=[0,0,800,450];
+function reset(){VB=[0,0,800,450];tick=null;S.act=null;tos.forEach(clearTimeout);tos=[];fx.innerHTML=''}
 let tT;function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),1900)}
 function ui(h){panel.innerHTML=h}
 function on(id,ev,f){const e=document.getElementById(id);if(e)e.addEventListener(ev,f)}
 function spot(x,y,inner,cls,f){const b=document.createElement('button');b.type='button';b.className='spot '+(cls||'');b.style.left=x/8+'%';b.style.top=y/4.5+'%';b.innerHTML=inner;if(f)b.addEventListener('click',f);fx.appendChild(b);return b}
-let bT;function say(t){if(!S.friend)return;const f=FRIENDS[S.friend],b=$('#bub');b.textContent=t;b.style.left=(572/8)+'%';b.style.top=((404-f.h-4)/4.5)+'%';b.classList.add('on');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('on'),2800)}
+let bT;function say(t){if(!S.friend)return;const f=FRIENDS[S.friend],b=$('#bub');b.textContent=t;b.style.left=((FP[0]-VB[0])/VB[2]*100)+'%';b.style.top=((FP[1]-6-VB[1])/VB[3]*100)+'%';b.classList.add('on');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('on'),2800)}
 function upCoins(){$('#coins').textContent='코인 '+coins}
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&S.act&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();S.act()}});
 
 /* 색 */
 function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-const DIM={day:0,morning:.06,dusk:.26,night:.58};
-const c=col=>mix(col,'#0c1330',DIM[S.time]);
+const DIM={day:0,morning:.05,dusk:.26,night:.52};
+const c=col=>mix(col,'#101633',DIM[S.time]);
 function grad(st,v){for(let i=1;i<st.length;i++)if(v<=st[i][0]){const[a,ca]=st[i-1],[b,cb]=st[i];return mix(ca,cb,Math.max(0,(v-a)/(b-a)))}return st[st.length-1][1]}
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const STARS=Array.from({length:85},()=>({x:rnd()*800,y:rnd()*240,r:.6+rnd()*1.6}));
+const STARS=Array.from({length:90},()=>({x:rnd()*800,y:rnd()*300,r:.6+rnd()*1.5}));
 
-/* 그림 */
-function pine(x,y,k,col,snow){return`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-6" y="-12" width="12" height="24" fill="${c('#6b4a2f')}"/><path d="M0-118L-32-66H32ZM0-92L-42-36H42ZM0-66L-54 0H54Z" fill="${c(col)}"/>${snow?`<path d="M0-118L-13-98H13ZM0-92L-17-72H17ZM0-66L-21-44H21Z" fill="${c('#ffffff')}"/>`:''}</g>`}
-function qpts(p0,p1,p2,n){const a=[];for(let i=1;i<n;i++){const t=i/n,u=1-t;a.push([u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]])}return a}
-function tentSVG(){
- if(S.tent==='none')return'';
- const pegs=[[-94,4],[94,4],[-66,12],[66,12]].slice(0,S.pegs).map(([x,y])=>`<path d="M${x} ${y-14}V${y+4}" stroke="${c('#3b3b3b')}" stroke-width="4" stroke-linecap="round"/>`).join('');
- if(S.tent==='flat')return`<g transform="translate(470 360)"><path d="M-96 0H96L84-12H-84Z" fill="${c('#e8a33d')}"/><path d="M-84-12L84-12L70-18H-70Z" fill="${c('#c47f26')}"/><path d="M-60-24L40-34M-50-20L50-30" stroke="${c('#5c5c5c')}" stroke-width="4" stroke-linecap="round"/>${pegs}</g>`;
- const lamp=S.lamp&&has('lamp')&&(S.time==='night'||S.time==='dusk');
- return`<g class="tentw${S.fly?' fly':''}"><g transform="translate(470 360)">${lamp?'<circle cy="-40" r="130" fill="url(#lglow)"/>':''}<path d="M-120 2L-92 0M120 2L92 0" stroke="${c('#8a7a6a')}" stroke-width="1.5"/><path d="M-92 0L0-108L92 0Z" fill="${c('#e8a33d')}"/><path d="M0-108L92 0H58Z" fill="${c('#c47f26')}"/><path d="M-46-54L0-108" stroke="${c('#f3c06a')}" stroke-width="3"/><path d="M0-80L-28 0H28Z" fill="${lamp?'#ffd780':c('#6e4119')}"/>${lamp?'<path d="M0-80L-10 0H10Z" fill="#ffefb3"/>':''}<path d="M0-108V-120" stroke="${c('#555555')}" stroke-width="3"/>${pegs}</g></g>`;
-}
-function fireSVG(){
- if(S.fire==='none'&&!has('stove'))return'';
- const lit=S.fire==='lit',dark=S.time==='night'||S.time==='dusk';let o='';
- if(lit&&dark)o+=`<circle cx="300" cy="368" r="${S.big?200:155}" fill="url(#glow)"/>`;
- o+='<g transform="translate(300 388)">';
- if(has('stove'))o+=`<path d="M-24 12L-32 28M24 12L32 28" stroke="${c('#45474a')}" stroke-width="4"/><path d="M-40-6H40L28 12H-28Z" fill="${c('#55575b')}"/><path d="M-40-6H40" stroke="${c('#7a7d82')}" stroke-width="3"/>`;
- else o+=`<g fill="${c('#8d918c')}"><ellipse cx="-38" cy="6" rx="12" ry="7"/><ellipse cx="38" cy="6" rx="12" ry="7"/><ellipse cx="-14" cy="13" rx="12" ry="7"/><ellipse cx="16" cy="13" rx="12" ry="7"/></g>`;
- if(S.fire!=='none')o+=`<g stroke="${c('#6b4426')}" stroke-width="7" stroke-linecap="round"><path d="M-30 0L22-18M30 0L-22-18M-6 2L8-22"/></g>`;
- if(S.fire==='ember')o+='<path d="M-16-6Q0-14 16-6" stroke="#ff7a3a" stroke-width="4" fill="none" opacity=".85"/><path d="M-6-24Q4-40-4-56" stroke="#c9c9c9" stroke-width="3" fill="none" opacity=".5"/>';
- if(lit){const k=S.big?1.4:1;o+=`<g transform="scale(${k})"><path class="fl" d="M0-92C18-60 30-42 26-20C22-6 10 0 0 0C-14 0-26-8-26-22C-26-46-6-58 0-92Z" fill="#f2683a"/><path class="fl f2" d="M2-62C14-44 18-30 15-16C12-6 6-2 0-2C-9-2-15-8-15-16C-15-32-3-40 2-62Z" fill="#ffb13b"/><path class="fl f3" d="M0-34C7-24 9-16 7-9C5-4 2-3 0-3C-5-3-8-6-8-11C-8-19-2-24 0-34Z" fill="#fff0a0"/></g>`}
- return o+'</g>';
-}
+/* 사이트 지형 (7×7칸 종이접기 판) */
+const N=7,TW=44,OX=400,OY=82;
+const P=(i,j,z=0)=>[OX+(i-j)*TW,OY+(i+j)*TW/2-z];
+const C2=(i,j,z=0)=>P(i+.5,j+.5,z);
+const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const pg=(a,f,x)=>`<polygon points="${pt(a)}" fill="${f}"${x?' '+x:''}/>`;
+const CRS='stroke="rgba(255,255,255,.45)" stroke-width="1"';
+const ln=(a,b,s)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" ${s||CRS}/>`;
+const key=(i,j)=>i+','+j;
+const cheb=(a,b,x,y)=>Math.max(Math.abs(a-x),Math.abs(b-y));
+const COL7=[0,1,2,3,4,5,6];
+const GEO={
+ forest:{g:['#a6d483','#98c975'],side:['#c9a27a','#a37d58'],w:['#86c9e2','#77bcd8'],water:[[5,5],[5,6],[6,5],[6,6]],trees:[[0,3],[0,5],[6,0],[3,6]],ham:[0,4],rocks:[[4,1]]},
+ valley:{g:['#9fd07c','#90c46e'],side:['#bf9a72','#9a7653'],w:['#7cc4e0','#6db6d6'],water:COL7.map(j=>[6,j]),trees:[[0,2],[0,4],[2,0]],ham:[0,3],rocks:[[3,4],[5,2]]},
+ beach:{g:['#eed9a8','#e4cc95'],side:['#d1b07e','#b08d5d'],w:['#6fc0dd','#5fb2d2'],water:[...COL7.map(j=>[6,j]),...[0,1,2,3,4,5].map(i=>[i,6])],trees:[[0,0],[0,2]],ham:[0,1],rocks:[[4,3]]},
+ snow:{g:['#f6f9fc','#e8eef4'],side:['#c4cfda','#a4b2c0'],w:['#d6ecf6','#c4e1ef'],ice:1,water:COL7.map(j=>[6,j]),trees:[[1,0],[3,0],[0,4]],ham:[2,0],rocks:[[2,4],[4,5]]}
+};
+let G=null;
+function geo(){if(G&&G.id===S.site.id)return G;const g=GEO[S.site.id];G=Object.assign({id:S.site.id},g,{W:new Set(g.water.map(a=>key(a[0],a[1]))),T:new Set(g.trees.map(a=>key(a[0],a[1]))),R:new Set(g.rocks.map(a=>key(a[0],a[1])))});return G}
+const isW=(i,j)=>geo().W.has(key(i,j)),isT=(i,j)=>geo().T.has(key(i,j)),isR=(i,j)=>geo().R.has(key(i,j));
+const shade=(i,j)=>geo().trees.some(([a,b])=>cheb(a,b,i,j)===1);
+
+/* 펼칠 짐 */
+const PL={tent:{n:'텐트',w:2,h:2},fire:{n:'화로대'},tarp:{n:'타프',w:2,h:2,top:1},chair:{n:'캠핑의자'},lamp:{n:'랜턴 걸이'},icebox:{n:'아이스박스'},scope:{n:'망원경'},coil:{n:'모기향'},rug:{n:'캠핑 러그'},lights:{n:'꼬마전구'},flag:{n:'삼각 깃발'},hammock:{n:'해먹'},dog:{n:'강아지 보리'}};
+const sz=id=>[PL[id].w||1,PL[id].h||1];
+const plName=id=>id==='fire'?(has('stove')?'화로대':'돌 화덕'):PL[id].n;
+function trayIds(){const a=['tent','fire'];['tarp','chair','lamp'].forEach(k=>{if(has(k))a.push(k)});if(has('meat')||has('mallow')||has('ramen'))a.push('icebox');['scope','coil'].forEach(k=>{if(has(k))a.push(k)});DECOR.forEach(d=>{if(owned.includes(d.id))a.push(d.id)});return a}
+function tilesOf(id,p){const[w,h]=sz(id),o=[];for(let a=0;a<w;a++)for(let b=0;b<h;b++)o.push([p.i+a,p.j+b]);return o}
+const inT=(id,p,i,j)=>tilesOf(id,p).some(([a,b])=>a===i&&b===j);
+function occAt(lay,i,j,skip){for(const id in lay){if(id===skip||PL[id].top)continue;if(inT(id,lay[id],i,j))return id}return null}
+function canPlace(lay,id,i,j){
+ const[w,h]=sz(id);if(i<0||j<0||i+w>N||j+h>N)return false;
+ if(id==='hammock'){const hm=geo().ham;if(i!==hm[0]||j!==hm[1])return false}
+ for(let a=0;a<w;a++)for(let b=0;b<h;b++){const x=i+a,y=j+b;
+  if(isW(x,y)||isR(x,y)||isT(x,y))return false;
+  if(PL[id].top){if(lay.tent&&inT('tent',lay.tent,x,y))return false}
+  else{if(occAt(lay,x,y,id))return false;if(id==='tent'&&lay.tarp&&inT('tarp',lay.tarp,x,y))return false}}
+ return true}
+function distTo(id,p,i,j){return Math.min(...tilesOf(id,p).map(([a,b])=>cheb(a,b,i,j)))}
+const doorTiles=T=>T.dir==='i'?[[T.i+2,T.j],[T.i+2,T.j+1]]:[[T.i,T.j+2],[T.i+1,T.j+2]];
+
+/* 감성 점수 규칙 */
+function rules(lay){
+ const R=[],T=lay.tent,F=lay.fire,av=new Set(trayIds()),wn=WATER[S.site.id];
+ const add=(s,t,p)=>R.push({s,t,p});
+ if(T){
+  const dv=T.dir==='i'?[1,0]:[0,1],front=doorTiles(T);let see=false;
+  for(const[a,b]of front){let x=a,y=b;while(x<N&&y<N){if(isW(x,y)){see=true;break}x+=dv[0];y+=dv[1]}}
+  add(see?'ok':'wait',see?`텐트 입구가 ${josa(wn,'을','를')} 바라봐요`:`텐트 입구가 ${josa(wn,'을','를')} 보게 돌려 봐요`,15);
+  const blocked=front.some(([a,b])=>a<N&&b<N&&(isR(a,b)||isT(a,b)||(()=>{const o=occAt(lay,a,b);return o&&o!=='rug'})()));
+  add(blocked?'no':'ok',blocked?'텐트 입구 앞이 막혔어요':'텐트 입구 앞이 탁 트였어요',blocked?-5:5);
+ }else add('wait','텐트를 먼저 펼쳐요',0);
+ if(F&&T){
+  const d=distTo('tent',T,F.i,F.j);add(d>=2?'ok':'no',d>=2?'화로대가 텐트와 충분히 떨어졌어요':'화로대가 텐트에 너무 붙었어요 (불티 조심)',d>=2?10:-10);
+  const w=S.wind,up=((F.i+.5)-(T.i+1))*w[0]+((F.j+.5)-(T.j+1))*w[1]<0;
+  add(up?'no':'ok',up?'바람 때문에 연기가 텐트로 가요':'연기가 텐트 반대쪽으로 날아가요',up?-5:5);
+ }else if(!F)add('wait',`${plName('fire')}를 펼쳐요`,0);
+ const opt=(id,cond,okT,waitT,p)=>{if(!av.has(id))return;const L=lay[id];const ok=!!L&&cond(L);add(ok?'ok':'wait',ok?okT:waitT,p)};
+ opt('icebox',L=>shade(L.i,L.j),'아이스박스가 나무 그늘에 있어요','아이스박스는 나무 그늘에 두면 좋아요',5);
+ opt('chair',L=>F&&cheb(L.i,L.j,F.i,F.j)===1,'의자가 모닥불 바로 옆이에요','의자는 모닥불 옆에 두면 좋아요',5);
+ opt('tarp',L=>['chair','icebox','dog'].some(k=>lay[k]&&inT('tarp',L,lay[k].i,lay[k].j)),'타프 아래에 쉴 자리가 생겼어요','타프 아래에 의자나 아이스박스를 두면 좋아요',5);
+ opt('lamp',L=>T&&distTo('tent',T,L.i,L.j)===1,'랜턴이 텐트 옆을 밝혀요','랜턴은 텐트 바로 옆에 두면 좋아요',5);
+ opt('scope',L=>!shade(L.i,L.j),'망원경이 탁 트인 곳에 있어요','망원경은 나무 없는 탁 트인 곳이 좋아요',5);
+ opt('coil',L=>lay.chair&&cheb(L.i,L.j,lay.chair.i,lay.chair.j)===1,'모기향이 의자 옆에 있어요','모기향은 의자 옆에 두면 좋아요',5);
+ opt('hammock',()=>true,'해먹을 나무 사이에 걸었어요','해먹은 나무 두 그루 사이 칸에 걸어요',10);
+ opt('rug',L=>T&&doorTiles(T).some(([a,b])=>a===L.i&&b===L.j),'러그가 텐트 입구 앞에 깔렸어요','러그는 텐트 입구 앞에 깔면 좋아요',5);
+ opt('dog',L=>F&&cheb(L.i,L.j,F.i,F.j)===1,'보리가 모닥불 옆에서 쉬어요','보리는 모닥불 옆을 좋아해요',3);
+ opt('lights',L=>T&&distTo('tent',T,L.i,L.j)<=2,'꼬마전구가 텐트를 비춰요','꼬마전구는 텐트 가까이에 두면 좋아요',3);
+ opt('flag',L=>T&&distTo('tent',T,L.i,L.j)<=2,'깃발이 텐트 옆에서 펄럭여요','깃발은 텐트 가까이에 두면 좋아요',3);
+ return R}
+const layScore=R=>R.reduce((s,r)=>s+(r.s==='wait'?0:r.p),0);
+function autoLayout(ids){const lay={};for(const id of ids){let best=null,bs=-1e9;for(const dir of(id==='tent'?['i','j']:['i']))for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(!canPlace(lay,id,i,j))continue;lay[id]={i,j,dir};const s=layScore(rules(lay))+Math.random()*.5;if(s>bs){bs=s;best={i,j,dir}}delete lay[id]}if(best)lay[id]=best}return lay}
+
+/* 종이접기 그림 */
+function box(i0,j0,i1,j1,h,top,lf,rt){const A=P(i0,j1),B=P(i1,j1),Cc=P(i1,j0),D=P(i0,j0),u=p=>[p[0],p[1]-h];return pg([A,B,u(B),u(A)],c(lf))+pg([B,Cc,u(Cc),u(B)],c(rt))+pg([u(A),u(B),u(Cc),u(D)],c(top))+ln(u(A),u(B))}
+function treeSVG(i,j,snow){const[x,y]=C2(i,j);let o=`<ellipse cx="${x}" cy="${y+3}" rx="20" ry="9" fill="rgba(40,60,30,.2)"/>`+pg([[x-4,y+2],[x+4,y+2],[x+4,y-12],[x-4,y-12]],c('#8a5a3b'));
+ [[24,32,10],[19,28,30],[14,24,48]].forEach(([w,h,off])=>{const top=[x,y-off-h],bl=[x-w,y-off],br=[x+w,y-off],m=[x,y-off+6];o+=pg([top,bl,m],c(snow?'#4f8a68':'#4f9460'))+pg([top,m,br],c(snow?'#3b6e54':'#3b7a4c'))+ln(top,m);if(snow)o+=pg([top,[x-w*.5,y-off-h*.5],[x,y-off-h*.4]],c('#ffffff'))+pg([top,[x,y-off-h*.4],[x+w*.5,y-off-h*.5]],c('#dfe8ef'))});return o}
+function rockSVG(i,j){const[x,y]=C2(i,j);return pg([[x-18,y+4],[x-12,y-14],[x+2,y-20],[x+16,y-8],[x+18,y+4]],c('#b4b8b2'))+pg([[x+2,y-20],[x+16,y-8],[x+18,y+4],[x+2,y+6]],c('#969b95'))+ln([x+2,y-20],[x+2,y+6])}
+function tentSVG(L){
+ const Q=(u,v,z=0)=>L.dir==='i'?P(L.i+u,L.j+v,z):P(L.i+v,L.j+u,z),H=62,li=L.dir==='i';
+ const pegs=[[0,0],[2,0],[0,2],[2,2]].slice(0,S.pegs||0).map(([u,v])=>{const p=Q(u,v);return ln([p[0],p[1]-12],[p[0],p[1]+3],`stroke="${c('#3b3b3b')}" stroke-width="3" stroke-linecap="round"`)}).join('');
+ if(S.tent==='flat')return pg([Q(0,0),Q(2,0),Q(2,2),Q(0,2)],c('#f2a54a'))+ln(Q(1,0),Q(1,2))+ln(Q(0,1),Q(2,1))+ln(Q(.4,.6),Q(1.6,.8),`stroke="${c('#5c5c5c')}" stroke-width="3" stroke-linecap="round"`)+pegs;
+ const R1=Q(0,1,H),R2=Q(2,1,H),lampOn=S.lamp&&has('lamp')&&(S.time==='night'||S.time==='dusk'),dt=Q(2,1,H*.62);
+ let o=lampOn?`<circle cx="${dt[0].toFixed(1)}" cy="${(dt[1]+14).toFixed(1)}" r="70" fill="url(#lglow)"/>`:'';
+ o+=pg([Q(0,0),Q(2,0),R2,R1],c('#c9782a'));
+ o+=pg([Q(0,2),Q(2,2),R2,R1],c(li?'#f2a54a':'#d98c2e'))+ln(Q(1,1,H),Q(1,2))+ln(R1,R2,'stroke="#fff3d6" stroke-width="1.5"');
+ o+=pg([Q(2,0),R2,Q(2,2)],c(li?'#d98c2e':'#f2a54a'));
+ o+=pg([Q(2,.55),dt,Q(2,1.45)],lampOn?'#ffd780':c('#7a4a1c'))+ln(dt,Q(2,1));
+ const tp=Q(1,1,H);o+=ln(R1,[R1[0],R1[1]-8],`stroke="${c('#555555')}" stroke-width="2"`)+ln(R2,[R2[0],R2[1]-8],`stroke="${c('#555555')}" stroke-width="2"`);
+ return`<g class="tentw${S.fly?' fly':''}">${o}${pegs}</g>`}
+function tarpSVG(L){const H=[[.1,.1,48],[1.9,.1,52],[1.9,1.9,38],[.1,1.9,34]];let o='';const a=H.map(([u,v,z])=>{const g=P(L.i+u,L.j+v),t=P(L.i+u,L.j+v,z);o+=ln(g,t,`stroke="${c('#6b4a2f')}" stroke-width="3"`);return t});const m1=P(L.i+1,L.j+.1,50),m2=P(L.i+1,L.j+1.9,36);return o+pg([a[0],m1,m2,a[3]],c('#45a68f'))+pg([m1,a[1],a[2],m2],c('#378b77'))+ln(m1,m2)}
+function fireSVG(L){const[x,y]=C2(L.i,L.j),st=has('stove'),z=st?10:0;let o='';
+ if(st)o+=box(L.i+.18,L.j+.18,L.i+.82,L.j+.82,10,'#3d3f42','#6d6f73','#55575b');
+ else o+=[[-15,1],[15,1],[0,9],[0,-7]].map(([dx,dy])=>pg([[x+dx-7,y+dy],[x+dx,y+dy-5],[x+dx+7,y+dy],[x+dx,y+dy+4]],c('#9a9e98'))).join('');
+ if(S.fire!=='none')o+=pg([[x-16,y+2-z],[x+12,y-7-z],[x+15,y-3-z],[x-13,y+6-z]],c('#8a5a3b'))+pg([[x-15,y-7-z],[x+13,y+2-z],[x+10,y+6-z],[x-18,y-3-z]],c('#6e4529'));
+ if(S.fire==='ember')o+=`<path d="M${x-8} ${y-4-z}q8-6 16 0" stroke="#ff7a3a" stroke-width="3" fill="none"/><path d="M${x} ${y-12-z}q6-10 0-20" stroke="#cfd3d6" stroke-width="2" fill="none" opacity=".6"/>`;
+ if(S.fire==='lit')o+=`<g transform="translate(${x} ${y-z-2}) scale(${S.big?1.5:1})"><polygon class="fl" points="0,-42 -13,-4 0,0" fill="#f2683a"/><polygon class="fl f2" points="0,-42 0,0 13,-4" fill="#d24a2a"/><polygon class="fl f3" points="1,-25 -6,-5 1,-2 7,-6" fill="#ffcf4a"/></g>`;
+ return o}
+function strand(top,end,n,fn){const mx=(top[0]+end[0])/2,my=Math.max(top[1],end[1])+18;let o=`<path d="M${top[0].toFixed(1)} ${top[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}" fill="none" stroke="${c('#6b5a4c')}" stroke-width="1.2"/>`;for(let k=1;k<n;k++){const t=k/n,u=1-t;o+=fn(u*u*top[0]+2*u*t*mx+t*t*end[0],u*u*top[1]+2*u*t*my+t*t*end[1],k)}return o}
+function tentTop(){const T=S.lay&&S.lay.tent;if(!T||S.tent!=='up')return null;return T.dir==='i'?P(T.i+2,T.j+1,62):P(T.i+1,T.j+2,62)}
+function itemSVG(id,L){const[x,y]=C2(L.i,L.j),dark=S.time==='night'||S.time==='dusk',leg=`stroke="${c('#5a3a2a')}" stroke-width="2"`;
+ switch(id){
+ case'chair':return ln([x-10,y],[x-10,y+8],leg)+ln([x+10,y+5],[x+10,y+12],leg)+pg([[x-10,y],[x+10,y+5],[x+10,y-3],[x-10,y-8]],c('#b5523b'))+pg([[x-10,y-8],[x+10,y-3],[x+8,y-22],[x-12,y-26]],c('#d0674c'))+ln([x-11,y-17],[x+9,y-12]);
+ case'lamp':{const on=dark&&S.lamp;return(on?`<circle cx="${x+7}" cy="${y-40}" r="50" fill="url(#lglow)"/>`:'')+ln([x,y+2],[x,y-52],`stroke="${c('#4a3b30')}" stroke-width="2.5"`)+ln([x,y-50],[x+8,y-50],`stroke="${c('#4a3b30')}" stroke-width="2"`)+`<rect x="${x+3}" y="${y-48}" width="9" height="12" rx="2" fill="${on?'#ffe27a':c('#ffd84d')}" stroke="${c('#4a3b30')}" stroke-width="1.5"/>`}
+ case'icebox':return box(L.i+.2,L.j+.25,L.i+.8,L.j+.75,15,'#e9f2f7','#4f86c6','#3b6ea8');
+ case'scope':{const s=`stroke="${c('#3a3a3a')}" stroke-width="2"`;return ln([x,y-18],[x-8,y+4],s)+ln([x,y-18],[x+8,y+4],s)+ln([x,y-18],[x+1,y+7],s)+pg([[x-12,y-22],[x+12,y-33],[x+14,y-28],[x-10,y-17]],c('#4f5496'))+pg([[x+12,y-33],[x+17,y-35],[x+19,y-29],[x+14,y-28]],c('#c9cbe8'))}
+ case'coil':return`<ellipse cx="${x}" cy="${y}" rx="10" ry="5" fill="${c('#7a9e3a')}"/><ellipse cx="${x}" cy="${y}" rx="5" ry="2.5" fill="none" stroke="${c('#5a7a28')}" stroke-width="1.5"/><path d="M${x+3} ${y-2}q-6-8 0-14q6-6 0-12" fill="none" stroke="#d0d4d8" stroke-width="1.5" opacity=".7"/>`;
+ case'flag':{const top=[x,y-52],end=tentTop()||[x+70,y-40];return ln([x,y+2],top,`stroke="${c('#6b4a2f')}" stroke-width="3"`)+strand(top,end,7,(px,py,k)=>pg([[px-5,py],[px+5,py],[px,py+10]],c(['#e8a33d','#3a9a84','#d8574a','#5b8fd6'][k%4])))}
+ case'lights':{const top=[x,y-50],end=tentTop()||[x-70,y-40];return ln([x,y+2],top,`stroke="${c('#6b4a2f')}" stroke-width="3"`)+strand(top,end,8,(px,py,k)=>{const col=['#ffd84d','#ff8a5c','#8fe3ff','#b8f27a'][k%4];return(dark?`<circle cx="${px.toFixed(1)}" cy="${(py+3).toFixed(1)}" r="8" fill="${col}" opacity=".35"/>`:'')+`<circle cx="${px.toFixed(1)}" cy="${(py+3).toFixed(1)}" r="3.5" fill="${dark?col:c(col)}"/>`})}
+ case'hammock':{const tr=geo().trees.filter(([a,b])=>cheb(a,b,L.i,L.j)===1&&(a===L.i||b===L.j)).slice(0,2);if(tr.length<2)return'';const A=C2(tr[0][0],tr[0][1],24),B=C2(tr[1][0],tr[1][1],24),M=C2(L.i,L.j,4);return`<path d="M${A[0]} ${A[1]}Q${M[0]} ${M[1]+10} ${B[0]} ${B[1]}" fill="none" stroke="${c('#d8574a')}" stroke-width="7" stroke-linecap="round"/><path d="M${A[0]} ${A[1]}Q${M[0]} ${M[1]+6} ${B[0]} ${B[1]}" fill="none" stroke="${c('#f08a6a')}" stroke-width="2"/>`}
+ case'dog':return ln([x+9,y-2],[x+15,y-11],`stroke="${c('#c98a4b')}" stroke-width="3" stroke-linecap="round"`)+pg([[x-12,y-6],[x+10,y-2],[x+8,y+4],[x-12,y]],c('#d9a066'))+pg([[x-12,y-6],[x-21,y-14],[x-14,y-19],[x-6,y-10]],c('#e0ab72'))+pg([[x-21,y-14],[x-23,y-21],[x-17,y-18]],c('#9a6534'))+`<circle cx="${x-17}" cy="${y-14}" r="1.3" fill="#222"/>`;
+ }return''}
+function rugSVG(L){const q=[P(L.i+.08,L.j+.08),P(L.i+.92,L.j+.08),P(L.i+.92,L.j+.92),P(L.i+.08,L.j+.92)],q2=[P(L.i+.25,L.j+.25),P(L.i+.75,L.j+.25),P(L.i+.75,L.j+.75),P(L.i+.25,L.j+.75)];return pg(q,c('#c9553f'))+`<polygon points="${pt(q2)}" fill="none" stroke="${c('#f3d9a4')}" stroke-width="2" stroke-dasharray="4 3"/>`}
+function friendTile(lay){const base=lay.fire||lay.tent||{i:3,j:3};const cand=[[1,0],[0,1],[1,1],[-1,1],[1,-1],[-1,0],[0,-1],[2,0],[0,2],[2,1],[1,2]];for(const[a,b]of cand){const i=base.i+a,j=base.j+b;if(i<0||j<0||i>=N||j>=N||isW(i,j)||isR(i,j)||isT(i,j)||occAt(lay,i,j))continue;return[i,j]}return[3,3]}
+const SKY={day:['#cfe8f2','#e6f2ef'],morning:['#ffe3c0','#fff1dc'],dusk:['#5b5596','#d99a86'],night:['#141a3c','#222c58']};
+let FP=[572,300];
 function draw(){
- const s=S.site,t=S.time,night=t==='night',snow=s.id==='snow',dark=night||t==='dusk';
- const sk={day:['#86c5e3','#dff0ec'],morning:['#8ccbe6','#ffe3b8'],dusk:['#4b4683','#f3a25d'],night:['#0b1130','#27346a']}[t];
- let o=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[0]}"/><stop offset="1" stop-color="${sk[1]}"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><filter id="dimf"><feComponentTransfer><feFuncR type="linear" slope="${(1-DIM[t]*.75).toFixed(2)}"/><feFuncG type="linear" slope="${(1-DIM[t]*.75).toFixed(2)}"/><feFuncB type="linear" slope="${(1-DIM[t]*.6).toFixed(2)}"/></feComponentTransfer></filter><radialGradient id="lglow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".6"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/></radialGradient></defs><rect width="800" height="450" fill="url(#sky)"/>`;
- if(dark){const op=t==='dusk'?.3:(S.lamp&&has('lamp')?.42:1);o+=`<g fill="#fff" opacity="${op}">`+STARS.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(2)}"/>`).join('')+'</g>'}
- if(night)o+=`<circle cx="690" cy="70" r="26" fill="#f6efcf"/><circle cx="703" cy="62" r="24" fill="${sk[0]}"/>`;
- if(t==='day')o+='<circle cx="660" cy="80" r="34" fill="#fff4c2"/>';
- if(t==='morning')o+='<circle cx="130" cy="160" r="42" fill="#ffd27a"/>';
- if(t==='day'||t==='morning')o+=`<g fill="#ffffff" opacity=".85"><ellipse cx="250" cy="70" rx="46" ry="14"/><ellipse cx="280" cy="60" rx="30" ry="14"/><ellipse cx="520" cy="110" rx="38" ry="11"/></g>`;
- o+=`<path d="M0 255L80 175L150 225L250 135L345 215L440 160L540 232L640 148L730 205L800 172V330H0Z" fill="${c(s.far)}"/>`;
- if(snow||s.id==='valley')o+=`<path d="M250 135L226 157L248 151L272 160ZM640 148L618 168L641 161L662 170ZM440 160L424 175L442 171L456 177Z" fill="${c('#ffffff')}"/>`;
- if(s.id==='beach')o+=`<rect y="250" width="800" height="80" fill="${c('#3f9bc2')}"/><path d="M0 268H800M0 288H800M0 306H800" stroke="${c('#c4e8f3')}" stroke-width="2" stroke-dasharray="30 44" opacity=".7"/>`;
- else o+=`<path d="M0 292Q200 238 400 284T800 268V450H0Z" fill="${c(s.hill)}"/>`;
- o+=`<path d="M0 322Q400 296 800 322V450H0Z" fill="${c(s.ground)}"/>`;
- if(s.id!=='snow'&&s.id!=='beach')o+=`<g stroke="${c(mix(s.ground,'#2d5a2a',.4))}" stroke-width="2" fill="none">`+[[60,420],[150,404],[250,436],[420,428],[560,412],[690,438],[760,404]].map(([x,y])=>`<path d="M${x} ${y}l-4-9M${x} ${y}l0-11M${x} ${y}l4-9"/>`).join('')+'</g>';
- if(s.id==='valley')o+=`<path d="M560 450C590 400 660 372 800 356V384C680 398 630 420 610 450Z" fill="${c('#6cc0dc')}"/><path d="M640 410C660 400 700 390 740 384" stroke="${c('#c4ecf7')}" stroke-width="2" fill="none"/><ellipse cx="640" cy="424" rx="16" ry="8" fill="${c('#9aa39b')}"/><ellipse cx="704" cy="394" rx="12" ry="6" fill="${c('#9aa39b')}"/>`;
- if(s.id==='forest')o+=`<ellipse cx="702" cy="420" rx="64" ry="15" fill="${c('#6cb8d6')}"/><path d="M660 414Q700 408 740 414" stroke="${c('#c4ecf7')}" stroke-width="2" fill="none"/><g stroke="${c('#4f7a3a')}" stroke-width="3"><path d="M640 420V398M646 422V392M766 418V400"/></g>`;
- if(snow)o+=`<ellipse cx="640" cy="424" rx="24" ry="7" fill="${c('#2d5f86')}"/><ellipse cx="640" cy="422" rx="30" ry="9" fill="none" stroke="${c('#c9d9e6')}" stroke-width="3"/>`;
- const trees=s.id==='beach'?[[50,334,.9],[118,342,.7]]:[[40,332,1.1],[108,342,.9],[170,328,.75],[722,336,1],[776,342,.85]];
- o+=trees.map(([x,y,k])=>pine(x,y,k,s.tree,snow)).join('');
- if(owned.includes('hammock')||S.nap)o+=`<path d="M722 286V344M774 292V346" stroke="${c('#6b4a2f')}" stroke-width="5"/><path d="M722 296Q748 330 774 302" stroke="${c('#d8574a')}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M728 302Q748 322 768 306" stroke="${c('#f3d27a')}" stroke-width="2" fill="none" stroke-dasharray="5 4"/>`;
- if(S.tent==='up'&&has('tarp'))o+=`<path d="M566 302V386M700 312V392" stroke="${c('#5b4636')}" stroke-width="4"/><path d="M552 296L714 306L706 330L556 320Z" fill="${c('#3a9a84')}"/><path d="M556 320L706 330" stroke="${c('#2b7766')}" stroke-width="3"/>`;
- if(owned.includes('rug')&&S.tent!=='none')o+=`<ellipse cx="470" cy="374" rx="80" ry="16" fill="${c('#c9553f')}"/><ellipse cx="470" cy="374" rx="63" ry="11" fill="none" stroke="${c('#f3d9a4')}" stroke-width="3" stroke-dasharray="8 6"/>`;
- if(owned.includes('flag')){const P=qpts([470,254],[600,292],[724,250],8);o+=`<path d="M724 250V340" stroke="${c('#6b4a2f')}" stroke-width="4"/><path d="M470 254Q600 292 724 250" stroke="${c('#7a6656')}" stroke-width="1.5" fill="none"/>`+P.map(([x,y],i)=>`<path d="M${(x-8).toFixed(1)} ${(y-1).toFixed(1)}h16l-8 16Z" fill="${c(['#e8a33d','#3a9a84','#d8574a','#5b8fd6'][i%4])}"/>`).join('')}
- o+=tentSVG();
- if(owned.includes('lights')&&S.tent==='up'){const P=qpts([172,268],[300,320],[436,282],10);o+=`<path d="M172 268Q300 320 436 282" stroke="${c('#4d4038')}" stroke-width="1.5" fill="none"/>`+P.map(([x,y],i)=>{const col=['#ffd84d','#ff8a5c','#8fe3ff','#b8f27a'][i%4];return(dark?`<circle cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="9" fill="${col}" opacity=".35"/>`:'')+`<circle cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="4" fill="${dark?col:c(col)}"/>`}).join('')}
- if(has('chair')&&S.tent==='up')o+=`<g transform="translate(212 384)"><path d="M-18-6L-24 18M18-6L24 18M-18-6L18 18M18-6L-18 18" stroke="${c('#5a3a2a')}" stroke-width="3"/><path d="M-22-40H22L18-6H-18Z" fill="${c('#b5523b')}"/><path d="M-20-6H20" stroke="${c('#5a3a2a')}" stroke-width="5"/></g>`;
- o+=fireSVG();
- if(owned.includes('dog'))o+=`<g transform="translate(392 398)"><path d="M18-8Q30-22 26-30" stroke="${c('#c98a4b')}" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="4" cy="-4" rx="20" ry="11" fill="${c('#d9a066')}"/><path d="M-8 4V12M14 4V12" stroke="${c('#b97d45')}" stroke-width="5" stroke-linecap="round"/><circle cx="-16" cy="-14" r="10" fill="${c('#e0ab72')}"/><path d="M-22-22Q-28-12-22-8" stroke="${c('#9a6534')}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-19" cy="-15" r="1.6" fill="#222"/><circle cx="-26" cy="-11" r="2" fill="#222"/></g>`;
- if(S.friend){const f=FRIENDS[S.friend];o+=`<image href="${f.img}" x="${572-f.w/2}" y="${404-f.h}" width="${f.w}" height="${f.h}" filter="url(#dimf)" preserveAspectRatio="none"/>`}
- scene.innerHTML=o;
+ const g=geo(),t=S.time,dark=t==='night'||t==='dusk',lay=S.lay||{},sk=SKY[t];
+ const f1=(1-DIM[t]*.75).toFixed(2),f2=(1-DIM[t]*.6).toFixed(2);
+ let o=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".65"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><radialGradient id="lglow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".55"/><stop offset="1" stop-color="#fff2a8" stop-opacity="0"/></radialGradient><filter id="dimf"><feComponentTransfer><feFuncR type="linear" slope="${f1}"/><feFuncG type="linear" slope="${f1}"/><feFuncB type="linear" slope="${f2}"/></feComponentTransfer></filter><filter id="pap" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .2 0"/></filter><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#2a1e14" flood-opacity=".25"/></filter></defs>`;
+ o+=`<rect width="800" height="450" fill="${sk[0]}"/><rect y="290" width="800" height="160" fill="${sk[1]}"/>`;
+ if(dark){const op=t==='dusk'?.3:(S.lamp&&has('lamp')?.45:1);o+=`<g fill="#fff" opacity="${op}">`+STARS.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(2)}"/>`).join('')+'</g>'}
+ if(t==='night')o+=`<circle cx="742" cy="112" r="24" fill="#f6efcf"/><circle cx="754" cy="104" r="22" fill="${sk[0]}"/>`;
+ if(t==='day')o+='<circle cx="720" cy="70" r="30" fill="#fff2b8"/>';
+ if(t==='morning')o+='<circle cx="96" cy="130" r="36" fill="#ffcf7a"/>';
+ if(t==='day'||t==='morning')o+='<g fill="#ffffff" opacity=".9"><polygon points="560,60 600,44 640,60 610,70"/><polygon points="150,48 182,36 214,50 188,58"/></g>';
+ if(S.wind){const v=[(S.wind[0]-S.wind[1])*TW,(S.wind[0]+S.wind[1])*TW/2],l=Math.hypot(v[0],v[1]),ux=v[0]/l,uy=v[1]/l,x0=112,y0=70,x1=x0+ux*38,y1=y0+uy*38,col=dark?'#c9d3f0':'#5a6f7c';o+=`<g><text x="${x0-18}" y="${y0-14}" font-size="14" fill="${col}" font-family="Jua, sans-serif">바람</text><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>${pg([[x1+ux*8,y1+uy*8],[x1-uy*6,y1+ux*6],[x1+uy*6,y1-ux*6]],col)}</g>`}
+ o+='<ellipse cx="400" cy="418" rx="330" ry="24" fill="rgba(20,20,40,.16)"/>';
+ o+=pg([P(0,N),P(N,N),P(N,N,-20),P(0,N,-20)],c(g.side[0]))+pg([P(N,0),P(N,N),P(N,N,-20),P(N,0,-20)],c(g.side[1]));
+ let tiles='',hits='',deco='';
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const q=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],w=isW(i,j);
+  let a,b;if(w){a=g.w[0];b=g.w[1]}else if(shade(i,j)&&!isT(i,j)){a=mix(g.g[0],g.ice?'#9fb4c8':'#2d5a2a',.12);b=mix(g.g[1],g.ice?'#9fb4c8':'#2d5a2a',.12)}else{a=g.g[0];b=g.g[1]}
+  if((i+j)%2&&!w){a=mix(a,'#ffffff',.06)}
+  tiles+=pg([q[0],q[1],q[3]],c(a))+pg([q[1],q[2],q[3]],c(b))+ln(q[1],q[3],'stroke="rgba(255,255,255,.22)" stroke-width="1"');
+  if(w){const m=C2(i,j);deco+=g.ice?`<path d="M${m[0]-12} ${m[1]-2}l8 3 5-5 9 4" fill="none" stroke="${c('#ffffff')}" stroke-width="1.4"/>`:`<path d="M${m[0]-10} ${m[1]}l6-3 6 3 6-3" fill="none" stroke="${c('#e6f6fb')}" stroke-width="1.6"/>`}
+  hits+=`<polygon data-t="${i},${j}" points="${pt(q)}" fill="transparent"/>`;
+ }
+ let ground='';
+ if(lay.rug)ground+=rugSVG(lay.rug);
+ if(lay.fire&&S.fire==='lit'&&dark){const[x,y]=C2(lay.fire.i,lay.fire.j);ground+=`<circle cx="${x}" cy="${y-6}" r="${S.big?150:120}" fill="url(#glow)"/>`}
+ const objs=[];
+ g.trees.forEach(([i,j])=>objs.push([i+j,treeSVG(i,j,!!g.ice)]));
+ g.rocks.forEach(([i,j])=>objs.push([i+j,rockSVG(i,j)]));
+ for(const id in lay){if(id==='rug')continue;const L=lay[id],[w,h]=sz(id);let s='';
+  if(id==='tent'){if(S.tent==='none')continue;s=tentSVG(L)}else if(id==='fire')s=fireSVG(L);else if(id==='tarp')s=tarpSVG(L);else s=itemSVG(id,L);
+  objs.push([L.i+w-1+L.j+h-1+(id==='tarp'?50:id==='hammock'?.5:id==='flag'||id==='lights'?40:0),s])}
+ if(S.nap&&!lay.hammock)objs.push([geo().ham[0]+geo().ham[1]+.5,itemSVG('hammock',{i:geo().ham[0],j:geo().ham[1]})]);
+ if(S.friend){const f=FRIENDS[S.friend],sp=friendTile(lay),[x,y]=C2(sp[0],sp[1]),w=f.w*.62,h=f.h*.62;FP=[x,y-h+4];objs.push([sp[0]+sp[1]+.3,`<image href="${f.img}" x="${(x-w/2).toFixed(1)}" y="${(y-h+6).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" filter="url(#dimf)"/>`])}
+ objs.sort((a,b)=>a[0]-b[0]);
+ o+=`<g>${tiles}${deco}${ground}</g><g filter="url(#sh)" style="pointer-events:none">${objs.map(a=>a[1]).join('')}</g><g id="hov" style="pointer-events:none"></g><rect width="800" height="450" filter="url(#pap)" style="pointer-events:none"/><g id="hits"${S.arr?' class="on"':''}>${hits}</g>`;
+ scene.innerHTML=o;scene.setAttribute('viewBox',VB.join(' '));
  if(sndOn&&ac&&(!amb||amb.site!==S.site.id))ambient();
 }
 
@@ -277,8 +388,8 @@ const RACCOON='<svg class="ic rc" viewBox="0 0 90 62"><path d="M62 36Q86 26 84 8
 
 /* 첫 화면 */
 function title(){
- reset();S=newRun(SITES[store.get('lastSite',0)]||SITES[0],store.get('friend',null));S.time='dusk';S.tent='up';S.pack=new Set(['lamp','chair','tarp']);S.lamp=true;S.fire='lit';draw();
- ui(`<h2>오늘 밤, 어디로 캠핑 갈까요?</h2><p>짐을 싸고, 텐트를 치고, 모닥불에 고기를 구워요. 별을 보다 잠들면 아침에 하룻밤 캠핑 일기가 남아요.</p><div class="row"><button class="btn big" id="go" type="button">캠핑 떠나기</button><button class="btn sub" id="bm" type="button">바로 불멍</button></div>${nights?`<p class="note">지금까지 ${nights}번의 밤을 보냈어요.</p>`:''}`);
+ reset();S=newRun(SITES[store.get('lastSite',0)]||SITES[0],store.get('friend',null));S.time='dusk';S.tent='up';S.pack=new Set(['lamp','chair','tarp','meat']);S.lamp=true;S.fire='lit';S.lay=autoLayout(trayIds());draw();
+ ui(`<h2>오늘 밤, 어디로 캠핑 갈까요?</h2><p>짐을 싸고, 캠핑장에 멋지게 펼치고, 모닥불에 고기를 구워요. 별을 보다 잠들면 아침에 하룻밤 캠핑 일기가 남아요.</p><div class="row"><button class="btn big" id="go" type="button">캠핑 떠나기</button><button class="btn sub" id="bm" type="button">바로 불멍</button></div>${nights?`<p class="note">지금까지 ${nights}번의 밤을 보냈어요.</p>`:''}`);
  on('go','click',pickSite);on('bm','click',bulmung);
 }
 
@@ -318,10 +429,47 @@ function pack(){
    b.onclick=()=>{const v=cov(k);if(!v){toast('먼저 넣을 물건을 골라요');return}if(!v.ok){toast('자리가 모자라요. 돌리거나 다른 칸에 넣어 봐요');return}put(it,v.x,v.y,v.w,v.h);const nx=ITEMS.find(i=>!pl[i.id]);sel=null;r()}});
   bag.onmouseleave=clr;
   on('rot','click',()=>{rot=!rot;r()});
-  on('done','click',()=>{S.pack=new Set(Object.keys(pl));S.lamp=has('lamp');S.mem.push(S.friend?`${josa(fn(),'과','와')} 함께 ${S.site.n}에 ${S.pack.size}가지 짐을 챙겨 떠났어요.`:`${S.site.n}에 ${S.pack.size}가지 짐을 챙겨 떠났어요.`);pitch()});
+  on('done','click',()=>{S.pack=new Set(Object.keys(pl));S.lamp=has('lamp');S.mem.push(S.friend?`${josa(fn(),'과','와')} 함께 ${S.site.n}에 ${S.pack.size}가지 짐을 챙겨 떠났어요.`:`${S.site.n}에 ${S.pack.size}가지 짐을 챙겨 떠났어요.`);arrange()});
  }
  r();say('텐트는 꼭 챙겨야 해!');
 }
+
+/* 사이트 펼치기 */
+function arrange(){
+ reset();VB=[72,40,656,369];S.time='day';S.lay={};S.tent='up';S.fire='none';S.arr={sel:'tent',dir:'i'};draw();
+ const ids=trayIds();
+ const next=()=>ids.find(id=>!S.lay[id])||null;
+ function r(){
+  const R=rules(S.lay),sc=layScore(R),ready=S.lay.tent&&S.lay.fire,sel=S.arr.sel;
+  ui(`<h2>사이트 펼치기</h2><p>짐을 고른 뒤 캠핑장 칸을 누르면 그 자리에 펼쳐져요. 펼친 짐을 누르면 다시 집어요. 어디에 두느냐에 따라 감성 점수가 달라져요.</p>
+<div class="tray">${ids.map(id=>`<button type="button" class="it${sel===id?' on':''}${S.lay[id]?' done':''}" data-id="${id}"><b>${plName(id)}</b><span>${S.lay[id]?'펼쳤어요':sz(id).join('×')+'칸'}</span></button>`).join('')}</div>
+<p class="tip">${sel?`<b>${josa(plName(sel),'을','를')}</b> 들고 있어요. 놓을 칸을 눌러요.${sel==='tent'?' 입구는 ‘텐트 입구 돌리기’로 바꿔요.':''}${sel==='hammock'?' 해먹은 나무 두 그루 사이 칸에만 걸려요.':''}`:'다 놓았으면 ‘다 펼쳤어요’를 눌러요. 펼친 짐을 누르면 옮길 수 있어요.'}</p>
+<div class="row"><button class="btn sub" id="dir" type="button" ${sel==='tent'||S.lay.tent?'':'disabled'}>텐트 입구 돌리기</button><button class="btn" id="done" type="button" ${ready?'':'disabled'}>다 펼쳤어요</button></div>
+<div class="rules">${R.map(x=>`<div class="rl ${x.s}"><i></i><span>${x.t}</span><b>${x.p?(x.p>0?'+':'')+x.p:''}</b></div>`).join('')}</div>
+<p class="big2">감성 점수 ${sc}</p>`);
+  panel.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(S.lay[id]){if(id==='tent')S.arr.dir=S.lay.tent.dir;delete S.lay[id];draw()}S.arr.sel=id;r()});
+  on('dir','click',()=>{if(S.lay.tent){S.lay.tent.dir=S.lay.tent.dir==='i'?'j':'i';S.arr.dir=S.lay.tent.dir}else S.arr.dir=S.arr.dir==='i'?'j':'i';draw();r();if(!S.lay.tent)toast('입구 방향을 바꿨어요. 칸을 눌러 텐트를 펼쳐요')});
+  on('done','click',()=>{const R2=rules(S.lay),s2=layScore(R2);S.arr=null;S.layScore=s2;S.score+=Math.max(0,s2);S.mem.push(`사이트를 펼쳐 감성 점수 ${s2}점을 받았어요.`);draw();pitch()});
+ }
+ S.arrTap=(i,j)=>{
+  const sel=S.arr.sel;
+  if(sel){
+   const[w,h]=sz(sel);let p=null;for(const[a,b]of(w>1?[[0,0],[-1,0],[0,-1],[-1,-1]]:[[0,0]]))if(canPlace(S.lay,sel,i+a,j+b)){p={i:i+a,j:j+b};break}
+   if(!p){toast(sel==='hammock'?'해먹은 나무 두 그루 사이 칸에만 걸 수 있어요':isW(i,j)?'물 위에는 놓을 수 없어요':isR(i,j)?'바위 위에는 놓을 수 없어요':isT(i,j)?'나무가 있는 칸이에요':'자리가 모자라요. 다른 칸을 눌러 봐요');return}
+   S.lay[sel]={i:p.i,j:p.j,dir:sel==='tent'?S.arr.dir:'i'};S.arr.sel=next();draw();r();
+   if(sel==='tent')say('여기 좋다!');
+  }else{
+   let id=occAt(S.lay,i,j);if(!id&&S.lay.tarp&&inT('tarp',S.lay.tarp,i,j))id='tarp';
+   if(!id)return;if(id==='tent')S.arr.dir=S.lay.tent.dir;delete S.lay[id];S.arr.sel=id;draw();r();
+  }
+ };
+ r();say('어디에 텐트 칠까?');
+}
+scene.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(!t||!S.arr||!S.arrTap)return;const[i,j]=t.dataset.t.split(',').map(Number);S.arrTap(i,j)});
+scene.addEventListener('mouseover',e=>{const t=e.target.closest('[data-t]'),h=scene.querySelector('#hov');if(!h)return;if(!t||!S.arr||!S.arr.sel){h.innerHTML='';return}
+ const[i,j]=t.dataset.t.split(',').map(Number),sel=S.arr.sel,[w,hh]=sz(sel);let p=null;for(const[a,b]of(w>1?[[0,0],[-1,0],[0,-1],[-1,-1]]:[[0,0]]))if(canPlace(S.lay,sel,i+a,j+b)){p={i:i+a,j:j+b};break}
+ const A=p||{i,j};h.innerHTML=pg([P(A.i,A.j),P(A.i+w,A.j),P(A.i+w,A.j+hh),P(A.i,A.j+hh)],p?'rgba(255,236,150,.6)':'rgba(224,80,58,.3)',`stroke="${p?'#e39a35':'#c8553d'}" stroke-width="2" stroke-dasharray="5 4"`)});
+scene.addEventListener('mouseleave',()=>{const h=scene.querySelector('#hov');if(h)h.innerHTML=''});
 
 /* 텐트 치기 */
 function pitch(){
@@ -353,7 +501,7 @@ function pitch(){
 /* 장작 줍기 */
 function wood(){
  reset();S.time='day';S.wood=0;S.cone=0;draw();
- const C=[[80,408],[178,428],[250,356],[356,434],[536,428],[640,406],[724,432],[140,372],[606,372]].sort(()=>Math.random()-.5).slice(0,7);
+ const free=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!isW(i,j)&&!isR(i,j)&&!isT(i,j)&&!occAt(S.lay,i,j))free.push(C2(i,j));const C=free.sort(()=>Math.random()-.5).slice(0,7).map(([x,y])=>[x+(Math.random()*16-8),y+(Math.random()*6-3)]);
  ui(`<h2>장작 줍기</h2><p>캠핑장 바닥에 떨어진 나뭇가지와 솔방울을 눌러 주워요. 솔방울은 불이 잘 붙게 도와줘요.</p><p class="big2">나뭇가지 <b id="wc">0</b> · 솔방울 <b id="cc">0</b></p><div class="row"><button class="btn" id="nx" type="button" disabled>낮 놀이 하러 가기 (나뭇가지 4개부터)</button></div>`);
  let left=C.length;
  C.forEach(([x,y],i)=>{const cone=i>=5;const b=spot(x,y,cone?CONE:STICK,'',()=>{b.classList.add('got');if(cone)S.cone++;else S.wood++;left--;$('#wc').textContent=S.wood;$('#cc').textContent=S.cone;if(S.wood>=4){const n=$('#nx');n.disabled=false;n.textContent='낮 놀이 하러 가기'}if(!left){S.score+=5;toast('싹 다 주웠어요! 캠핑장이 깨끗해졌어요')}})});
@@ -402,7 +550,7 @@ function napping(){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 800 450');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','lines');fx.appendChild(svg);
  function round(){
   const ans=names[i],opts=[ans,...keys.filter(k=>k!==ans).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
-  svg.innerHTML=`<g transform="translate(400 135) scale(.95)"><g class="cloud" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round" opacity=".96">${CLOUDS[ans]}</g></g>`;
+  svg.innerHTML=`<g transform="translate(205 70) scale(.5)"><g class="cloud" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round" opacity=".96">${CLOUDS[ans]}</g></g>`;
   ui(`<h2>해먹 낮잠 · 구름 구경 ${i+1}/3</h2><p>해먹에 누워 하늘을 봐요. 저 구름은 뭘 닮았을까요?</p><div class="row">${opts.map(o=>`<button class="btn sub" type="button" data-o="${o}">${o}</button>`).join('')}</div>`);
   panel.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{panel.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);const ok=b.dataset.o===ans;if(ok)right++;toast(ok?`맞아요, 정말 ${ans} 같아요!`:`음… ${ans} 같지 않아요? 그것도 그럴듯해요!`);i++;later(i<3?round:end,900)});
  }
@@ -508,12 +656,12 @@ function evMosq(done){
  tick=dt=>{M.forEach(m=>{if(m.gone)return;m.vx+=(Math.random()-.5)*700*dt;m.vy+=(Math.random()-.5)*700*dt;m.vx*=.95;m.vy*=.95;m.x=Math.max(60,Math.min(740,m.x+m.vx*dt));m.y=Math.max(80,Math.min(410,m.y+m.vy*dt));m.el.style.left=m.x/8+'%';m.el.style.top=m.y/4.5+'%'})};
 }
 function evRaccoon(done){
- let x=880,hits=0;const need=S.friend?2:3;
+ const tg=S.lay.icebox||S.lay.fire,[tx,ty]=C2(tg.i,tg.j);let x=860,y=Math.min(440,ty+70),hits=0;const need=S.friend?2:3;
  ui(`<h2>바스락바스락…</h2><p>너구리가 먹을 걸 노리고 살금살금 다가와요! 너구리를 ${need===2?'두':'세'} 번 눌러 살살 돌려보내요.${S.friend?` ${josa(fn(),'이','가')} 같이 쫓아 줘요!`:''}</p>`);
  const fin=m=>cont('너구리 소동',m,done);
- const r=spot(x,396,RACCOON,'rac',()=>{if(hits>=need)return;hits++;x+=110;r.classList.remove('hop');void r.offsetWidth;r.classList.add('hop');
+ const r=spot(x,y,RACCOON,'rac',()=>{if(hits>=need)return;hits++;x=Math.min(860,x+110);y=Math.min(440,y+40);r.classList.remove('hop');void r.offsetWidth;r.classList.add('hop');
   if(hits>=need){tick=null;r.classList.add('run');say('너구리야 다음에 또 와~');S.score+=6;S.mem.push('간식을 노리던 너구리를 살살 달래서 돌려보냈어요.');later(()=>{r.remove();fin('너구리가 머쓱하게 숲으로 돌아갔어요.')},800)}});
- tick=dt=>{x-=40*dt;r.style.left=x/8+'%';if(x<=380){tick=null;hits=need;r.classList.add('run');S.score+=2;S.mem.push('너구리가 마시멜로 한 봉지를 물고 도망갔어요. 귀여운 도둑!');later(()=>{r.remove();fin('앗, 너구리가 간식을 물고 도망갔어요! 그래도 귀여웠어요.')},800)}};
+ tick=dt=>{const dx=tx+28-x,dy=ty-10-y,d=Math.hypot(dx,dy);if(d<8){tick=null;hits=need;r.classList.add('run');S.score+=2;S.mem.push('너구리가 마시멜로 한 봉지를 물고 도망갔어요. 귀여운 도둑!');later(()=>{r.remove();fin('앗, 너구리가 간식을 물고 도망갔어요! 그래도 귀여웠어요.')},800);return}x+=dx/d*36*dt;y+=dy/d*36*dt;r.style.left=x/8+'%';r.style.top=y/4.5+'%'};
 }
 function evFirefly(done){
  let n=0,ended=false;const N=12;
@@ -522,8 +670,8 @@ function evFirefly(done){
  for(let k=0;k<N;k++){const s=spot(60+Math.random()*680,160+Math.random()*240,'<i></i>','ffly',()=>{if(s.dataset.g)return;s.dataset.g=1;s.classList.add('hi');n++;$('#fc').textContent=n;if(n>=N){toast('반딧불이 모두와 인사했어요');later(end,900)}});s.querySelector('i').style.animationDelay=-Math.random()*4+'s'}
  on('nx','click',end);
 }
-const DIPPER=[[226,96],[280,88],[328,100],[372,122],[388,170],[454,178],[468,126]];
-const CASS=[[556,72],[590,110],[624,82],[660,114],[696,74]];
+const DIPPER=[[52,96],[100,88],[146,100],[190,118],[202,160],[262,166],[274,128]];
+const CASS=[[560,40],[596,76],[632,48],[668,82],[706,46]];
 function evStars(done){
  let set=DIPPER,idx=0,phase=1,busy=false;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 800 450');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','lines');fx.appendChild(svg);
@@ -568,7 +716,7 @@ function morning(){
 <div class="diary"><h3>캠핑 일기 · ${nights}번째 밤</h3><ul>${S.mem.map(m=>`<li>${m}</li>`).join('')}</ul></div>
 <h3>캠핑 사이트 꾸미기 <span class="note">코인 ${coins}</span></h3><div class="shop">${DECOR.map(d=>{const o=owned.includes(d.id);return`<button type="button" class="dec${o?' own':''}" data-id="${d.id}" ${o||coins<d.p?'disabled':''}><b>${d.n}</b><span>${o?'설치했어요':d.p+' 코인'}</span></button>`}).join('')}</div>
 <div class="row"><button class="btn" id="bm" type="button">불멍 하기</button><button class="btn sub" id="again" type="button">다시 캠핑 가기</button></div>`);
-  panel.querySelectorAll('.dec').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.id);if(coins<d.p||owned.includes(d.id))return;coins-=d.p;owned.push(d.id);store.set('coins',coins);store.set('owned',owned);upCoins();draw();toast(`${d.n} 설치 완료!`);r()});
+  panel.querySelectorAll('.dec').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.id);if(coins<d.p||owned.includes(d.id))return;coins-=d.p;owned.push(d.id);store.set('coins',coins);store.set('owned',owned);upCoins();draw();toast(`${josa(d.n,'을','를')} 샀어요! 다음 캠핑부터 사이트에 펼칠 수 있어요`);r()});
   on('bm','click',bulmung);on('again','click',pickSite);
  };
  r();say('잘 잤다! 또 오자!');
@@ -576,8 +724,8 @@ function morning(){
 
 /* 불멍 */
 function bulmung(){
- reset();S.time='night';S.fire='lit';S.lamp=false;S.big=false;if(S.tent==='none')S.tent='up';draw();
- for(let k=0;k<16;k++){const e=document.createElement('i');e.className='ember';e.style.setProperty('--dx',(Math.random()*80-40)+'px');e.style.animationDelay=-Math.random()*3.2+'s';e.style.animationDuration=(2.4+Math.random()*1.8)+'s';fx.appendChild(e)}
+ reset();S.time='night';S.fire='lit';S.lamp=false;S.big=false;S.arr=null;if(S.tent==='none')S.tent='up';if(!S.lay||!S.lay.tent||!S.lay.fire)S.lay=autoLayout(trayIds());draw();
+ for(let k=0;k<16;k++){const e=document.createElement('i');e.className='ember';{const L=S.lay.fire,[ex,ey]=C2(L.i,L.j);e.style.left=ex/8+'%';e.style.top=(ey-26)/4.5+'%'}e.style.setProperty('--dx',(Math.random()*80-40)+'px');e.style.animationDelay=-Math.random()*3.2+'s';e.style.animationDuration=(2.4+Math.random()*1.8)+'s';fx.appendChild(e)}
  let t=0;
  ui(`<h2>불멍</h2><p>아무것도 안 해도 괜찮아요. 타닥타닥 불소리를 들으며 멍하니 쉬어요.</p><p class="big2" id="bt">00:00</p><div class="row"><button class="btn" id="log" type="button">장작 넣기</button><button class="btn sub" id="sn" type="button">${sndOn?'소리 끄기':'소리 켜기'}</button><button class="btn sub" id="out" type="button">처음으로</button></div>`);
  tick=dt=>{t+=dt;const s=t|0;$('#bt').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
