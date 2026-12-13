@@ -317,7 +317,7 @@ function init(host,reg){W.REG=reg||'kr';R=new T.WebGLRenderer({antialias:true});
   cam=new T.PerspectiveCamera(35,1,.1,300);
   hemi=new T.HemisphereLight(0xffffff,0x8a9a70,.75);SC.add(hemi);
   sun=new T.DirectionalLight(0xfff2dc,.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-22;sc.right=22;sc.top=22;sc.bottom=-22;sc.near=1;sc.far=80;sun.shadow.bias=-.0008;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
-  buildGround();buildProps();
+  buildGround();buildProps();buildFX();
   window.addEventListener('resize',resize);resize()}
 function buildGround(){const N=150,SZ=96;const g=new T.PlaneGeometry(SZ,SZ,N,N);g.rotateX(-Math.PI/2);const p=g.attributes.position;gInfo=[];
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const h=H(x,z);p.setY(i,h);const d=Math.hypot(x,z),R0=islandR(Math.atan2(z,x));const pr=pondR(x,z);
@@ -410,7 +410,7 @@ function mixC(a,b,k){return new T.Color(a).lerp(new T.Color(b),Math.max(0,Math.m
 let envNow={tod:.3,season:0,rain:0};
 function setEnv(env){envNow=env;const tod=env.tod;const dayK=smooth(Math.min((tod-.0)/.08,(0.68-tod)/.07,1));const dusk=Math.max(0,1-Math.abs(tod-.63)/.06),dawn=Math.max(0,1-Math.abs(tod-.03)/.05);
   let sky=mixC('#1c2550','#9fd8f0',dayK);sky.lerp(new T.Color('#f4b48a'),Math.max(dusk,dawn)*.7);if(env.rain)sky.lerp(new T.Color('#8a98a8'),env.rain*.6);if(env.season===3&&dayK>.5)sky.lerp(new T.Color('#cfe2ee'),.35);
-  SC.background.copy(sky);SC.fog.color.copy(sky);
+  SC.background.copy(sky);SC.fog.color.copy(sky);if(FX.skyU){FX.skyU.bot.value.copy(sky).lerp(new T.Color('#ffffff'),dayK*.25);FX.skyU.top.value.copy(mixC('#0e1538','#3d9be0',dayK));if(dusk>.1||dawn>.1)FX.skyU.top.value.lerp(new T.Color('#7a6ab8'),Math.max(dusk,dawn)*.6);if(env.rain)FX.skyU.top.value.lerp(new T.Color('#7a8898'),env.rain*.7)}
   sun.intensity=(.2+.5*dayK)*(1-env.rain*.4);sun.color.copy(mixC('#8a9ae0','#fff2dc',dayK));if(dusk>.1)sun.color.lerp(new T.Color('#ffb070'),dusk*.6);
   hemi.intensity=(.36+.22*dayK)*(1-env.rain*.2);hemi.color.copy(mixC('#7a88d0','#ffffff',dayK));hemi.groundColor.copy(mixC('#2a2a48','#8a9a70',dayK));
   lantern.intensity=(1-dayK)*1.6;stars.material.opacity=Math.max(0,1-dayK*1.4)*(1-env.rain);stars.visible=stars.material.opacity>.02;
@@ -422,6 +422,62 @@ function setEnv(env){envNow=env;const tod=env.tod;const dayK=smooth(Math.min((to
   water.material.color.copy(se===3?new T.Color('#e8f4fa'):mixC(AUf()?'#9a8a58':'#8a9a58',AUf()?'#4aaec8':'#48bde8',(env.water||60)/85));water.material.opacity=se===3?.88:.62+(1-(env.water||60)/100)*.25;
   padG.visible=se!==3;
   rain.visible=env.rain>.05;}
+/* ---------- 그래픽 강화: 하늘·바람·물결·날림·그림자·먼지 ---------- */
+const FX={};const windU={value:0};W.windU=windU;
+function canvasTex(sz,fn){const cv=document.createElement('canvas');cv.width=cv.height=sz;fn(cv.getContext('2d'),sz);const t=new T.CanvasTexture(cv);return t}
+function buildFX(){
+  /* 하늘 돔 */
+  FX.skyU={top:{value:new T.Color('#5fb4ea')},bot:{value:new T.Color('#cfeefa')}};
+  FX.sky=new T.Mesh(new T.SphereGeometry(170,24,12),new T.ShaderMaterial({uniforms:FX.skyU,side:T.BackSide,depthWrite:false,fog:false,
+    vertexShader:'varying float vy;void main(){vy=normalize(position).y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top,bot;varying float vy;void main(){float k=smoothstep(-.05,.55,vy);gl_FragColor=vec4(mix(bot,top,k),1.);}'}));FX.sky.renderOrder=-10;FX.sky.frustumCulled=false;SC.add(FX.sky);
+  /* 물결 반짝임 */
+  const sparkle=canvasTex(256,(c,s)=>{c.clearRect(0,0,s,s);for(let i=0;i<70;i++){const x=Math.random()*s,y=Math.random()*s,w=6+Math.random()*22;c.strokeStyle=`rgba(255,255,255,${.25+Math.random()*.5})`;c.lineWidth=1.5+Math.random()*2;c.beginPath();c.moveTo(x-w/2,y);c.quadraticCurveTo(x,y-3,x+w/2,y);c.stroke()}});
+  sparkle.wrapS=sparkle.wrapT=T.RepeatWrapping;FX.sparkle=sparkle;
+  const sm=bend(new T.MeshBasicMaterial({map:sparkle,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}));sm.map.repeat.set(.16,.16);
+  FX.wsp=new T.Mesh(water.geometry,sm);FX.wsp.position.copy(water.position);FX.wsp.position.y+=.015;FX.wsp.renderOrder=3;SC.add(FX.wsp);
+  const sp2=sparkle.clone();sp2.needsUpdate=true;sp2.wrapS=sp2.wrapT=T.RepeatWrapping;sp2.repeat.set(.08,.08);const sm2=bend(new T.MeshBasicMaterial({map:sp2,transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending}));FX.seaSp=new T.Mesh(sea.geometry,sm2);FX.seaSp.rotation.x=-Math.PI/2;FX.seaSp.position.y=sea.position.y+.02;SC.add(FX.seaSp);
+  /* 물가 거품 */
+  const pts=[];for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;let r=1;for(let it=0;it<6;it++){const x=PC.x+Math.cos(a)*PC.rx*r,z=PC.z+Math.sin(a)*PC.rz*r;r*=1.0/pondR(x,z)}pts.push(new T.Vector3(PC.x+Math.cos(a)*PC.rx*r,WATER+.02,PC.z+Math.sin(a)*PC.rz*r))}
+  FX.foam=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),120,.07,4,true),bend(new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false})));SC.add(FX.foam);
+  const isl=[];for(let i=0;i<=120;i++){const a=i/120*Math.PI*2;let lo=10,hi=40;for(let it=0;it<18;it++){const m=(lo+hi)/2;H(Math.cos(a)*m,Math.sin(a)*m)>-.5?lo=m:hi=m}isl.push(new T.Vector3(Math.cos(a)*lo,-.5,Math.sin(a)*lo))}
+  FX.surf=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(isl,true),240,.14,4,true),bend(new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthWrite:false})));SC.add(FX.surf);
+  /* 풀 바람 */
+  const gm=grassIM.material;gm.onBeforeCompile=sh=>{sh.uniforms.uT=windU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.45+instanceMatrix[3].z*.31;transformed.x+=sin(uT*2.2+ph)*position.y*.45;transformed.z+=cos(uT*1.7+ph)*position.y*.2;\n#endif').replace('#include <project_vertex>','#include <project_vertex>\nmvPosition.y-=mvPosition.z*mvPosition.z*'+BEND.toFixed(5)+';\ngl_Position=projectionMatrix*mvPosition;')};gm.customProgramCacheKey=()=>'grasswind';gm.needsUpdate=true;
+  /* 들꽃 */
+  const fg=new T.SphereGeometry(.07,6,4);FX.wild=new T.InstancedMesh(fg,mat('#ffffff',{own:1}),260);const m4=new T.Matrix4(),cc=new T.Color();let n=0;let s=23;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};const WC=AUf()?['#f4d84a','#ffe070','#f0b040']:['#ffffff','#ffe066','#ffb0d0','#c8a8ff'];
+  for(let i=0;i<3000&&n<260;i++){const x=(rnd()-.5)*56,z=(rnd()-.5)*56;if(!walkable(x,z)||pathD(x,z)<1.3||Math.hypot(x+1.5,z-2.8)<2.5)continue;m4.makeTranslation(x,H(x,z)+.06,z);FX.wild.setMatrixAt(n,m4);FX.wild.setColorAt(n,cc.set(WC[n%WC.length]));n++}FX.wild.count=n;SC.add(FX.wild);
+  /* 날림 입자 */
+  const pt=canvasTex(64,(c,s)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+  const N=160,pg=new T.BufferGeometry(),pa=new Float32Array(N*3),pc=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=(Math.random()-.5)*30;pa[i*3+1]=Math.random()*7;pa[i*3+2]=(Math.random()-.5)*30}
+  pg.setAttribute('position',new T.BufferAttribute(pa,3));pg.setAttribute('color',new T.BufferAttribute(pc,3));FX.parts=new T.Points(pg,new T.PointsMaterial({size:.22,map:pt,vertexColors:true,transparent:true,depthWrite:false,opacity:.85}));FX.parts.frustumCulled=false;FX.parts.userData.seed=Array.from({length:N},()=>Math.random()*100);SC.add(FX.parts);
+  /* 둥근 그림자·먼지 */
+  FX.blobTex=canvasTex(64,(c,s)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(40,30,20,.55)');g.addColorStop(.6,'rgba(40,30,20,.25)');g.addColorStop(1,'rgba(40,30,20,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+  FX.dustTex=canvasTex(64,(c,s)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(240,225,200,.9)');g.addColorStop(1,'rgba(240,225,200,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+  FX.pblob=blob(.55);FX.dust=[];for(let i=0;i<12;i++){const d=new T.Mesh(geo('gpl',()=>new T.PlaneGeometry(1,1)),bend(new T.MeshBasicMaterial({map:FX.dustTex,transparent:true,depthWrite:false,opacity:0,color:AUf()?0xe8b080:0xffffff})));d.visible=false;SC.add(d);FX.dust.push({m:d,t:9})}
+}
+function blob(r){const m=new T.Mesh(geo('blobg',()=>{const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);return g}),bend(new T.MeshBasicMaterial({map:FX.blobTex,transparent:true,depthWrite:false})));m.scale.set(r*2,1,r*2);m.renderOrder=1;SC.add(m);return m}
+W.blob=r=>blob(r);
+let dustI=0,stepAcc=0;function puff(x,z){const d=FX.dust[dustI++%FX.dust.length];d.t=0;d.x=x+(Math.random()-.5)*.2;d.z=z+(Math.random()-.5)*.2;d.m.visible=true}
+function fxTick(dt,t){windU.value=t;
+  FX.sky.position.copy(cam.position);
+  FX.sparkle.offset.set(t*.012,t*.007);FX.seaSp.material.map.offset.set(-t*.004,t*.006);FX.foam.material.opacity=.35+.25*Math.sin(t*1.6);FX.surf.material.opacity=.45+.3*Math.sin(t*1.1);FX.surf.scale.setScalar(1+.004*Math.sin(t*1.1));
+  const se=envNow.season,au=AUf(),night=envNow.tod>=.67||envNow.tod<.03;FX.wsp.visible=se!==3||au;FX.wild.visible=au||(se<2);
+  for(const tr of TREES){const u=tr.userData;if(u.can){u.can.rotation.z=Math.sin(t*.9+tr.position.x*.3)*.018;u.can.rotation.x=Math.cos(t*.7+tr.position.z*.3)*.012}}
+  if(oakCanopy){oakCanopy.rotation.z=Math.sin(t*.6)*.01}
+  /* 입자 */const P=FX.parts,pa=P.geometry.attributes.position.array,pc=P.geometry.attributes.color.array,sd=P.userData.seed;
+  const kind=au?(night?'mote':'dust'):se===3?'snow':se===2?'leaf':se===0?'petal':(night?'none':'pollen');P.visible=kind!=='none'&&!(envNow.rain>.3);
+  const col={snow:[1,1,1],leaf:[.95,.55,.2],petal:[1,.75,.85],pollen:[1,.95,.6],dust:[.95,.75,.55],mote:[.8,.85,1]}[kind]||[1,1,1];
+  const fall={snow:.9,leaf:.7,petal:.45,pollen:-.08,dust:.05,mote:0}[kind]||0;P.material.size=kind==='leaf'||kind==='petal'?.26:kind==='snow'?.24:.14;
+  const cx=camS.tx,cz=camS.tz;for(let i=0;i<sd.length;i++){let x=pa[i*3],y=pa[i*3+1],z=pa[i*3+2];const s=sd[i];
+    x+=Math.sin(t*.6+s)*dt*.5+dt*.25;z+=Math.cos(t*.5+s*1.3)*dt*.4;y-=fall*dt*(.6+(s%1)*.6);if(kind==='pollen'||kind==='mote')y+=Math.sin(t+s)*dt*.15;
+    if(y<0){y=7;x=cx+(Math.random()-.5)*30;z=cz+(Math.random()-.5)*30}if(y>8)y=0;if(Math.abs(x-cx)>16)x=cx-(x-cx)*.95;if(Math.abs(z-cz)>16)z=cz-(z-cz)*.95;
+    pa[i*3]=x;pa[i*3+1]=y;pa[i*3+2]=z;const tw=kind==='mote'?.5+.5*Math.sin(t*3+s):1;pc[i*3]=col[0]*tw;pc[i*3+1]=col[1]*tw;pc[i*3+2]=col[2]*tw}
+  P.geometry.attributes.position.needsUpdate=true;P.geometry.attributes.color.needsUpdate=true;
+  /* 탐험대원 그림자·먼지 */const pp=player.p;FX.pblob.position.set(pp.x,H(pp.x,pp.z)+.03,pp.z);const sc=(player.g&&player.g.userData.P?player.g.userData.P.sc:1)*.55;FX.pblob.scale.set(sc*2,1,sc*2);
+  if(player.walk){stepAcc+=dt;if(stepAcc>.18){stepAcc=0;if(se!==3||au)puff(pp.x,pp.z)}}
+  for(const d of FX.dust){if(!d.m.visible)continue;d.t+=dt;const k=d.t/.6;if(k>=1){d.m.visible=false;continue}d.m.position.set(d.x,H(d.x,d.z)+.1+k*.25,d.z);d.m.quaternion.copy(cam.quaternion);d.m.scale.setScalar(.18+k*.4);d.m.material.opacity=.7*(1-k)}}
+
 /* ---------- 카메라·탐험대원 ---------- */
 const player={g:null,p:new T.Vector3(0,0,6),dir:0,goal:null,walk:false,inspectT:0,rakeT:0,path:null};W.player=player;
 const camS={tx:0,tz:5,dist:15,tdist:15,pitch:.72,tpitch:.72,yaw:0,tyaw:0};
@@ -460,6 +516,7 @@ let t0=0;function tick(dt,t){if(!player.g){player.g=model('player');SC.add(playe
   for(const tr of TREES){const u=tr.userData;const f=fadeIt(tr.position.x,tr.position.z);const ms=u.kind==='pine'?null:u.col;tr.userData.can.children.forEach(c=>{if(u.blos&&u.blos.includes(c))return;const col=ms||'#3f8a52';c.material=mat(col,f?{op:.28}:{});c.castShadow=true})}
   {const f=fadeIt(oakG.position.x,oakG.position.z-1)||Math.hypot(player.p.x-oakG.position.x,player.p.z-oakG.position.z)<5;const cs=oakG.userData.cols||[];oakCanopy.children.forEach((c,i)=>c.material=mat(cs[i]||'#4f9c40',f?{op:.28}:{}))}
   cullT-=dt;if(cullT<0){cullT=.5;SC.traverse(o=>{if(o.isMesh||o.isInstancedMesh)o.frustumCulled=false})}
+  fxTick(dt,t);
   R.render(SC,cam)}
 let cullT=0;
 const GLOWS=new Set();let glowTex;function glow(){if(!glowTex){const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,190,1)');g.addColorStop(.35,'rgba(220,255,110,.55)');g.addColorStop(1,'rgba(200,255,100,0)');c.fillStyle=g;c.fillRect(0,0,64,64);glowTex=new T.CanvasTexture(cv)}

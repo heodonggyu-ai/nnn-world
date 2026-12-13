@@ -12,7 +12,8 @@
 :root{--ink:#3a2a1f;--paper:#fbf4e3;--paper2:#f3e6c8;--green:#5fa646;--leaf:#c48a4e;--f:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--hand:'Gaegu','Jua',sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:var(--f);color:var(--ink);touch-action:none}
-#gl{position:fixed;inset:0}#gl canvas{display:block;touch-action:none}
+#gl{position:fixed;inset:0}#gl canvas{filter:saturate(1.12) contrast(1.04)}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(40,25,10,.22) 100%)}#gl canvas{display:block;touch-action:none}
 .paper{background:var(--paper);border:2px solid #3a2a1f22;border-radius:14px;box-shadow:0 3px 0 #0002,0 6px 14px #0001;position:relative}
 .paper::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
@@ -94,7 +95,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 </style>
 </head>
 <body>
-<div id="gl"></div>
+<div id="gl"></div><div id="vig"></div>
 <div id="top"><div id="cal" class="paper"><canvas id="calIc" width="60" height="60"></canvas><div><span id="calT">봄 1일째</span><small id="calS">낮</small></div></div><div id="sp"></div>
   <div class="pill paper" id="coinsP"><canvas id="coinIc" width="44" height="44" style="width:22px;height:22px"></canvas><span id="coins">0</span></div>
   <button class="ib paper" id="ffB" title="빨리 감기">⏩</button><button class="ib paper" id="sndB" title="소리">🔊</button><button class="ib paper" id="exitB" title="나가기">✕</button></div>
@@ -263,10 +264,10 @@ function place(e,vw,v,t,dt){const sp=e.sp,st=e.st,r1=e.r1,r2=e.r2;const o={vis:t
 function syncEnts(v,t,dt){const alive=new Set();
   for(const e of S.ents){alive.add(e.id);let vw=views.get(e.id);if(!vw){vw={};views.set(e.id,vw)}const o=place(e,vw,v,t,dt);vw.where=o.where;vw.peek=o.peek;vw.st=o.st;
     if(o.vis){const key=mkey(e);if(!vw.g||vw.key!==key){if(vw.g)W.remove(vw.g);vw.g=W.add(W.model(key));vw.key=key;vw.g.rotation.order='YXZ'}
-      vw.p=o.p;vw.g.visible=true;vw.g.position.set(o.p[0],o.p[1],o.p[2]);let dr=o.ry-vw.g.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;vw.g.rotation.y+=dr*Math.min(1,dt*8);vw.g.rotation.x=o.rx;vw.g.userData.anim(t+e.r1*10,o.st,dt);
+      vw.p=o.p;vw.g.visible=true;vw.g.position.set(o.p[0],o.p[1],o.p[2]);if(!vw.sh){const bb=new THREE.Box3().setFromObject(vw.g);vw.sh=W.blob(Math.max(.12,Math.min(.6,(bb.max.x-bb.min.x+bb.max.z-bb.min.z)*.3)))}{const gy=Math.max(H(o.p[0],o.p[2]),W.pondR(o.p[0],o.p[2])<1.02?WATER:-9);const up=o.p[1]-gy;vw.sh.visible=up<4&&o.rx===0;vw.sh.position.set(o.p[0],gy+.03,o.p[2]);vw.sh.material.opacity=Math.max(.15,1-up*.3)}let dr=o.ry-vw.g.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;vw.g.rotation.y+=dr*Math.min(1,dt*8);vw.g.rotation.x=o.rx;vw.g.userData.anim(t+e.r1*10,o.st,dt);
       if(o.glow){if(!vw.gl)vw.gl=W.glow();const k=.5+.5*Math.sin(t*4+e.r1*9);vw.gl.visible=true;vw.gl.position.set(o.p[0],o.p[1]+.05,o.p[2]);vw.gl.scale.setScalar(.6+k*.9);vw.gl.material.opacity=.3+k*.7}else if(vw.gl)vw.gl.visible=false}
-    else{vw.p=null;if(vw.g){W.remove(vw.g);vw.g=null;vw.key=null}if(vw.gl)vw.gl.visible=false}}
-  for(const [id,vw] of views){if(!alive.has(id)){if(vw.g)W.remove(vw.g);if(vw.gl)W.remove(vw.gl);views.delete(id)}}}
+    else{vw.p=null;if(vw.g){W.remove(vw.g);vw.g=null;vw.key=null}if(vw.gl)vw.gl.visible=false;if(vw.sh){W.remove(vw.sh);vw.sh=null}}}
+  for(const [id,vw] of views){if(!alive.has(id)){if(vw.sh)W.remove(vw.sh);if(vw.g)W.remove(vw.g);if(vw.gl)W.remove(vw.gl);views.delete(id)}}}
 /* 분위기: 부엉 박사·다슬기·나비 */
 const owlG=W.add(W.model('owl'));owlG.position.set(POS.owl[0],H(POS.owl[0],POS.owl[1]),POS.owl[1]);
 const snailV=[],flyV=[],swarm=[];
@@ -592,6 +593,23 @@ if(AUR){
     ['우리나라와 다른 점','호주는 남반구라서 <b>계절이 우리나라와 반대</b>야! 그리고 캥거루·코알라·웜뱃처럼 새끼를 <b>주머니</b>에서 키우는 동물이 많아. 알을 낳는 포유류도 있지! 섬을 되살려서 만나 보자.']);
 }
 
+/* ---------- 동료 탐험대원 NPC ---------- */
+const NPCS=(AUR?[{name:'삵 레인저 나비',look:{sp:'cat',cloth:2,hat:'safari'},home:[4,9],lines:['호주에선 캥거루가 길을 건너요! 깡충깡충 정말 빨라.','코알라는 하루에 20시간이나 잔대. 나도 그러고 싶다~','병솔나무 꽃이 피면 밤에 큰박쥐들이 몰려와!','오리너구리는 아주 부끄럼쟁이야. 물을 맑게 해 주면 밤에 나타날걸?']},
+  {name:'곰 레인저 반달',look:{sp:'bear',cloth:1,hat:'none'},home:[-6,5],lines:['여기 흰개미 탑 좀 봐! 내 키보다 크다니까.','웜뱃 똥은 정말 네모나! 굴 앞을 살펴봐.','쿠카부라 웃음소리 들었어? 새벽에 귀 기울여 봐.','풀이 말라 버리면 캥거루가 떠나 버려. 풀씨를 자주 뿌려 줘!']}]
+ :[{name:'수달 탐험대원 달이',look:{sp:'otter',cloth:2,hat:'none'},home:[5,7.5],lines:['연못 물이 맑아야 반딧불이가 와! 나도 맑은 물이 좋아.','물풀은 물을 깨끗하게 해 줘. 많이 심어 보자!','개구리는 비 오기 전에 크게 울어. 신기하지?','다슬기는 반딧불이 애벌레의 밥이래!']},
+  {name:'너구리 탐험대원 구리',look:{sp:'raccoon',cloth:1,hat:'frog'},home:[-5,5],lines:['낙엽 더미 속에 장수풍뎅이 애벌레가 산대. 들여다볼래?','고목이 있으면 사슴벌레가 와. 썩은 나무도 소중해!','다람쥐는 가을에 도토리를 숨겨 둬. 가끔 어디 뒀는지 까먹는대ㅋㅋ','밤이 되면 숲이 진짜 바빠져! 곤충들이 다 나와.']}]);
+const npcV=NPCS.map((n,i)=>{const keep=W.look;W.look=n.look;const g=W.add(W.model('player'));W.look=keep;const sh=W.blob(.5*W.PROP[n.look.sp].sc);const p=[n.home[0],n.home[1]];g.position.set(p[0],H(p[0],p[1]),p[1]);return{n,g,sh,p,tg:null,wait:2+i,ry:0,li:Math.floor(Math.random()*4),talkT:0}});
+function npcTick(dt,t){const P=W.player.p;for(const v of npcV){const dP=Math.hypot(P.x-v.p[0],P.z-v.p[1]);let walk=false;
+  if(v.talkT>0){v.talkT-=dt;v.ry=Math.atan2(P.x-v.p[0],P.z-v.p[1])}else if(dP<2.2){v.ry=Math.atan2(P.x-v.p[0],P.z-v.p[1])}
+  else{v.wait-=dt;if(v.wait<=0&&!v.tg){for(let k=0;k<10;k++){const x=v.n.home[0]+(Math.random()-.5)*8,z=v.n.home[1]+(Math.random()-.5)*6;if(W.walkable(x,z)){v.tg=[x,z];break}}v.wait=3+Math.random()*5}
+    if(v.tg){const dx=v.tg[0]-v.p[0],dz=v.tg[1]-v.p[1],l=Math.hypot(dx,dz);if(l<.1)v.tg=null;else{const s=Math.min(l,1.4*dt);v.p[0]+=dx/l*s;v.p[1]+=dz/l*s;v.ry=Math.atan2(dx,dz);walk=true}}}
+  let dr=v.ry-v.g.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;v.g.rotation.y+=dr*Math.min(1,dt*6);
+  v.g.position.set(v.p[0],H(v.p[0],v.p[1]),v.p[1]);v.sh.position.set(v.p[0],H(v.p[0],v.p[1])+.03,v.p[1]);v.g.userData.anim(t+v.n.home[0],{walk,wave:dP<2.2&&v.talkT<=0&&Math.sin(t*.5)>.6,happy:v.talkT>0},dt)}}
+function npcTalk(v){v.talkT=4;const B=$('#cardB');const L=v.n.lines;const line=Math.random()<.4?hints()[0]:L[v.li++%L.length];B.innerHTML=`<div class="mini" id="nMini"></div><h2>${v.n.name}</h2><div class="fact" style="font-size:19px">${line}</div><div class="row"><button class="btn gray">고마워!</button><button class="btn">또 얘기해 줘</button></div>`;
+  const keep=W.look;W.look=v.n.look;W.Mini.show(B.querySelector('#nMini'),'player',{happy:1});W.look=keep;B.querySelector('.btn.gray').onclick=()=>closeModal('#cardM');B.querySelector('.btn:not(.gray)').onclick=()=>npcTalk(v);openModal('#cardM');tone(700,.08,'triangle',.05,900);tone(900,.1,'triangle',.05,700,.1);S.cnt.npc=(S.cnt.npc||0)+1}
+{const _pick=pickAt;pickAt=function(sx,sy){let best=null,bd=50;for(const v of npcV){const s=W.screenOf(v.p[0],H(v.p[0],v.p[1])+.9,v.p[1]);if(!s.vis)continue;const d=Math.hypot(s.x-sx,s.y-sy);if(d<bd){bd=d;best={kind:'npc',v,x:v.p[0],z:v.p[1]}}}return best||_pick(sx,sy)};
+ const _act=act;act=function(h){if(h&&h.kind==='npc'){const v=h.v;W.walkTo(()=>approach(v.p[0],v.p[1])[0],()=>approach(v.p[0],v.p[1])[1],1.3,()=>{W.player.dir=Math.atan2(v.p[0]-W.player.p.x,v.p[1]-W.player.p.z);npcTalk(v)});return}_act(h)}}
+
 (function offline(){const dt=(Date.now()-(S.last||Date.now()))/1000;let days=Math.min(1,Math.max(0,dt/SM.DAY_SEC));if(days>.02){let left=days;while(left>0){const d=Math.min(.004,left);const ev=[];SM.step(S,d,ev);handle(ev,false);left-=d}setTimeout(()=>toast(`자리 비운 사이 ${Math.round(days*24)}시간이 흘렀어요. 무엇이 달라졌을까?`,3.5),800)}})();
 /* 자리 비운 사이 리포트 */
 (function away(){const ms=Date.now()-(S.lastReal||Date.now());S.lastReal=Date.now();const h=Math.min(24,ms/3600000);if(h<1/6||!Object.keys(S.found).length)return;
@@ -610,7 +628,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
   const v=SM.env(S);
   if(!modal)steer();
   W.setEnv({tod:v.tod,season:v.season,rain:v.rain,water:S.water});W.setHabitat({plants:S.plants,flowers:S.flowers,log:S.log,leaf:S.leaf,season:v.season});W.marks(tool,S);
-  if(!modal)fillVisible(v,dt);syncEnts(v,tAcc,dt);syncAmb(v,tAcc,dt);
+  if(!modal)fillVisible(v,dt);syncEnts(v,tAcc,dt);syncAmb(v,tAcc,dt);npcTick(dt,tAcc);
   if(W.player.walk){stepT-=dt;if(stepT<0){stepT=.26;stepAlt=!stepAlt;const P=W.player.p;const d=Math.hypot(P.x,P.z),k=v.season===3?'snow':d>W.islandR(Math.atan2(P.z,P.x))-4.5?'sand':'grass';SFX.step(k,stepAlt)}}
   renderQuest();if(!modal){checkQuest();if(qQueue.length)qQueue.shift()()}guide();
   drawTags(modal);
