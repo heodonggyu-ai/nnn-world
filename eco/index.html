@@ -102,7 +102,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 <div id="tags"></div>
 <div id="toast" class="paper"></div>
 <div class="modal" id="cardM"><div class="card paper" id="cardB"></div></div>
-<div class="modal" id="journal"><div class="card paper"><div style="display:flex;align-items:center;gap:8px;flex:none"><h2 style="margin:0;flex:1">📔 관찰 일지</h2><button class="btn" id="passB" style="padding:6px 10px;font-size:14px">🛂 여권</button><button class="btn gray" id="jClose" style="padding:6px 12px">닫기</button></div>
+<div class="modal" id="journal"><div class="card paper"><div style="display:flex;align-items:center;gap:8px;flex:none"><h2 style="margin:0;flex:1">📔 관찰 일지</h2><button class="btn" id="popB" style="padding:6px 10px;font-size:14px;background:#e8a040;box-shadow:0 3px 0 #b87a2a">📊 현황</button><button class="btn" id="passB" style="padding:6px 10px;font-size:14px">🛂 여권</button><button class="btn gray" id="jClose" style="padding:6px 12px">닫기</button></div>
   <div id="jprog" style="flex:none;font-size:13px"></div><div id="jtabs"></div><div id="jbody"></div></div></div>
 <div class="modal" id="intro"><div class="card paper" id="introB"></div></div>
 
@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 <script>
 (function(){
 const A=Art,W=W3,SM=Sim;const $=s=>document.querySelector(s);
-const KEY='nnneco_save';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==1)S=SM.newState();
+const KEY='nnneco_save';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==1)S=SM.newState();S.popf=S.popf||{};S.cnt=S.cnt||{};
 let speed=1,muted=false;try{muted=localStorage.getItem('nnneco_mute')==='1'}catch(e){}
 W.init($('#gl'));const POS=W.POS,H=W.H,WATER=W.WATER;
 /* ---------- 소리 ---------- */
@@ -161,6 +161,7 @@ function hints(){const v=SM.env(S);const L=[];const f=S.found;
   if(!f.dragon)L.push(SM.plantsN(S)<2?'물풀을 <b>2곳</b> 넘게 심으면 여름 낮에 <b>왕잠자리</b>가 와요.':'여름 낮에 <b>왕잠자리</b>가 연못에 찾아올 거야.');
   if(!f.ffly)L.push(S.water<65||S.snails<3?'반딧불이는 <b>아주 맑은 물</b>(65 넘게)과 <b>다슬기 3마리</b>가 있어야 와요.':'여름밤 연못가에 <b>반딧불이</b>가 반짝일 거야!');
   if(!f.stag)L.push(S.log?'여름밤에 <b>사슴벌레</b>가 참나무와 고목을 찾아와요.':'숲에 <b>고목</b>을 놓아 주면 사슴벌레가 알을 낳으러 와요.');
+  {let worst=null,ws=2;for(const sp of SM.ORDER){if(!S.found[sp])continue;const u=suit(sp);if(u.why&&u.s<ws){ws=u.s;worst=sp}}if(worst&&ws<.6)L.unshift(`${mood(worst)[0]} <b>${SM.SPEC[worst].name}</b>(이)가 ${mood(worst)[1]}: ${suit(worst).why}`)}
   if(S.water<40)L.unshift('물이 탁해졌어요. <b>물 맑게</b>로 연못을 눌러 줘요. 물풀이 많으면 물이 저절로 맑아져!');
   if(SM.count(S,'beetle',1)&&S.leaf<20)L.unshift('굼벵이들이 배고파해요! 숲에서 <b>낙엽</b>을 더 모아 줘요.');
   if(SM.count(S,'ffly',1)&&S.snails<1)L.unshift('반딧불이 애벌레가 먹을 <b>다슬기</b>가 없어요!');
@@ -273,18 +274,19 @@ let jSel='beetle';function openJournal(sp){if(sp)jSel=sp;renderJournal();openMod
 $('#jClose').onclick=()=>{closeModal('#journal');SFX.tap()};$('#journal').onclick=e=>{if(e.target.id==='journal')closeModal('#journal')};
 const ADULT={beetle:'beetleM',stag:'stagM',squirrel:'squirrel',frog:'frog',ffly:'ffly',dragon:'dragon'};
 function renderJournal(){const fc=SM.factCount(S),tot=SM.totalFacts(),nf=Object.keys(S.found).length;
-  $('#jprog').innerHTML=`찾은 생물 <b>${nf}/6</b> · 관찰한 사실 <b>${fc}/${tot}</b> <div class="prog"><u style="width:${fc/tot*100}%"></u></div>여권 도장 조건: 생물 6종 모두 찾기 + 사실 28개 관찰`;
+  $('#jprog').innerHTML=`찾은 생물 <b>${nf}/6</b> · 관찰한 사실 <b>${fc}/${tot}</b> <div class="prog"><u style="width:${fc/tot*100}%"></u></div>여권 도장 조건: 생태계 활성도 100% (모든 생물을 목표 수만큼 늘리기)`;
   const T=$('#jtabs');T.innerHTML='';for(const sp of SM.ORDER){const b=document.createElement('button');const found=S.found[sp];const im=new Image();im.src=W.Mini.thumb(ADULT[sp],{});if(!found)im.className='unk';b.appendChild(im);
     const n=SM.FACTS[sp].filter(f=>S.facts[f.id]).length;b.append(found?SM.SPEC[sp].name:'???');const s=document.createElement('div');s.style.fontSize='11px';s.style.opacity=.6;s.textContent=`${n}/${SM.FACTS[sp].length}`;b.appendChild(s);b.classList.toggle('on',sp===jSel);b.onclick=()=>{jSel=sp;SFX.tap();renderJournal()};T.appendChild(b)}
   const B=$('#jbody');const sp=SM.SPEC[jSel];const found=S.found[jSel];B.innerHTML='';
   const h=document.createElement('div');h.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">${found?sp.name:'아직 못 만난 생물'}</h2><div class="sub">${sp.grp}에 살아요${found?` · ${found}일째에 처음 만남`:''}</div>`;B.appendChild(h);
   const life=document.createElement('div');life.className='life';sp.stages.forEach((stg,i)=>{const d=document.createElement('div');if(S.seen[jSel]&&S.seen[jSel][i]&&found){const im=new Image();im.src=W.Mini.thumb(mkey(null,jSel,i),{});d.appendChild(im)}else{const q=document.createElement('div');q.className='q';q.textContent='?';d.appendChild(q)}d.append(stg.n);life.appendChild(d);if(i<sp.stages.length-1){const ar=document.createElement('div');ar.style.width='14px';ar.style.alignSelf='center';ar.textContent='→';life.appendChild(ar)}});B.appendChild(life);
   for(const f of SM.FACTS[jSel]){const d=document.createElement('div');d.className='jf'+(S.facts[f.id]?'':' lock');d.innerHTML=S.facts[f.id]?'✏️ '+f.t:'🔒 '+(found?f.h:'???');B.appendChild(d)}}
+$('#popB').onclick=()=>{closeModal('#journal');SFX.tap();popBoard('📊 생태 현황')};
 $('#passB').onclick=()=>{SFX.tap();const B=$('#jbody');const fc=SM.factCount(S),nf=Object.keys(S.found).length;const ok=S.stamps.includes('kr');
   B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🛂 생태 탐험 여권</h2><div class="sub">한 나라를 다 탐험하면 도장을 받고 다음 나라로 떠나요</div>`+
-  [['kr','대한민국','숲·연못',ok,`${nf}/6종 · ${fc}/28 사실`],['au','호주','유칼립투스 숲·사막 — 캥거루·코알라·큰박쥐'],['af','아프리카 사바나','코끼리·기린·미어캣'],['am','아마존 열대우림','나무늘보·독화살개구리'],['po','극지방','북극곰·펭귄'],['re','산호초 바다','흰동가리·바다거북'],['md','마다가스카르','여우원숭이·카멜레온']]
+  [['kr','대한민국','숲·연못',ok,`활성도 ${Math.round(activity()*100)}%`],['au','호주','유칼립투스 숲·사막 — 캥거루·코알라·큰박쥐'],['af','아프리카 사바나','코끼리·기린·미어캣'],['am','아마존 열대우림','나무늘보·독화살개구리'],['po','극지방','북극곰·펭귄'],['re','산호초 바다','흰동가리·바다거북'],['md','마다가스카르','여우원숭이·카멜레온']]
   .map(([k,n,d,stamp,prog])=>`<div class="dest"><div class="s ${stamp?'ok':''}">${stamp?'탐험<br>완료':k==='kr'?'탐험<br>중':'🔒'}</div><div><b>${n}</b><div class="sub">${d}${k==='kr'?' · '+prog:' · 곧 열려요'}</div></div></div>`).join('')}
-function checkStamp(){if(S.stamps.includes('kr'))return;if(Object.keys(S.found).length>=6&&SM.factCount(S)>=28){S.stamps.push('kr');S.coins+=200;save();setTimeout(()=>{const B=$('#cardB');B.innerHTML=`<h2>🛂 대한민국 탐험 완료!</h2><div class="sub">숲과 연못의 생물 친구들을 모두 만나고 잘 돌봤어요</div><div style="position:relative;height:150px"><div class="stamp" style="left:50%;top:20px;right:auto;width:120px;height:120px;margin-left:-60px;font-size:20px">대한민국<br>생태 탐험<br>완료</div></div><div class="hint">🍃 잎사귀 +200 · 다음 나라 <b>호주</b>는 곧 열려요! 캥거루·코알라·큰박쥐가 기다려요.</div><div class="row"><button class="btn">좋아요!</button></div>`;B.querySelector('button').onclick=()=>closeModal('#cardM');openModal('#cardM');SFX.stamp()},600)}}
+function checkStamp(){if(S.stamps.includes('kr'))return;if(activity()>=1){S.stamps.push('kr');S.coins+=200;save();setTimeout(()=>{const B=$('#cardB');B.innerHTML=`<h2>🛂 대한민국 탐험 완료!</h2><div class="sub">숲과 연못의 생물 친구들을 모두 만나고 잘 돌봤어요</div><div style="position:relative;height:150px"><div class="stamp" style="left:50%;top:20px;right:auto;width:120px;height:120px;margin-left:-60px;font-size:20px">대한민국<br>생태 탐험<br>완료</div></div><div class="hint">🍃 잎사귀 +200 · 다음 나라 <b>호주</b>는 곧 열려요! 캥거루·코알라·큰박쥐가 기다려요.</div><div class="row"><button class="btn">좋아요!</button></div>`;B.querySelector('button').onclick=()=>closeModal('#cardM');openModal('#cardM');SFX.stamp()},600)}}
 /* ---------- 소개 ---------- */
 const INTRO=[['생태 탐험 섬에 온 걸 환영해!','나는 탐험대장 <b>부엉 박사</b>야. 그런데 큰일이야… 이 섬의 생물 친구들이 모두 떠나 버렸어! 너는 섬을 되살릴 <b>새 탐험대원</b>이야.'],
  ['이렇게 움직여요','<b>땅을 누르면</b> 걸어가요. 꾹 누른 채 끌면 계속 걸어요. 생물이나 장소를 누르면 다가가서 <b>돋보기</b>로 살펴봐요. 왼쪽 위 <b>🎯 임무</b>를 누르면 갈 곳으로 데려다줘요!']];
@@ -319,14 +321,14 @@ function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S,
 setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /* ---------- 사건 처리 ---------- */
 function handle(evs,live){for(const ev of evs){
-  if(ev.k==='found'&&live){SFX.found();owlSay(`우와! 새 친구 <b>${SM.SPEC[ev.sp].name}</b>(이)가 찾아왔어요! ${SM.SPEC[ev.sp].grp==='숲'?'숲':'연못'}으로 가서 살펴봐요.`,9);S.coins+=30;addXP(50);toast(`🎉 ${SM.SPEC[ev.sp].name} 발견! 잎사귀 +30`)}
-  else if(ev.k==='day'&&live){S.coins+=10;toast(`${ev.v.seasonName} ${ev.v.dayIn}일째 아침이에요 · 부엉 박사 용돈 🍃+10`);if(ev.v.dayIn===1)owlSay(`<b>${ev.v.seasonName}</b>이 왔어요! ${['새싹이 돋고 개구리가 깨어나요.','곤충들이 가장 활발한 계절이에요. 밤에 숲과 연못을 살펴봐요!','도토리가 떨어지고 낙엽이 쌓여요. 다람쥐가 바빠져요.','많은 생물이 겨울잠을 자요. 땅속과 물속을 들여다봐요.'][ev.v.season]}`,9)}
+  if(ev.k==='found'){S.popf[ev.sp]=Math.max(2,S.popf[ev.sp]||0)}if(ev.k==='found'&&live){SFX.found();owlSay(`우와! 새 친구 <b>${SM.SPEC[ev.sp].name}</b>(이)가 찾아왔어요! ${SM.SPEC[ev.sp].grp==='숲'?'숲':'연못'}으로 가서 살펴봐요.`,9);S.coins+=30;addXP(50);toast(`🎉 ${SM.SPEC[ev.sp].name} 발견! 잎사귀 +30`)}
+  else if(ev.k==='day'){grow(3);}if(ev.k==='day'&&live){S.coins+=10;toast(`${ev.v.seasonName} ${ev.v.dayIn}일째 아침이에요 · 부엉 박사 용돈 🍃+10`);if(ev.v.dayIn===1)owlSay(`<b>${ev.v.seasonName}</b>이 왔어요! ${['새싹이 돋고 개구리가 깨어나요.','곤충들이 가장 활발한 계절이에요. 밤에 숲과 연못을 살펴봐요!','도토리가 떨어지고 낙엽이 쌓여요. 다람쥐가 바빠져요.','많은 생물이 겨울잠을 자요. 땅속과 물속을 들여다봐요.'][ev.v.season]}`,9)}
   else if(ev.k==='stage'&&live){const e=ev.e;if(S.found[e.sp]&&Math.random()<.5)toast(`${SM.SPEC[e.sp].name}: ${SM.SPEC[e.sp].stages[e.st].n}(으)로 자랐어요!`)}
   else if(ev.k==='leave'&&live){toast(ev.away?`${SM.SPEC[ev.e.sp].name}(이)가 새 연못을 찾아 떠났어요`:`${SM.SPEC[ev.e.sp].name} 어른벌레가 한살이를 마치고 자연으로 돌아갔어요`)}
   else if(ev.k==='baby'&&live){owlSay('다람쥐가 <b>새끼</b>를 낳았어요! 숲에서 찾아봐요.',8)}}}
-(function offline(){const dt=(Date.now()-(S.last||Date.now()))/1000;let days=Math.min(1,Math.max(0,dt/SM.DAY_SEC));if(days>.02){let left=days;while(left>0){const d=Math.min(.004,left);const ev=[];SM.step(S,d,ev);handle(ev,false);left-=d}setTimeout(()=>toast(`자리 비운 사이 ${Math.round(days*24)}시간이 흘렀어요. 무엇이 달라졌을까?`,3.5),800)}})();
+
 /* ---------- 탐험대원·임무·등급 ---------- */
-S.cnt=S.cnt||{};S.xp=S.xp||0;S.items=S.items||['safari','none'];S.q=S.q||{i:0};
+if(S.look&&!S.look.sp)S.look={sp:'rabbit',cloth:S.look.cloth||0,hat:S.look.hat||'safari'};S.cnt=S.cnt||{};S.xp=S.xp||0;S.items=S.items||['safari','none'];S.q=S.q||{i:0};
 if(S.look)W.setLook(S.look);
 const RANKS=[[0,'🌱 새싹'],[150,'🌿 풀잎'],[400,'🍃 나뭇잎'],[800,'🌳 큰나무'],[1400,'🏞️ 숲지기'],[2200,'🦉 생태 박사']];
 const RANK_HAT=[null,'frog','squirrel','ladybug','beetle','owl'];
@@ -355,32 +357,76 @@ const QUESTS=[
  {t:'다슬기 3마리 넣기',h:'<b>다슬기</b> 도구로 연못을 눌러요. 반딧불이 애벌레의 먹이예요',n:3,p:()=>Math.floor(S.snails),at:()=>[W.PC.x,WATER,W.PC.z+2,.6],tool:'snail'},
  {t:'반딧불이 살펴보기',h:'물이 아주 맑으면(65↑) 여름밤 연못가에 반짝여요',n:1,p:()=>C('obs_ffly'),at:()=>entSpot('ffly')||SPOT(POS.bank[0],POS.bank[1],1),tool:'look'},
  {t:'사슴벌레 살펴보기',h:'고목이 있으면 여름밤에 찾아와요',n:1,p:()=>C('obs_stag'),at:()=>entSpot('stag')||SPOT(POS.log[0],POS.log[1],1),tool:'look'},
- {t:'떠났던 친구 6종 모두 돌아오게 하기',h:'일지에서 아직 못 만난 친구를 확인해요',n:6,p:()=>Object.keys(S.found).length,at:()=>null},
- {t:'생물 비밀 28개 알아내기',h:'일지의 🔒 힌트를 보고 때와 장소를 맞춰 살펴봐요',n:28,p:()=>SM.factCount(S),at:()=>null},
+ {t:'생태계 활성도 30% 만들기',h:'서식지를 돌보면 생물이 늘어나요. 📊 현황에서 누가 힘든지 봐요',n:30,p:()=>Math.floor(activity()*100),at:()=>null},
+ {t:'하룻밤 자고 와서 섬 소식 확인하기',h:'서식지를 잘 가꿔 두고 내일 다시 켜 봐요! 얼마나 늘었을까?',n:1,p:()=>C('report'),at:()=>null},
+ {t:'생태계 활성도 60% 만들기',h:'생물의 비밀을 공부하면 더 빨리 늘어나요',n:60,p:()=>Math.floor(activity()*100),at:()=>null},
+ {t:'섬을 완전히 되살리기 (활성도 100%)',h:'모든 생물이 목표 수만큼 늘어나면 대한민국 탐험 도장!',n:100,p:()=>Math.floor(activity()*100),at:()=>null},
  {t:'대한민국 탐험 완료! 다음 나라를 기다려요',h:'호주가 곧 열려요',n:1,p:()=>0,at:()=>null}];
 function curQ(){return QUESTS[Math.min(S.q.i,QUESTS.length-1)]}
 let qShown='';function renderQuest(){const q=curQ();const p=Math.min(q.n,q.p());const r=rankI(),nx=RANKS[r+1];const k=nx?(S.xp-RANKS[r][0])/(nx[0]-RANKS[r][0]):1;
-  const html=`<div class="qh">🎯 임무 ${Math.min(S.q.i+1,QUESTS.length)} · 돌아온 친구 ${Object.keys(S.found).length}/6</div><div class="qt">${q.t}</div>${q.n>1?`<div class="qp">${p} / ${q.n}</div>`:''}<div class="rk">${RANKS[r][1]} 탐험대원<i><u style="width:${k*100|0}%"></u></i></div>`;if(html!==qShown){$('#quest').innerHTML=html;qShown=html}}
+  const html=`<div class="qh">🎯 임무 ${Math.min(S.q.i+1,QUESTS.length)} · 🌿 활성도 ${Math.round(activity()*100)}%</div><div class="qt">${q.t}</div>${q.n>1?`<div class="qp">${p} / ${q.n}</div>`:''}<div class="rk">${RANKS[r][1]} 탐험대원<i><u style="width:${k*100|0}%"></u></i></div>`;if(html!==qShown){$('#quest').innerHTML=html;qShown=html}}
 let qBusy=false;function checkQuest(){const q=curQ();if(S.q.i>=QUESTS.length-1||qBusy)return;if(q.p()>=q.n){qBusy=true;S.q.i++;S.coins+=25;if(q.item&&!S.items.includes(q.item))S.items.push(q.item);
   qQueue.push(()=>{const nq=curQ();const B=$('#cardB');B.innerHTML=`<h2>임무 완료! 🎉</h2><div class="sub">${q.t}</div><div class="hint">🍃 잎사귀 +25 · ⭐ 경험치 +60${q.item?` · 🎁 <b>${HATN[q.item]}</b> 획득!`:''}</div><div class="lbl">다음 임무</div><div class="fact" style="font-size:19px">🎯 ${nq.t}</div><div class="hint">💡 ${nq.h}</div><div class="row"><button class="btn">좋아요!</button></div>`;
     B.querySelector('.btn').onclick=()=>{closeModal('#cardM');if(nq.tool)setTool(nq.tool);qBusy=false;addXP(60);$('#quest').classList.remove('pop');void $('#quest').offsetWidth;$('#quest').classList.add('pop')};openModal('#cardM');SFX.fact()})}}
 $('#quest').onclick=()=>{SFX.tap();const q=curQ();const at=q.at();if(q.tool)setTool(q.tool);owlSay('💡 '+q.h,7);if(at){const [ax,az]=approach(at[0],at[2]);W.walkTo(ax,az,.6)}};
+/* ---------- 개체수·생태계 활성도 (다마고치) ---------- */
+S.popf=S.popf||{};for(const sp in S.found)if(!S.popf[sp])S.popf[sp]=Math.max(2,SM.count(S,sp));
+const POPT={squirrel:8,beetle:12,stag:8,frog:25,ffly:20,dragon:10};
+const EMO={squirrel:'🐿️',beetle:'🪲',stag:'🪲',frog:'🐸',ffly:'✨',dragon:'🪽'};
+const cl=x=>Math.max(0,Math.min(1,x));
+function suit(sp){const w=S.water,lf=S.leaf,pl=SM.plantsN(S),fl=SM.flowersN(S),sn=S.snails;let s,why=null,tool=null,go=null;
+  if(sp==='squirrel'){s=.45+Math.min(S.store,6)/6*.3+Math.min(fl,4)/4*.25;if(fl<3){why='꽃이 적어 먹을 씨앗이 부족해요';tool='flower';go='meadow'}else if(S.store<3){why='도토리 창고가 비었어요 (가을에 다람쥐가 모아요)'}}
+  if(sp==='beetle'){s=cl(lf/80);if(lf<60){why='부엽토가 부족해요 — 숲에서 낙엽을 모아요';tool='leaf';go='forest'}}
+  if(sp==='stag'){s=S.log?cl(.5+lf/160):.05;if(!S.log){why='고목이 없어요';tool='log';go='forest'}else if(lf<60){why='부엽토가 부족해요';tool='leaf';go='forest'}}
+  if(sp==='frog'){s=.5*pl/4+.5*cl((w-30)/50);if(pl<3){why='알 낳을 물풀이 부족해요';tool='reed';go='pond'}else if(w<70){why='물이 탁해요';tool='water';go='pond'}}
+  if(sp==='ffly'){s=cl((w-55)/35)*Math.min(1,sn/6);if(w<80){why='물이 더 맑아야 해요';tool='water';go='pond'}else if(sn<6){why='애벌레 먹이 다슬기가 부족해요';tool='snail';go='pond'}}
+  if(sp==='dragon'){s=.6*pl/4+.4*cl((w-30)/50);if(pl<4){why='물풀이 더 필요해요';tool='reed';go='pond'}else if(w<70){why='물이 탁해요';tool='water';go='pond'}}
+  return{s:cl(s),why,tool,go}}
+function study(sp){const L=SM.FACTS[sp];return L.filter(f=>S.facts[f.id]).length/L.length}
+function popN(sp){return Math.floor(S.popf[sp]||0)}
+function grow(h){for(const sp of SM.ORDER){if(!S.found[sp])continue;let N=Math.max(1,S.popf[sp]||2);const u=suit(sp);const K=Math.max(1,POPT[sp]*1.3*u.s);const r=.13*(1+study(sp));
+  if(N<K)N=K/(1+((K-N)/N)*Math.exp(-r*h));else N=K+(N-K)*Math.exp(-.06*h);S.popf[sp]=Math.max(1,N)}}
+function activity(){let a=0;for(const sp of SM.ORDER)a+=S.found[sp]?Math.min(1,popN(sp)/POPT[sp]):0;return a/6}
+function mood(sp){const u=suit(sp);return u.s>.7?['😊','잘 지내요']:u.s>.4?['😐','그저 그래요']:['😟','힘들어해요']}
+/* 보이는 개체 맞추기 */
+let fillT=0;function fillVisible(v,dt){fillT-=dt;if(fillT>0)return;fillT=2;for(const sp of SM.ORDER){if(!S.found[sp])continue;const want=Math.min(6,popN(sp));if(SM.count(S,sp)>=want)continue;
+  const se=v.season;const st={beetle:se===1?3:1,stag:3,squirrel:1,frog:se===0?1:5,ffly:se===1?3:1,dragon:se===1?3:1}[sp];SM.spawn(S,sp,st,sp==='frog'&&st===5?{spot:Math.floor(Math.random()*3)}:{});break}}
+/* 생태 현황판 */
+function popBoard(title,before,extra){const B=$('#cardB');const act=activity();let h=`<h2>${title}</h2>`;if(extra)h+=extra;
+  h+=`<div class="fact" style="font-size:20px">🌿 생태계 활성도 <b>${Math.round(act*100)}%</b>${before&&before.act!=null?` <span style="font-size:15px;color:${act>=before.act?'#3f8a2e':'#c0392b'}">(${act>=before.act?'+':''}${Math.round((act-before.act)*100)}%)</span>`:''}<div class="prog" style="margin-top:6px"><u style="width:${act*100}%"></u></div></div>`;
+  h+='<div style="display:flex;flex-direction:column;gap:6px">';for(const sp of SM.ORDER){const nm=SM.SPEC[sp].name;if(!S.found[sp]){h+=`<div class="dest" style="opacity:.55"><div class="s">❔</div><div><b>아직 안 돌아왔어요</b><div class="sub">${hints().find(x=>x.includes(nm))||'서식지를 가꿔 불러와요'}</div></div></div>`;continue}
+    const n=popN(sp),t=POPT[sp],[em,mt]=mood(sp),u=suit(sp);const b=before&&before.pop[sp]!=null?Math.floor(before.pop[sp]):null;const d=b!=null?n-b:null;
+    h+=`<div class="dest"><img src="${W.Mini.thumb(({beetle:'beetleM',stag:'stagM',squirrel:'squirrel',frog:'frog',ffly:'ffly',dragon:'dragon'})[sp],{})}" style="width:64px;height:48px;object-fit:contain"><div style="flex:1"><b>${nm}</b> ${n}마리 <span class="sub">/ 목표 ${t}</span>${d!=null&&d!==0?` <b style="color:${d>0?'#3f8a2e':'#c0392b'}">${d>0?'▲ +'+d:'▼ '+d}</b>`:''}
+      <div class="prog" style="height:8px;margin:3px 0"><u style="width:${Math.min(100,n/t*100)}%"></u></div><div class="sub">${em} ${mt}${u.why?' · '+u.why:''} · 📔 공부 ${Math.round(study(sp)*100)}%</div></div>${u.tool?`<button class="btn" data-help="${sp}" style="padding:6px 8px;font-size:13px">돕기</button>`:''}</div>`}
+  h+='</div><div class="hint" style="font-size:14px">💡 생물의 비밀을 많이 알아낼수록(공부) 더 잘 돌볼 수 있어서 더 빨리 늘어나요. 게임을 꺼 둔 동안에도 시간이 흘러요!</div><div class="row"><button class="btn gray" id="pbClose">닫기</button></div>';
+  B.innerHTML=h;B.querySelector('#pbClose').onclick=()=>closeModal('#cardM');B.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{const u=suit(b.dataset.help);closeModal('#cardM');if(u.tool)setTool(u.tool);if(u.go){const p=TRAVEL[u.go];W.walkTo(p[0],p[1],.3)}owlSay('💡 '+u.why,6)});openModal('#cardM')}
+(function offline(){const dt=(Date.now()-(S.last||Date.now()))/1000;let days=Math.min(1,Math.max(0,dt/SM.DAY_SEC));if(days>.02){let left=days;while(left>0){const d=Math.min(.004,left);const ev=[];SM.step(S,d,ev);handle(ev,false);left-=d}setTimeout(()=>toast(`자리 비운 사이 ${Math.round(days*24)}시간이 흘렀어요. 무엇이 달라졌을까?`,3.5),800)}})();
+/* 자리 비운 사이 리포트 */
+(function away(){const ms=Date.now()-(S.lastReal||Date.now());S.lastReal=Date.now();const h=Math.min(24,ms/3600000);if(h<1/6||!Object.keys(S.found).length)return;
+  const before={pop:Object.assign({},S.popf),act:activity()};const lf0=S.leaf,w0=S.water;
+  const steps=Math.ceil(h*2);for(let i=0;i<steps;i++){grow(h/steps);S.leaf=Math.max(5,S.leaf-1.2*h/steps);S.water=Math.max(25,S.water-1.0*(1-.15*SM.plantsN(S))*h/steps);S.snails=Math.max(0,S.snails-.12*h/steps)}
+  S.cnt.report=(S.cnt.report||0)+1;const hh=h>=1?Math.round(h)+'시간':Math.round(h*60)+'분';
+  const extra=`<div class="sub">${hh} 동안 섬에서 일어난 일이에요</div><div class="hint" style="font-size:14px">🍂 낙엽이 썩어 부엽토 ${Math.round(lf0)} → ${Math.round(S.leaf)} · 💧 물 맑음 ${Math.round(w0)} → ${Math.round(S.water)}</div>`;
+  qQueue.push(()=>{popBoard(h>=6?'🌙 밤사이 섬 소식':'⏰ 자리 비운 사이 섬 소식',before,extra);SFX.found()})})();
+setInterval(()=>{S.lastReal=Date.now()},4000);
+
 /* 화살표 길잡이 */
 function guide(){const q=curQ();const at=!document.querySelector('.modal.show')&&q.p()<q.n?q.at():null;W.marker(at);const ar=$('#qarrow');if(!at){ar.style.display='none';return}
   const s=W.screenOf(at[0],at[1]+1,at[2]);const w=innerWidth,h=innerHeight;if(s.vis&&s.x>30&&s.x<w-30&&s.y>80&&s.y<h-90){ar.style.display='none';return}
   const cx=w/2,cy=h/2;let dx=s.x-cx,dy=s.y-cy;if(!s.vis){const P=W.player.p;dx=at[0]-P.x;dy=at[2]-P.z}const a=Math.atan2(dy,dx);const k=Math.min((w/2-40)/Math.abs(Math.cos(a)||1e-3),(h/2-100)/Math.abs(Math.sin(a)||1e-3));
   ar.style.display='block';ar.style.left=(cx+Math.cos(a)*k)+'px';ar.style.top=(cy+Math.sin(a)*k)+'px';ar.style.transform=`rotate(${a}rad)`;ar.style.color='#ffcf2a'}
 /* 꾸미기 */
-function wardrobe(first){const B=$('#cardB');const L=Object.assign({g:'b',hair:0,skin:0,cloth:0,hat:'safari'},S.look||W.look);
-  function draw(){B.innerHTML=`<h2>${first?'나만의 탐험대원 만들기':'👒 꾸미기'}</h2><div class="mini" id="wMini"></div>
-   <div class="lbl">머리 모양</div><div class="sw" id="wG"><button data-v="b">짧은 머리</button><button data-v="g">양갈래 머리</button></div>
-   <div class="lbl">머리색</div><div class="sw" id="wH"></div><div class="lbl">피부색</div><div class="sw" id="wS"></div><div class="lbl">멜빵바지 색</div><div class="sw" id="wC"></div>
-   <div class="lbl">모자</div><div class="sw" id="wT"></div><div class="row"><button class="btn">${first?'이걸로 탐험 출발!':'완료'}</button></div>`;
-   const sw=(id,arr,key)=>{const el=B.querySelector(id);arr.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.classList.toggle('on',L[key]===i);b.onclick=()=>{L[key]=i;SFX.tap();draw()};el.appendChild(b)})};
-   B.querySelectorAll('#wG button').forEach(b=>{b.classList.toggle('on',L.g===b.dataset.v);b.onclick=()=>{L.g=b.dataset.v;SFX.tap();draw()}});sw('#wH',W.LOOK.hair,'hair');sw('#wS',W.LOOK.skin,'skin');sw('#wC',W.LOOK.cloth,'cloth');
+function wardrobe(first){const B=$('#cardB');const L=Object.assign({sp:'rabbit',cloth:0,hat:'safari'},S.look||W.look);if(!W.ANIMALS[L.sp])L.sp='rabbit';
+  function draw(){const A=W.ANIMALS[L.sp];B.innerHTML=`<h2>${first?'나의 탐험대원 고르기':'👒 꾸미기'}</h2><div class="mini" id="wMini"></div>
+   <div class="fact" style="font-size:18px;margin:4px 0"><b>${A.n}</b> — ${A.d}</div>
+   <div class="lbl">동물 친구</div><div class="peek" id="wA" style="grid-template-columns:repeat(3,1fr)"></div>
+   <div class="lbl">멜빵바지 색</div><div class="sw" id="wC"></div>
+   <div class="lbl">모자</div><div class="sw" id="wT"></div><div class="row"><button class="btn">${first?'이 친구로 탐험 출발!':'완료'}</button></div>`;
+   const keep=W.look;const wa=B.querySelector('#wA');Object.keys(W.ANIMALS).forEach(k=>{const b=document.createElement('button');W.look={sp:k,cloth:L.cloth,hat:'none'};const im=new Image();im.src=W.Mini.thumb('player',{_sp:k,_c:L.cloth});b.appendChild(im);b.append(W.ANIMALS[k].n);if(L.sp===k){b.style.background='#fff1c4';b.style.boxShadow='0 0 0 3px #f2b134'}b.onclick=()=>{L.sp=k;SFX.tap();draw()};wa.appendChild(b)});W.look=keep;
+   const el=B.querySelector('#wC');W.LOOK.cloth.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.classList.toggle('on',L.cloth===i);b.onclick=()=>{L.cloth=i;SFX.tap();draw()};el.appendChild(b)});
    const T=B.querySelector('#wT');Object.keys(HATN).forEach(h=>{const b=document.createElement('button');const own=S.items.includes(h);b.textContent=(own?'':'🔒 ')+HATN[h];b.classList.toggle('on',L.hat===h);if(!own)b.classList.add('lock');b.onclick=()=>{if(!own){toast(`${HATN[h]}: ${HATHOW[h]}에서 얻어요`);SFX.nope();return}L.hat=h;SFX.tap();draw()};T.appendChild(b)});
-   const keep=W.look;W.look=L;W.Mini.show(B.querySelector('#wMini'),'player',{wave:1});W.look=keep;
-   B.querySelector('.row .btn').onclick=()=>{S.look=Object.assign({},L);W.setLook(S.look);closeModal('#cardM');save();SFX.plant();if(first){owlSay('멋진 탐험대원이야! 먼저 <b>나(부엉 박사)</b>에게 와서 말을 걸어 줘. 위의 노란 화살표를 따라와!',10)}}}
+   W.look=L;W.Mini.show(B.querySelector('#wMini'),'player',{wave:1});W.look=keep;
+   B.querySelector('.row .btn').onclick=()=>{S.look=Object.assign({},L);W.setLook(S.look);closeModal('#cardM');save();SFX.plant();if(first){owlSay(`반가워, ${W.ANIMALS[L.sp].n} 탐험대원! 먼저 <b>나(부엉 박사)</b>에게 와서 말을 걸어 줘. 노란 화살표를 따라와!`,10)}}}
   draw();openModal('#cardM')}
 $('#lookB').onclick=e=>{e.stopPropagation();SFX.tap();wardrobe(false)};
 /* 부엉 박사 이야기 */
@@ -399,7 +445,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
   const v=SM.env(S);
   if(!modal)steer();
   W.setEnv({tod:v.tod,season:v.season,rain:v.rain,water:S.water});W.setHabitat({plants:S.plants,flowers:S.flowers,log:S.log,leaf:S.leaf,season:v.season});W.marks(tool,S);
-  syncEnts(v,tAcc,dt);syncAmb(v,tAcc,dt);
+  if(!modal)fillVisible(v,dt);syncEnts(v,tAcc,dt);syncAmb(v,tAcc,dt);
   if(W.player.walk){stepT-=dt;if(stepT<0){stepT=.26;stepAlt=!stepAlt;const P=W.player.p;const d=Math.hypot(P.x,P.z),k=v.season===3?'snow':d>W.islandR(Math.atan2(P.z,P.x))-4.5?'sand':'grass';SFX.step(k,stepAlt)}}
   renderQuest();if(!modal){checkQuest();if(qQueue.length)qQueue.shift()()}guide();
   if(!modal){tag('pile',`🍂 부엽토 ${S.leaf|0}${bar(S.leaf,'#c48a4e')}`,POS.pile[0],H(POS.pile[0],POS.pile[1])+1.4,POS.pile[1]);tag('pond',`💧 물 ${S.water|0}${bar(S.water,'#5aa8c4')} · 다슬기 ${Math.floor(S.snails)}`,W.PC.x,1.4,W.PC.z)}
