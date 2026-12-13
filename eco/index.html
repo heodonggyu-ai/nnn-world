@@ -650,7 +650,7 @@ const NPCS=(AUR?[{name:'삵 레인저 나비',look:{sp:'cat',cloth:2,hat:'safari
   {name:'곰 레인저 반달',look:{sp:'bear',cloth:1,hat:'none'},home:[-6,5],lines:['여기 흰개미 탑 좀 봐! 내 키보다 크다니까.','웜뱃 똥은 정말 네모나! 굴 앞을 살펴봐.','쿠카부라 웃음소리 들었어? 새벽에 귀 기울여 봐.','풀이 말라 버리면 캥거루가 떠나 버려. 풀씨를 자주 뿌려 줘!']}]
  :[{name:'수달 탐험대원 달이',look:{sp:'otter',cloth:2,hat:'none'},home:[5,7.5],lines:['연못 물이 맑아야 반딧불이가 와! 나도 맑은 물이 좋아.','물풀은 물을 깨끗하게 해 줘. 많이 심어 보자!','개구리는 비 오기 전에 크게 울어. 신기하지?','다슬기는 반딧불이 애벌레의 밥이래!']},
   {name:'너구리 탐험대원 구리',look:{sp:'raccoon',cloth:1,hat:'frog'},home:[-5,5],lines:['낙엽 더미 속에 장수풍뎅이 애벌레가 산대. 들여다볼래?','고목이 있으면 사슴벌레가 와. 썩은 나무도 소중해!','다람쥐는 가을에 도토리를 숨겨 둬. 가끔 어디 뒀는지 까먹는대ㅋㅋ','밤이 되면 숲이 진짜 바빠져! 곤충들이 다 나와.']}]);
-const npcV=NPCS.map((n,i)=>{const keep=W.look;W.look=n.look;const g=W.add(W.outline(W.model('player'),.38));W.look=keep;const sh=W.blob(.5*W.PROP[n.look.sp].sc);const p=[n.home[0],n.home[1]];g.position.set(p[0],H(p[0],p[1]),p[1]);return{n,g,sh,p,tg:null,wait:2+i,ry:0,li:Math.floor(Math.random()*4),talkT:0}});
+const npcV=NPCS.map((n,i)=>{const keep=W.look;W.look=n.look;const g=W.add(W.outline(W.model('player'),.5));W.look=keep;const sh=W.blob(.5*W.PROP[n.look.sp].sc);const p=[n.home[0],n.home[1]];g.position.set(p[0],H(p[0],p[1]),p[1]);return{n,g,sh,p,tg:null,wait:2+i,ry:0,li:Math.floor(Math.random()*4),talkT:0}});
 function npcTick(dt,t){const P=W.player.p;for(const v of npcV){const dP=Math.hypot(P.x-v.p[0],P.z-v.p[1]);let walk=false;
   if(v.talkT>0){v.talkT-=dt;v.ry=Math.atan2(P.x-v.p[0],P.z-v.p[1])}else if(dP<2.2){v.ry=Math.atan2(P.x-v.p[0],P.z-v.p[1])}
   else{v.wait-=dt;if(v.wait<=0&&!v.tg){for(let k=0;k<10;k++){const x=v.n.home[0]+(Math.random()-.5)*8,z=v.n.home[1]+(Math.random()-.5)*6;if(W.walkable(x,z)){v.tg=[x,z];break}}v.wait=3+Math.random()*5}
@@ -962,7 +962,7 @@ const wildV=[];
 function nearTree(x,z){let best=null,bd=1e9;for(const t of W.TREES){const d=Math.hypot(t.position.x-x,t.position.z-z);if(d<bd){bd=d;best=t}}return bd<9?best:null}
 function wildSpawn(){for(const o of WD.animals){const n=Math.max(1,Math.round((o.cnt||2)*.9));for(let i=0;i<n;i++){
   const opt=o.beh==='swim'?'water':o.beh==='wade'?'paddyW':o.water?'nearWater':null;const sp=spotIn(o.r,opt)||spotIn(o.r);if(!sp)continue;
-  const g=W.add(W.outline(W.model('w_'+o.id),.4));noShadow(g);g.rotation.order='YXZ';g.scale.setScalar(o.beh==='mud'||o.insect?1.6:(o.m&&o.cnt>4?1.35:1.3));const it={o,g,home:sp,x:sp[0],z:sp[1],y:H(sp[0],sp[1]),tx:sp[0],tz:sp[1],t:rr()*3,dir:rr()*6,st:{},fly:0,hold:0,ph:rr()*10};
+  const g=W.add(W.outline(W.model('w_'+o.id),.5));noShadow(g);g.rotation.order='YXZ';g.scale.setScalar(o.beh==='mud'||o.insect?1.6:(o.m&&o.cnt>4?1.35:1.3));const it={o,g,home:sp,x:sp[0],z:sp[1],y:H(sp[0],sp[1]),tx:sp[0],tz:sp[1],t:rr()*3,dir:rr()*6,st:{},fly:0,hold:0,ph:rr()*10};
   if(o.beh==='perch'&&!o.water&&!o.low){const tr=nearTree(sp[0],sp[1]);if(tr){const a=rr()*6.28,s=tr.userData.sz||1;it.perch=[tr.position.x+Math.cos(a)*.24*s,tr.position.y+(o.id==='scops'?2.1:1.1+rr()*.6)*s,tr.position.z+Math.sin(a)*.24*s,a]}}
   wildV.push(it)}}}
 function wildActive(o,v){if(o.time==='day'&&v.night)return false;if(o.time==='night'&&!v.night)return false;const se=o.season||(o.insect?[0,1,2]:null);if(se&&!se.includes(v.season))return false;if(v.rain&&o.insect)return false;return true}

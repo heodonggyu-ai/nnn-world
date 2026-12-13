@@ -644,13 +644,13 @@ function stepPlayer(dt){const P=player;P.walk=false;if(P.goal){const G=P.goal;co
         if(!ok){G.stuck=(G.stuck||0)+dt;if(G.stuck>.6){P.goal=null;if(G.cb&&d<G.reach+3)G.cb()}}}
       P.walk=true;const td=Math.atan2(dx,dz);let dd=td-P.dir;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;P.dir+=dd*Math.min(1,dt*12)}}
   P.p.y=H(P.p.x,P.p.z);P.g.position.copy(P.p);P.g.rotation.y=P.dir}
-function setLook(l){W.look=Object.assign({},W.look,l);if(player.g){const o=player.g;SC.remove(o)}player.g=outline(model('player'),.38);SC.add(player.g)}
+function setLook(l){W.look=Object.assign({},W.look,l);if(player.g){const o=player.g;SC.remove(o)}player.g=outline(model('player'),.5);SC.add(player.g)}
 let markerG=null;function marker(p){if(!markerG){markerG=G();const c=Co('#ffcf2a',.32,.55,0,.3,0,{em:'#a07000'},16);c.rotation.x=Math.PI;markerG.add(c);markerG.add(S('#fff4b0',0,.75,0,.14,.14,.14,{em:'#a08000'}));const r=new T.Mesh(new T.TorusGeometry(.7,.05,6,32),mat('#ffcf2a',{em:'#806000'}));r.rotation.x=Math.PI/2;r.userData.ring=1;markerG.add(r);SC.add(markerG)}
   if(!p){markerG.visible=false;return}markerG.visible=true;markerG.userData.p=p}
 function cheer(sec){player.cheerT=sec||2}
 function inspect(sec){player.inspectT=sec||1.2}
 function rake(sec){player.rakeT=sec||1}
-let t0=0;function tick(dt,t,st){if(DN.on){player.cheerT=(player.cheerT||0)-dt;dnTick(dt,t);return}if(UW.on){player.cheerT=(player.cheerT||0)-dt;uwTick(dt,t,st);return}if(!player.g){player.g=outline(model('player'),.38);SC.add(player.g)}stepPlayer(dt);player.inspectT-=dt;player.rakeT-=dt;player.cheerT=(player.cheerT||0)-dt;player.g.userData.anim(t,{walk:player.walk,inspect:player.inspectT>0,rake:player.rakeT>0,happy:player.cheerT>0},dt);
+let t0=0;function tick(dt,t,st){if(DN.on){player.cheerT=(player.cheerT||0)-dt;dnTick(dt,t);return}if(UW.on){player.cheerT=(player.cheerT||0)-dt;uwTick(dt,t,st);return}if(!player.g){player.g=outline(model('player'),.5);SC.add(player.g)}stepPlayer(dt);player.inspectT-=dt;player.rakeT-=dt;player.cheerT=(player.cheerT||0)-dt;player.g.userData.anim(t,{walk:player.walk,inspect:player.inspectT>0,rake:player.rakeT>0,happy:player.cheerT>0},dt);
   camS.lead=(camS.lead||0)+((player.walk?1:0)-(camS.lead||0))*Math.min(1,dt*(player.walk?1.1:.45));const LA=3.8*camS.lead,lx=Math.sin(player.dir)*LA,lz=Math.cos(player.dir)*LA;const FO=camS.focus,fx=FO?FO[0]:player.p.x+lx,fz=FO?FO[2]:player.p.z+lz,fy=FO?FO[1]:player.p.y,fk=FO?2.2:4;camS.fy=(camS.fy==null?fy:camS.fy)+(fy-(camS.fy==null?fy:camS.fy))*Math.min(1,dt*fk);camS.tx+=(fx-camS.tx)*Math.min(1,dt*fk);camS.tz+=(fz-camS.tz)*Math.min(1,dt*fk);camS.dist+=((FO&&FO[3]?FO[3]:camS.tdist*(1+.2*camS.lead))-camS.dist)*Math.min(1,dt*(FO?2:5));
   camS.yaw+=(camS.tyaw-camS.yaw)*Math.min(1,dt*6);camS.pitch+=(camS.tpitch-camS.pitch)*Math.min(1,dt*6);const hd=camS.dist*Math.cos(camS.pitch),sy=Math.sin(camS.yaw),cy=Math.cos(camS.yaw);
   cam.position.set(camS.tx+sy*hd,camS.fy+camS.dist*Math.sin(camS.pitch),camS.tz+cy*hd);cam.lookAt(camS.tx-sy*.5,camS.fy+.9,camS.tz-cy*.5);cam.updateMatrixWorld();
@@ -686,7 +686,7 @@ const GLOWS=new Set();let glowTex;function glow(){if(!glowTex){const cv=document
 
 /* 외곽선(뒤집은 껍데기) — 화면상 일정 두께 */
 const OLM=new Map();
-function olMat(hex){let m=OLM.get(hex);if(m)return m;m=new T.MeshBasicMaterial({color:hex,side:T.BackSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec3 oln=normalize(normalMatrix*normal);mvPosition.xyz+=oln*(0.0042*-mvPosition.z);mvPosition.y-=mvPosition.z*mvPosition.z*'+BEND.toFixed(5)+';\ngl_Position=projectionMatrix*mvPosition;')};OLM.set(hex,m);return m}
+function olMat(hex){let m=OLM.get(hex);if(m)return m;m=new T.MeshBasicMaterial({color:hex,side:T.BackSide});m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec3 oln=normalize(normalMatrix*normal);mvPosition.xyz+=oln*(0.0017*-mvPosition.z);mvPosition.y-=mvPosition.z*mvPosition.z*'+BEND.toFixed(5)+';\ngl_Position=projectionMatrix*mvPosition;')};OLM.set(hex,m);return m}
 function outline(g,k){const list=[];g.traverse(o=>{if(o.isMesh&&!o.userData.ol&&!o.userData.isOl&&o.material&&o.material.color&&!o.material.transparent)list.push(o)});
   for(const o of list){const p=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);const sc=Math.max(o.scale.x,o.scale.y,o.scale.z);if(p.radius*sc<.035)continue;
     const c=o.material.color.clone().multiplyScalar(k||.42);const hx=c.getHex();const h=new T.Mesh(o.geometry,olMat(hx));h.userData.isOl=1;h.castShadow=false;h.receiveShadow=false;o.add(h);o.userData.ol=h}
