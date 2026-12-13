@@ -84,6 +84,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 #bub.hide{display:none}
 #diveB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:6;border:none;border-radius:22px;padding:9px 18px;font-family:var(--f);font-size:16px;color:#fff;background:#3a8ac8;box-shadow:0 3px 0 #2a6a9a;cursor:pointer}
 body.diving #tools,body.diving #views,body.diving #tags,body.diving #quest,body.diving #qarrow,body.diving #vig{display:none!important}body.diving #diveB{background:#f2b134;box-shadow:0 3px 0 #c88a1a;bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#timeB{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;border:none;border-radius:22px;padding:9px 18px;font-family:var(--f);font-size:16px;color:#fff;background:#e8a040;box-shadow:0 3px 0 #b87a2a;cursor:pointer}
+body.dino #tools,body.dino #views,body.dino #tags,body.dino #quest,body.dino #qarrow,body.dino #diveB{display:none!important}body.dino #timeB{display:block}
 #camB{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:5;display:flex;gap:6px}#camB button{width:42px;height:42px;border:none;border-radius:50%;background:var(--paper);box-shadow:0 2px 0 #0002;font-size:20px;color:var(--ink);cursor:pointer;font-family:var(--f)}
 #quest{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:5;padding:7px 12px 8px;max-width:min(62vw,340px);cursor:pointer;font-size:14px;line-height:1.25}
 #quest .qh{font-size:11px;color:#b5532e;display:flex;gap:6px;align-items:center}#quest .qt{font-size:16px;margin-top:1px}#quest .qp{font-size:12px;opacity:.7;margin-top:2px}
@@ -101,10 +103,10 @@ body.diving #tools,body.diving #views,body.diving #tags,body.diving #quest,body.
 <div id="top"><div id="cal" class="paper"><canvas id="calIc" width="60" height="60"></canvas><div><span id="calT">봄 1일째</span><small id="calS">낮</small></div></div><div id="sp"></div>
   <div class="pill paper" id="coinsP"><canvas id="coinIc" width="44" height="44" style="width:22px;height:22px"></canvas><span id="coins">0</span></div>
   <button class="ib paper" id="ffB" title="빨리 감기">⏩</button><button class="ib paper" id="sndB" title="소리">🔊</button><button class="ib paper" id="exitB" title="나가기">✕</button></div>
-<div id="views"><button data-v="look" id="lookB">👒 꾸미기</button><button data-v="camp">🏕️ 캠프</button><button data-v="forest">🌳 숲</button><button data-v="pond">💧 연못</button><button data-v="meadow">🌼 꽃밭</button></div>
+<div id="views"><button data-v="look" id="lookB">👒 꾸미기</button><button data-v="time" id="tmB">⏳ 시간여행</button><button data-v="camp">🏕️ 캠프</button><button data-v="forest">🌳 숲</button><button data-v="pond">💧 연못</button><button data-v="meadow">🌼 꽃밭</button></div>
 <div id="quest" class="paper"></div><div id="qarrow">➤</div>
 <div id="owl"><canvas id="owlC" width="180" height="200"></canvas><div id="bub" class="paper">안녕! 나는 부엉 박사야.</div></div>
-<button id="diveB">🤿 잠수</button><div id="camB"><button id="rotL" title="왼쪽으로 돌리기">↺</button><button id="tiltB" title="각도">↕</button><button id="rotR" title="오른쪽으로 돌리기">↻</button></div>
+<button id="diveB">🤿 잠수</button><button id="timeB">⏳ 현재로 돌아가기</button><div id="camB"><button id="rotL" title="왼쪽으로 돌리기">↺</button><button id="tiltB" title="각도">↕</button><button id="rotR" title="오른쪽으로 돌리기">↻</button></div>
 <div id="tools" class="paper"></div>
 <div id="tags"></div>
 <div id="toast" class="paper"></div>
@@ -293,6 +295,8 @@ function renderJournal(){const fc=SM.factCount(S),tot=SM.totalFacts(),nf=Object.
   const T=$('#jtabs');T.innerHTML='';for(const sp of SM.ORDER){const b=document.createElement('button');const found=S.found[sp];const im=new Image();im.src=W.Mini.thumb(ADULT[sp],{});if(!found)im.className='unk';b.appendChild(im);
     const n=SM.FACTS[sp].filter(f=>S.facts[f.id]).length;b.append(found?SM.SPEC[sp].name:'???');const s=document.createElement('div');s.style.fontSize='11px';s.style.opacity=.6;s.textContent=`${n}/${SM.FACTS[sp].length}`;b.appendChild(s);b.classList.toggle('on',sp===jSel);b.onclick=()=>{jSel=sp;SFX.tap();renderJournal()};T.appendChild(b)}
   {const b=document.createElement('button');b.innerHTML='<div style="font-size:26px;height:40px;line-height:40px">🤿</div>물속 도감';b.classList.toggle('on',jSel==='uw');b.onclick=()=>{jSel='uw';SFX.tap();renderJournal()};T.appendChild(b)}
+  {const b=document.createElement('button');b.innerHTML='<div style="font-size:26px;height:40px;line-height:40px">🦖</div>공룡 도감';b.classList.toggle('on',jSel==='dino');b.onclick=()=>{jSel='dino';SFX.tap();renderJournal()};T.appendChild(b)}
+  if(jSel==='dino'){const B=$('#jbody');B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🦖 공룡 도감</h2><div class="sub">${dnUnlocked()?'⏳ 타임머신으로 백악기에 가서 만난 공룡들이에요':'🍃 나뭇잎 탐험대원이 되면 타임머신이 열려요'}</div>`;for(const id in DINOSP){const sp=DINOSP[id];const fd=S.dino.found[id];const d=document.createElement('div');d.className='dest';const im=new Image();im.src=W.Mini.thumb(sp.k,{});im.style.cssText='width:64px;height:48px;object-fit:contain'+(fd?'':';filter:brightness(0) opacity(.35)');d.appendChild(im);const tx=document.createElement('div');tx.style.flex='1';tx.innerHTML=`<b>${fd?sp.n:'???'}</b>`+sp.f.map((f,k)=>`<div class="jf ${S.dino.facts[id+k]?'':'lock'}" style="font-size:17px">${S.dino.facts[id+k]?'✏️ '+f:'🔒 '+(fd?'다시 살펴봐요':'공룡시대에서 찾아봐요')}</div>`).join('');d.appendChild(tx);B.appendChild(d)}return}
   if(jSel==='uw'){const B=$('#jbody');B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🤿 물속 도감</h2><div class="sub">${AUR?'빌라봉':'연못'}에 잠수해서 만난 친구들이에요</div>`;for(const id in UWSP){const sp=UWSP[id];const fd=S.dive.found[id];const d=document.createElement('div');d.className='dest';const im=new Image();im.src=W.Mini.thumb(sp.k,{});im.style.cssText='width:64px;height:48px;object-fit:contain'+(fd?'':';filter:brightness(0) opacity(.35)');d.appendChild(im);const tx=document.createElement('div');tx.style.flex='1';tx.innerHTML=`<b>${fd?sp.n:'???'}</b>`+sp.f.map((f,k)=>`<div class="jf ${S.dive.facts[id+k]?'':'lock'}" style="font-size:17px">${S.dive.facts[id+k]?'✏️ '+f:'🔒 '+(fd?'다시 살펴봐요':sp.why||'잠수해서 찾아봐요')}</div>`).join('');d.appendChild(tx);B.appendChild(d)}return}
   const B=$('#jbody');const sp=SM.SPEC[jSel];const found=S.found[jSel];B.innerHTML='';
   const h=document.createElement('div');h.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">${found?sp.name:'아직 못 만난 생물'}</h2><div class="sub">${sp.grp}에 살아요${found?` · ${found}일째에 처음 만남`:''}</div>`;B.appendChild(h);
@@ -324,17 +328,18 @@ cvs.addEventListener('pointerdown',e=>{cvs.setPointerCapture(e.pointerId);ptrs.s
 cvs.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size===1&&tap0){const dx=e.clientX-tap0.x,dy=e.clientY-tap0.y;if(Math.hypot(dx,dy)>14||performance.now()-tap0.t>350&&Math.hypot(dx,dy)>6){joy={dx,dy}}}else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(pinch0){W.zoom(pinch0/d);pinch0=d}if(mid0){W.rotate(-(mx-mid0.x)*.009);W.tilt((my-mid0.y)*.005)}mid0={x:mx,y:my}}});
 function up(e){const was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(!was)return;if(ptrs.size<2){pinch0=0;mid0=null}
-  if(tap0&&!joy&&ptrs.size===0&&performance.now()-tap0.t<500){const hit=pickAt(e.clientX,e.clientY);act(hit)}if(joy){W.player.goal=null;if(uwOn)W.UW.goal=null}joy=null;tap0=null}
+  if(tap0&&!joy&&ptrs.size===0&&performance.now()-tap0.t<500){const hit=pickAt(e.clientX,e.clientY);act(hit)}if(joy){W.player.goal=null;if(uwOn)W.UW.goal=null;if(dnOn)W.DN.goal=null}joy=null;tap0=null}
 cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
 cvs.addEventListener('wheel',e=>{e.preventDefault();W.zoom(e.deltaY>0?1.1:.9)},{passive:false});
 const KEYS={};addEventListener('keydown',e=>{KEYS[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=0});
 function steer(){let dx=0,dz=0;if(joy){const l=Math.hypot(joy.dx,joy.dy)||1;dx=joy.dx/l;dz=joy.dy/l}const k=KEYS;if(k.arrowleft||k.a)dx=-1;if(k.arrowright||k.d)dx=1;if(k.arrowup||k.w)dz=-1;if(k.arrowdown||k.s)dz=1;
   if(KEYS.q)W.rotate(.03);if(KEYS.e)W.rotate(-.03);
+  if(dnOn){if(dx||dz){const D=W.DN,yw=D.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;const l=Math.hypot(rx,rz);D.goal={x:D.p.x+rx/l*1.5,z:D.p.z+rz/l*1.5,reach:.1}}return}
   if(uwOn){if(dx||dz){const U=W.UW,yw=U.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;const l=Math.hypot(rx,rz);U.goal={x:U.p.x+rx/l*1.5,y:U.p.y,z:U.p.z+rz/l*1.5,reach:.1}}return}
   if(dx||dz){const yw=W.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;dx=rx;dz=rz;const l=Math.hypot(dx,dz);const P=W.player.p;W.player.goal={x:P.x+dx/l*1.5,z:P.z+dz/l*1.5,reach:.1}}else if(Object.values(KEYS).some(Boolean)===false&&joy===null){}}
 const TRAVEL={camp:[0,6.5],forest:[-8,-4],pond:[10,5.4],meadow:[-2,12.5]};
-document.querySelectorAll('#views button:not(#lookB)').forEach(b=>b.onclick=()=>{SFX.tap();const p=TRAVEL[b.dataset.v];W.walkTo(p[0],p[1],.3);toast(`${b.textContent}(으)로 걸어가요`,1.4)});
-{const PL=[.72,1.08,.45],PN=['보통','높게','낮게'];let pi=0;$('#rotL').onclick=()=>{SFX.tap();if(uwOn)W.UW.camS.tyaw+=Math.PI/4;else W.rotate(Math.PI/4)};$('#rotR').onclick=()=>{SFX.tap();if(uwOn)W.UW.camS.tyaw-=Math.PI/4;else W.rotate(-Math.PI/4)};$('#tiltB').onclick=()=>{SFX.tap();pi=(pi+1)%3;W.setPitch(PL[pi]);toast('화면 각도: '+PN[pi],1.2)};}
+document.querySelectorAll('#views button:not(#lookB):not(#tmB)').forEach(b=>b.onclick=()=>{SFX.tap();const p=TRAVEL[b.dataset.v];W.walkTo(p[0],p[1],.3);toast(`${b.textContent}(으)로 걸어가요`,1.4)});
+{const PL=[.72,1.08,.45],PN=['보통','높게','낮게'];let pi=0;$('#rotL').onclick=()=>{SFX.tap();if(dnOn)W.DN.camS.tyaw+=Math.PI/4;else if(uwOn)W.UW.camS.tyaw+=Math.PI/4;else W.rotate(Math.PI/4)};$('#rotR').onclick=()=>{SFX.tap();if(dnOn)W.DN.camS.tyaw-=Math.PI/4;else if(uwOn)W.UW.camS.tyaw-=Math.PI/4;else W.rotate(-Math.PI/4)};$('#tiltB').onclick=()=>{SFX.tap();pi=(pi+1)%3;W.setPitch(PL[pi]);toast('화면 각도: '+PN[pi],1.2)};}
 $('#ffB').onclick=()=>{speed=speed===1?8:1;$('#ffB').classList.toggle('on',speed>1);toast(speed>1?'시간 빨리 감기 (8배)':'보통 속도');SFX.tap()};
 $('#sndB').onclick=()=>{muted=!muted;try{localStorage.setItem('nnneco_mute',muted?'1':'0')}catch(e){}$('#sndB').textContent=muted?'🔇':'🔊';if(!muted)ac()};$('#sndB').textContent=muted?'🔇':'🔊';
 $('#exitB').onclick=()=>{save();if(history.length>1)history.back();else location.href='../'};
@@ -357,7 +362,7 @@ const RANK_HAT=[null,'frog','squirrel','ladybug','beetle','owl'];
 const HATN={safari:'탐험 모자',none:'모자 없음',flower:'꽃 화관',frog:'개구리 모자',squirrel:'다람쥐 모자',ladybug:'무당벌레 모자',beetle:'장수풍뎅이 모자',owl:'부엉이 모자'};
 const HATHOW={flower:'임무 «꽃밭 가꾸기» 보상',frog:'🌿 풀잎 등급',squirrel:'🍃 나뭇잎 등급',ladybug:'🌳 큰나무 등급',beetle:'🏞️ 숲지기 등급',owl:'🦉 생태 박사 등급'};
 function rankI(){let r=0;RANKS.forEach((x,i)=>{if(S.xp>=x[0])r=i});return r}
-function addXP(n){const r0=rankI();S.xp+=n;const r1=rankI();if(r1>r0){const h=RANK_HAT[r1];if(h&&!S.items.includes(h))S.items.push(h);qQueue.push(()=>{const B=$('#cardB');B.innerHTML=`<h2>등급이 올랐어요!</h2><div class="sub">이제 <b>${RANKS[r1][1]} 탐험대원</b>이에요</div><div class="mini" id="rkMini"></div><div class="hint">🎁 새 모자 <b>${HATN[h]}</b>을(를) 얻었어요! 오른쪽 <b>👒 꾸미기</b>에서 써 봐요.</div><div class="row"><button class="btn gray">나중에</button><button class="btn">👒 지금 써 보기</button></div>`;
+function addXP(n){const r0=rankI();S.xp+=n;const r1=rankI();if(r1>r0){const h=RANK_HAT[r1];if(h&&!S.items.includes(h))S.items.push(h);qQueue.push(()=>{const B=$('#cardB');B.innerHTML=`<h2>등급이 올랐어요!</h2><div class="sub">이제 <b>${RANKS[r1][1]} 탐험대원</b>이에요</div><div class="mini" id="rkMini"></div><div class="hint">🎁 새 모자 <b>${HATN[h]}</b>을(를) 얻었어요! 오른쪽 <b>👒 꾸미기</b>에서 써 봐요.${r1===2?'<br>⏳ <b>타임머신</b>이 열렸어요! 캠프 옆 타임머신을 눌러 공룡시대로 떠나 봐요!':''}</div><div class="row"><button class="btn gray">나중에</button><button class="btn">👒 지금 써 보기</button></div>`;
   const look=Object.assign({},S.look||W.look);const keep=W.look;W.look=Object.assign({},look,{hat:h});W.Mini.show($('#rkMini'),'player',{wave:1});W.look=keep;B.querySelector('.btn.gray').onclick=()=>closeModal('#cardM');B.querySelector('.btn:not(.gray)').onclick=()=>{S.look=Object.assign({},S.look||W.look,{hat:h});W.setLook(S.look);closeModal('#cardM');save()};openModal('#cardM');SFX.found()})}}
 const qQueue=[];
 const SPOT=(x,z,h)=>[x,H(x,z),z,h||1];const entSpot=sp=>{for(const [id,vw] of views){if(vw.p){const e=S.ents.find(x=>x.id===id);if(e&&e.sp===sp)return[vw.p[0],Math.max(vw.p[1]-.3,H(vw.p[0],vw.p[2])),vw.p[2],.6]}}return null};
@@ -492,7 +497,7 @@ if(AUR){
     owl:['부엉 박사',''],tent:['탐험대 캠프','']});
   for(const k of Object.keys(PEEKT))delete PEEKT[k];Object.assign(PEEKT,{gum:'나무 위 주머니 속',burrow:'웜뱃 굴 속',bank:'오리너구리 굴 속',log:'고목 구멍 속'});
   Object.assign(TRAVEL,{forest:[-7.5,-5],pond:[10,5.4],meadow:[-2,12.5]});
-  const vb=document.querySelectorAll('#views button:not(#lookB)');if(vb[1])vb[1].textContent='🌿 유칼립투스';if(vb[2])vb[2].textContent='💧 빌라봉';if(vb[3])vb[3].textContent='🌾 풀밭';
+  const vb=document.querySelectorAll('#views button:not(#lookB):not(#tmB)');if(vb[1])vb[1].textContent='🌿 유칼립투스';if(vb[2])vb[2].textContent='💧 빌라봉';if(vb[3])vb[3].textContent='🌾 풀밭';
   /* 생물 모델 */
   mkey=function(e,sp,st){sp=sp||e.sp;st=st==null?e.st:st;return({kangaroo:['kangJoey','kangYoung','kangaroo'],koala:['koalaJoey','koalaYoung','koala'],wombat:['wombJoey','wombYoung','wombat'],platypus:['platEggs','puggle','platypus'],bat:['batBaby','batYoung','bat'],kooka:['kookaEggs','kookaChick','kooka']})[sp][st]};
   for(const k of Object.keys(ADULT))delete ADULT[k];Object.assign(ADULT,{kangaroo:'kangaroo',koala:'koala',wombat:'wombat',platypus:'platypus',bat:'bat',kooka:'kooka'});
@@ -653,6 +658,49 @@ function diveAsk(){const B=$('#cardB');B.innerHTML=`<h2>🤿 물속 탐험</h2><
 $('#diveB').onclick=()=>{SFX.tap();if(uwOn)diveOut();else{const P=W.player.p;const d=Math.hypot(P.x-W.PC.x,P.z-W.PC.z);if(d<10)diveAsk();else{toast(`${AUR?'빌라봉':'연못'}으로 가서 잠수해요`,1.6);const tp=TRAVEL.pond;W.walkTo(tp[0],tp[1],.3,()=>diveAsk())}}};
 CARE_POOL.push({k:'dive',t:'🤿 물속 친구 2번 살펴보기',n:2,v:()=>C('obs_uw')});
 
+/* ---------- ⏳ 공룡시대 시간여행 ---------- */
+S.dino=S.dino||{found:{},facts:{}};
+const DINOSP={
+ koreacera:{n:'코리아케라톱스',k:'koreacera',cnt:4,zone:[[-8,8],[-4,12]],sp:1.6,f:['우리나라 경기도 화성에서 화석이 발견된 공룡이에요!','꼬리가 위아래로 넓적해서 헤엄을 쳤을지도 몰라요.','트리케라톱스의 먼 친척인 작은 뿔공룡이에요.']},
+ trike:{n:'트리케라톱스',k:'trike',cnt:4,zone:[[6,16],[4,14]],sp:1.2,f:['이름은 "뿔이 세 개 달린 얼굴"이라는 뜻이에요.','머리 뒤 넓은 프릴로 몸을 지켰어요.','무리 지어 다니며 식물을 먹었어요.']},
+ brachio:{n:'브라키오사우루스',k:'brachio',cnt:2,zone:[[-20,-8],[-20,-6]],sp:.8,f:['목이 아주 길어서 키 큰 나무 꼭대기 잎을 먹었어요.','앞다리가 뒷다리보다 길어서 몸이 앞으로 높아요.','몸무게가 코끼리 여러 마리를 합친 것만큼 무거웠어요.']},
+ stego:{n:'스테고사우루스',k:'stego',cnt:3,zone:[[8,20],[-18,-6]],sp:1,f:['등에 커다란 골판이 두 줄로 솟아 있어요.','꼬리 끝 가시로 몸을 지켰어요.','몸집에 비해 뇌가 아주 작았어요(호두만 했대요!).']},
+ ankylo:{n:'안킬로사우루스',k:'ankylo',cnt:2,zone:[[-16,-4],[6,16]],sp:.8,f:['온몸이 갑옷 같은 딱딱한 판으로 덮여 있어요.','꼬리 끝 곤봉을 휘둘러 적을 물리쳤어요.','몸을 낮게 웅크려 약한 배를 보호했어요.']},
+ trex:{n:'티라노사우루스',k:'trex',cnt:1,zone:[[18,28],[18,28]],sp:1.5,f:['가장 유명한 육식공룡이자 최고의 사냥꾼이에요.','앞다리는 아주 짧지만 힘이 셌어요.','바나나만 한 이빨이 60개 가까이 있었어요.']},
+ ptera:{n:'프테라노돈',k:'ptera',cnt:3,fly:true,sp:2.5,f:['공룡이 아니라 하늘을 나는 파충류(익룡)예요.','날개는 길게 늘어난 넷째 손가락에 붙은 피부막이에요.','바다 위를 날며 물고기를 잡아먹었어요.']},
+ nest:{n:'공룡 둥지',k:'dinoNest',cnt:0,f:['공룡도 알을 낳았어요. 둥지를 만들어 알을 지켰대요.','알에서 깨어난 아기 공룡은 아주 작았어요.']}};
+const dnV=[];let dnOn=false;const DNEST=[[3,-4],[-6,-10]];
+function dnUnlocked(){return rankI()>=2}
+function dnSpawn(){const D=W.DN;for(const v of dnV)D.remove(v.g);dnV.length=0;
+  for(const id in DINOSP){const sp=DINOSP[id];for(let i=0;i<sp.cnt;i++){const g=D.add(W.model(sp.k));let x,z;if(sp.fly){x=(Math.random()-.5)*30;z=(Math.random()-.5)*30}else{const zn=sp.zone;x=zn[0][0]+Math.random()*(zn[0][1]-zn[0][0]);z=zn[1][0]+Math.random()*(zn[1][1]-zn[1][0])}g.position.set(x,D.H(x,z),z);dnV.push({id,g,p:[x,z],tg:null,ph:Math.random()*9,wait:Math.random()*3,st:{}})}}
+  DNEST.forEach(([x,z],i)=>{const g=D.add(W.model('dinoNest'));g.position.set(x,D.H(x,z),z);dnV.push({id:'nest',g,p:[x,z],nest:i,ph:0,st:{}})})}
+function dnUpdate(dt,t){const D=W.DN,P=D.p;for(const v of dnV){const sp=DINOSP[v.id];if(v.id==='nest'){if(!v.hatched&&Math.hypot(P.x-v.p[0],P.z-v.p[1])<4){v.hatched=1;const b=D.add(W.model('trikeBaby'));b.position.set(v.p[0]+.8,D.H(v.p[0]+.8,v.p[1]),v.p[1]+.4);dnV.push({id:'trike',baby:1,g:b,p:[v.p[0]+.8,v.p[1]+.4],tg:null,ph:1,wait:2,st:{},zoneB:v.p});tone(900,.1,'triangle',.05,1300);tone(1100,.12,'triangle',.05,1500,.12);toast('🥚 톡톡… 아기 트리케라톱스가 알을 깨고 나왔어요!',3)}continue}
+    if(sp.fly){const a=t*.15*sp.sp/2.5+v.ph;const R=12+v.ph;v.g.position.set(Math.cos(a)*R,14+Math.sin(t*.5+v.ph)*2,Math.sin(a)*R);v.g.rotation.y=-a;v.g.userData.anim(t+v.ph,{},dt);continue}
+    let walk=false;const dP=Math.hypot(P.x-v.p[0],P.z-v.p[1]);
+    if(v.id==='trex'&&dP<11){v.st.roar=dP<9&&Math.sin(t*.8+v.ph)>.3;if(v.st.roar&&!v.roarT){v.roarT=4;if(!muted&&AC){tone(110,.9,'sawtooth',.06,60);noise(.8,.05,300)}toast('🦖 크아앙! 티라노사우루스는 멀리서 살펴봐요',2)}const ax=v.p[0]-P.x,az=v.p[1]-P.z,l=Math.hypot(ax,az)||1;v.tg=[v.p[0]+ax/l*4,v.p[1]+az/l*4]}else v.st.roar=false;v.roarT=Math.max(0,(v.roarT||0)-dt);
+    v.wait-=dt;if(!v.tg&&v.wait<=0){const zn=sp.zone;if(v.baby){v.tg=[v.zoneB[0]+(Math.random()-.5)*4,v.zoneB[1]+(Math.random()-.5)*4]}else v.tg=[zn[0][0]+Math.random()*(zn[0][1]-zn[0][0]),zn[1][0]+Math.random()*(zn[1][1]-zn[1][0])];v.wait=3+Math.random()*6}
+    if(v.tg){const dx=v.tg[0]-v.p[0],dz=v.tg[1]-v.p[1],l=Math.hypot(dx,dz);if(l<.2)v.tg=null;else{const s=Math.min(l,sp.sp*dt);v.p[0]+=dx/l*s;v.p[1]+=dz/l*s;const ry=Math.atan2(dx,dz);let dr=ry-v.g.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;v.g.rotation.y+=dr*Math.min(1,dt*3);walk=true}}
+    v.p[0]=Math.max(-30,Math.min(30,v.p[0]));v.p[1]=Math.max(-30,Math.min(30,v.p[1]));v.g.position.set(v.p[0],D.H(v.p[0],v.p[1]),v.p[1]);v.st.walk=walk;v.st.eat=!walk&&!v.st.roar;v.g.userData.anim(t+v.ph,v.st,dt)}}
+function timeFlash(msg,cb){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:60;background:radial-gradient(circle,#fff 0%,#ffe9a8 40%,#f2b134 100%);opacity:0;transition:opacity .5s;display:grid;place-items:center;font-family:Jua;font-size:30px;color:#5a3a1e;text-align:center';f.innerHTML=msg;document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
+  if(!muted&&AC){for(let i=0;i<14;i++)tone(300+i*80,.12,'sine',.04,600+i*90,i*.06)}setTimeout(()=>{cb();f.style.opacity=0;setTimeout(()=>f.remove(),600)},1100)}
+function timeIn(){if(dnOn)return;timeFlash('⏳ 슈우웅~<br><span style="font-size:20px">6600만 년 전 백악기로!</span>',()=>{W.DN.enter();dnSpawn();dnOn=true;document.body.classList.add('dino');S.cnt.time=(S.cnt.time||0)+1;owlSay('여기는 <b>공룡시대</b>야! 공룡을 눌러 살펴봐. 티라노사우루스는 멀리서만!',8)})}
+function timeOut(){if(!dnOn)return;timeFlash('⏳ 현재로 돌아가요!',()=>{W.DN.exit();dnOn=false;document.body.classList.remove('dino')})}
+function timeAsk(){const B=$('#cardB');const ok=dnUnlocked();const need=RANKS[2][0];B.innerHTML=`<h2>⏳ 타임머신</h2><div class="mini" id="tmMini"></div><div class="hint" style="font-size:16px;line-height:1.45">${ok?'6600만 년 전 <b>백악기</b>로 시간여행을 떠날까요? 거대한 공룡들과 우리나라에서 발견된 <b>코리아케라톱스</b>를 만날 수 있어요!':`<b>🍃 나뭇잎 탐험대원</b>이 되면 쓸 수 있어요.<br>지금 경험치 ${S.xp} / ${need}<div class="prog" style="margin-top:6px"><u style="width:${Math.min(100,S.xp/need*100)}%"></u></div>생물을 관찰하고 임무를 하면 경험치가 올라요!`}</div><div class="row"><button class="btn gray">닫기</button>${ok?'<button class="btn" style="background:#e8a040;box-shadow:0 3px 0 #b87a2a">⏳ 출발!</button>':''}</div>`;
+  W.Mini.show(B.querySelector('#tmMini'),'timeMachine',{});B.querySelector('.btn.gray').onclick=()=>closeModal('#cardM');if(ok)B.querySelector('.btn:not(.gray)').onclick=()=>{closeModal('#cardM');timeIn()};openModal('#cardM');SFX.tap()}
+function dnObserve(v){const id=v.id;const sp=DINOSP[id];const isNew=!S.dino.found[id];S.dino.found[id]=1;const ni=sp.f.findIndex((_,i)=>!S.dino.facts[id+i]);
+  const B=$('#cardB');B.innerHTML=`<h2>${v.baby?'아기 ':''}${sp.n}</h2><div class="sub">🦖 공룡시대 · 백악기${isNew?' · 처음 만났어요!':''}</div>`;const mv=document.createElement('div');mv.className='mini';B.appendChild(mv);W.Mini.show(mv,v.baby?'trikeBaby':sp.k,{walk:true});
+  if(ni>=0){S.dino.facts[id+ni]=1;S.coins+=20;addXP(20);W.cheer(2.5);const f=document.createElement('div');f.className='fact new';f.textContent=sp.f[ni];B.appendChild(f);SFX.fact();const c=document.createElement('div');c.className='sub';c.textContent='🍃 잎사귀 +20 · 공룡 도감에 적었어요';B.appendChild(c)}
+  else{const f=document.createElement('div');f.className='fact';f.textContent=sp.f[Math.floor(Math.random()*sp.f.length)];B.appendChild(f);const h=document.createElement('div');h.className='hint';h.textContent='🎉 이 공룡의 비밀을 다 알아냈어요!';B.appendChild(h);SFX.tap()}
+  const row=document.createElement('div');row.className='row';row.innerHTML='<button class="btn gray">닫기</button>';row.children[0].onclick=()=>closeModal('#cardM');B.appendChild(row);openModal('#cardM');save()}
+{const _pick=pickAt;pickAt=function(sx,sy){if(!dnOn){const s=W.screenOf(-3.6,H(-3.6,7.6)+1,7.6);if(s.vis&&Math.hypot(s.x-sx,s.y-sy)<45)return{kind:'tm',x:-3.6,z:7.6};return _pick(sx,sy)}const D=W.DN;
+   const tm=D.screen(0,D.H(0,3)+1,3);if(tm.vis&&Math.hypot(tm.x-sx,tm.y-sy)<50)return{kind:'tmback'};let best=null,bd=70;for(const v of dnV){const gp=v.g.position;const sc=v.g.scale.x;const s=D.screen(gp.x,gp.y+1.2*sc,gp.z);if(!s.vis)continue;const d=Math.hypot(s.x-sx,s.y-sy);if(d<bd){bd=d;best={kind:'dino',v}}}
+   if(best)return best;const g=D.ground(sx,sy);return g?{kind:'walk',x:g.x,z:g.z}:null};
+ const _act=act;act=function(h){if(!dnOn){if(h&&h.kind==='tm'){goDo(-3.6,7.6,1.8,()=>timeAsk());return}return _act(h)}if(!h)return;const D=W.DN;
+   if(h.kind==='tmback'){D.goal={x:0,z:4.5,reach:.6,cb:()=>timeOut()};return}
+   if(h.kind==='dino'){const v=h.v;const far=v.id==='trex'?7:v.id==='brachio'?4.5:v.id==='ptera'?0:2.2;if(far===0){dnObserve(v);return}D.goal={x:()=>v.g.position.x,z:()=>v.g.position.z,reach:far,cb:()=>{D.inspT=1.2;setTimeout(()=>dnObserve(v),300)}};return}
+   if(h.kind==='walk')D.goal={x:h.x,z:h.z,reach:.2}}}
+
+$('#tmB').onclick=e=>{e.stopPropagation();SFX.tap();timeAsk()};$('#timeB').onclick=()=>{SFX.tap();timeOut()};
 (function offline(){const dt=(Date.now()-(S.last||Date.now()))/1000;let days=Math.min(1,Math.max(0,dt/SM.DAY_SEC));if(days>.02){let left=days;while(left>0){const d=Math.min(.004,left);const ev=[];SM.step(S,d,ev);handle(ev,false);left-=d}setTimeout(()=>toast(`자리 비운 사이 ${Math.round(days*24)}시간이 흘렀어요. 무엇이 달라졌을까?`,3.5),800)}})();
 /* 자리 비운 사이 리포트 */
 (function away(){const ms=Date.now()-(S.lastReal||Date.now());S.lastReal=Date.now();const h=Math.min(24,ms/3600000);if(h<1/6||!Object.keys(S.found).length)return;
@@ -680,9 +728,9 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
   const tn=v.tod<.08?'새벽':v.tod<.3?'아침':v.tod<.55?'낮':v.tod<.67?'저녁':'밤';$('#calT').textContent=`${v.seasonName} ${v.dayIn}일째`;$('#calS').textContent=`${tn}${v.rain?' · 비':v.rainSoon?' · 곧 비가 올 것 같아요':''} · ${v.year}년차`;
   if(tAcc%1<dt)paintCal(v);$('#coins').textContent=S.coins;
   if(owlMsg){owlMsgT-=dt;if(owlMsgT<=0)owlMsg=null}bubT-=dt;if(bubT<=0&&!$('#bub').classList.contains('hide'))$('#bub').classList.add('hide');
-  {const db=$('#diveB');const P=W.player.p;const near=Math.hypot(P.x-W.PC.x,P.z-W.PC.z)<11;db.textContent=uwOn?'⬆️ 물 밖으로':'🤿 잠수';db.style.display=uwOn||near?'block':'none'}
+  {const db=$('#diveB');const P=W.player.p;const near=Math.hypot(P.x-W.PC.x,P.z-W.PC.z)<11;db.textContent=uwOn?'⬆️ 물 밖으로':'🤿 잠수';db.style.display=(uwOn||near)&&!dnOn?'block':'none'}
   ambient(dt,v);music(dt,v);if(tAcc%1<dt)careCheck();if(tAcc%3<dt){W.vital=Math.max(.15,Math.min(1,.15+activity()*1.1))}
-  if(uwOn)uwUpdate(dt,tAcc);W.tick(dt,tAcc,v);W.Mini.tick(dt);requestAnimationFrame(frame)}
+  if(uwOn)uwUpdate(dt,tAcc);if(dnOn)dnUpdate(dt,tAcc);W.tick(dt,tAcc,v);W.Mini.tick(dt);requestAnimationFrame(frame)}
 function paintCal(v){const cv=$('#calIc'),c=cv.getContext('2d');c.clearRect(0,0,60,60);const S2=A.makeStyle(c,0);c.save();c.scale(1.5,1.5);
   if(v.night){S2.fill(()=>{c.beginPath();c.arc(20,20,13,0,7)},'#fff3b0');c.globalCompositeOperation='destination-out';c.beginPath();c.arc(27,15,11,0,7);c.fill();c.globalCompositeOperation='source-over'}else S2.fill(()=>{c.beginPath();c.arc(20,20,12,0,7)},'#ffcf5c');
   const sc=['#ff9ec0','#5fa646','#e0913a','#9fc8e8'][v.season];S2.fill(()=>{c.save();c.translate(30,30);c.rotate(-.6);A.leaf(c,8);c.restore()},sc);c.restore()}
