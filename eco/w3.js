@@ -276,8 +276,8 @@ function buildGround(){const N=150,SZ=96;const g=new T.PlaneGeometry(SZ,SZ,N,N);
   const wg=new T.ShapeGeometry(sh,2);wg.rotateX(-Math.PI/2);water=new T.Mesh(wg,mat('#6ec6e0',{op:.55,own:1}));water.position.set(PC.x,WATER,PC.z);water.receiveShadow=true;water.renderOrder=2;SC.add(water);
   setGroundColors(1)}
 const GCOL={g:['#95d36a','#78c455','#b9c45a','#eef3f6'],f:['#7cc058','#62aa48','#c9a050','#e8eef2'],p:['#dcc090','#d8b886','#d8b480','#e6e2de'],s:['#f2dfa4','#f2dfa4','#efd9a0','#f0e4c8'],w:['#a89a70','#a89a70','#a89a70','#9aa0a0']};
-let curSeason=-1;function setGroundColors(se){if(se===curSeason)return;curSeason=se;const c=new T.Color(),c2=new T.Color();for(let i=0;i<gInfo.length;i++){const [k,h,n]=gInfo[i];c.set(GCOL[k][se]);if(k==='w'){c2.set('#6a5e44');c.lerp(c2,Math.min(1,-h-.3))}else if(k==='g'||k==='f'){c.offsetHSL(0,0,n*.035)}if(k==='s'&&h<-.5){c2.set('#7fc8c8');c.lerp(c2,Math.min(1,(-h-.5)*2))}gcol[i*3]=c.r;gcol[i*3+1]=c.g;gcol[i*3+2]=c.b}ground.geometry.attributes.color.needsUpdate=true;
-  if(grassIM)grassIM.material.color.set(['#86c85e','#62b048','#c0b050','#ffffff'][se]);if(grassIM)grassIM.visible=se!==3;}
+let curSeason=-1,curVit=-1;W.vital=1;function setGroundColors(se){const vq=Math.round((W.vital??1)*10)/10;if(se===curSeason&&vq===curVit)return;curSeason=se;curVit=vq;const dull=new T.Color(['#b9b68a','#b5ae7a','#b8a070','#e4e2da'][se]);const c=new T.Color(),c2=new T.Color();for(let i=0;i<gInfo.length;i++){const [k,h,n]=gInfo[i];c.set(GCOL[k][se]);if(k==='w'){c2.set('#6a5e44');c.lerp(c2,Math.min(1,-h-.3))}else if(k==='g'||k==='f'){c.lerp(dull,(1-vq)*.75);c.offsetHSL(0,0,n*.035)}if(k==='s'&&h<-.5){c2.set('#7fc8c8');c.lerp(c2,Math.min(1,(-h-.5)*2))}gcol[i*3]=c.r;gcol[i*3+1]=c.g;gcol[i*3+2]=c.b}ground.geometry.attributes.color.needsUpdate=true;
+  if(grassIM){grassIM.material.color.set(['#86c85e','#62b048','#c0b050','#ffffff'][se]);grassIM.material.color.lerp(dull,(1-vq)*.7)}if(grassIM)grassIM.visible=se!==3;}
 function tree(x,z,s,kind){const g=G();g.position.set(x,H(x,z),z);const can=G(),bare=G(),snow=G();
   if(kind==='pine'){g.add(Cy('#7a5232',.14*s,.2*s,1*s,0,.5*s,0));for(let i=0;i<3;i++){can.add(Co('#3f8a52',(1.3-i*.3)*s,(1.3)*s,0,(1.3+i*.75)*s,0,{},9));snow.add(Co('#ffffff',(.8-i*.22)*s,.55*s,0,(1.55+i*.75)*s,0,{},9))}g.add(can,snow);snow.visible=false;g.userData={can,snow,kind}}
   else{g.add(Cy('#8a5a3a',.18*s,.26*s,1.8*s,0,.9*s,0));const cl=[[0,2.4,0,1.15],[.65,2.1,.2,.8],[-.6,2.15,-.1,.85],[.1,2.95,-.15,.8],[-.2,2.2,.6,.75]];cl.forEach(([a,b,c,r])=>can.add(S('#5dad4a',a*s,b*s,c*s,r*s,r*s*.9,r*s)));
@@ -352,7 +352,7 @@ function setEnv(env){envNow=env;const tod=env.tod;const dayK=smooth(Math.min((to
   const glow=(1-dayK)*.5+env.rain*.1;for(const k in MC){const m=MC[k];if(m.userData.base&&!m.vertexColors)m.emissive.setScalar(glow*.35)}
   ground.material.emissive.setScalar(glow*.12);
   setGroundColors(env.season);
-  const se=env.season;for(const t of TREES){const u=t.userData;if(u.kind==='pine'){u.snow.visible=se===3}else{u.can.visible=se!==3;u.bare.visible=se===3;u.col=['#86c85a','#5dad4a','#e8a040','#5dad4a'][se];u.can.children.forEach(c=>{if(u.blos.includes(c))c.visible=se===0})}}
+  const se=env.season;for(const t of TREES){const u=t.userData;if(u.kind==='pine'){u.snow.visible=se===3}else{u.can.visible=se!==3;u.bare.visible=se===3;u.col='#'+new T.Color(['#86c85a','#5dad4a','#e8a040','#5dad4a'][se]).lerp(new T.Color('#a8a070'),(1-(W.vital??1))*.55).getHexString();u.can.children.forEach(c=>{if(u.blos.includes(c))c.visible=se===0})}}
   oakCanopy.visible=se!==3;oakBare.visible=se===3;oakG.userData.cols=oakCanopy.children.map((c,i)=>['#7cc058','#4f9c40',i%2?'#e0903a':'#d0642e','#4f9c40'][se]);acornsG.visible=se===2;
   water.material.color.copy(se===3?new T.Color('#e8f4fa'):mixC('#8a9a58','#48bde8',(env.water||60)/85));water.material.opacity=se===3?.88:.62+(1-(env.water||60)/100)*.25;
   padG.visible=se!==3;

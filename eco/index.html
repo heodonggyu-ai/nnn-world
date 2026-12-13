@@ -36,6 +36,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 #bub{padding:8px 12px;font-family:var(--hand);font-size:18px;line-height:1.15;font-weight:700;border-radius:14px 14px 14px 4px}
 #bub b{color:#b5532e}
 .tag{position:fixed;z-index:4;pointer-events:none;font-size:12px;padding:3px 8px;border-radius:10px;background:#fffaf0e6;box-shadow:0 2px 0 #0002;transform:translate(-50%,-100%);white-space:nowrap}
+.tag.warn{background:#ffe2d6;color:#b5332e;animation:warnb 1s infinite;font-size:13px}@keyframes warnb{50%{transform:translate(-50%,-112%)}}
+#care{margin-top:5px;font-size:12px;background:#eef6e4;border-radius:8px;padding:3px 8px;display:inline-block}
 .tag i{display:inline-block;width:42px;height:7px;border-radius:4px;background:#0001;margin-left:4px;vertical-align:middle;overflow:hidden}
 .tag i u{display:block;height:100%;background:#7cbf5a}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 66px);transform:translateX(-50%);z-index:20;padding:8px 14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
@@ -86,7 +88,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 #qarrow{position:fixed;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none;font-size:30px;text-align:center;line-height:44px;filter:drop-shadow(0 2px 2px #0005)}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.sw button{border:3px solid transparent;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font-family:var(--f);font-size:14px;background:#fff8e8;color:var(--ink);padding:0 10px}.sw button.on{border-color:#f2b134;background:#fff1c4}.sw button.lock{opacity:.45}
 .lbl{font-size:14px;opacity:.7;margin-top:4px}
-@media (max-height:520px){#tools button{width:42px;font-size:0;gap:0}#tools button canvas{width:30px;height:30px}#owl{bottom:auto;top:calc(env(safe-area-inset-top) + 150px)}#quest{max-width:300px}#owl canvas{width:44px;height:48px}#bub{font-size:15px;max-width:300px}#views{top:calc(env(safe-area-inset-top) + 56px)}}
+@media (max-height:520px){#tools button{width:42px;font-size:0;gap:0}#tools button canvas{width:30px;height:30px}#owl{bottom:calc(env(safe-area-inset-bottom) + 6px);top:auto;max-width:210px}#owl #bub{max-width:150px;font-size:14px}#quest{max-width:300px}#owl canvas{width:44px;height:48px}#bub{font-size:15px;max-width:300px}#views{top:calc(env(safe-area-inset-top) + 56px)}}
 @media (max-width:420px){#tools button{width:44px}#tools button canvas{width:30px;height:30px}#cal{font-size:13px}}
 </style>
 </head>
@@ -281,7 +283,7 @@ function renderJournal(){const fc=SM.factCount(S),tot=SM.totalFacts(),nf=Object.
   const h=document.createElement('div');h.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">${found?sp.name:'아직 못 만난 생물'}</h2><div class="sub">${sp.grp}에 살아요${found?` · ${found}일째에 처음 만남`:''}</div>`;B.appendChild(h);
   const life=document.createElement('div');life.className='life';sp.stages.forEach((stg,i)=>{const d=document.createElement('div');if(S.seen[jSel]&&S.seen[jSel][i]&&found){const im=new Image();im.src=W.Mini.thumb(mkey(null,jSel,i),{});d.appendChild(im)}else{const q=document.createElement('div');q.className='q';q.textContent='?';d.appendChild(q)}d.append(stg.n);life.appendChild(d);if(i<sp.stages.length-1){const ar=document.createElement('div');ar.style.width='14px';ar.style.alignSelf='center';ar.textContent='→';life.appendChild(ar)}});B.appendChild(life);
   for(const f of SM.FACTS[jSel]){const d=document.createElement('div');d.className='jf'+(S.facts[f.id]?'':' lock');d.innerHTML=S.facts[f.id]?'✏️ '+f.t:'🔒 '+(found?f.h:'???');B.appendChild(d)}}
-$('#popB').onclick=()=>{closeModal('#journal');SFX.tap();popBoard('📊 생태 현황')};
+$('#popB').onclick=()=>{closeModal('#journal');SFX.tap();S.cnt.board=(S.cnt.board||0)+1;popBoard('📊 생태 현황')};
 $('#passB').onclick=()=>{SFX.tap();const B=$('#jbody');const fc=SM.factCount(S),nf=Object.keys(S.found).length;const ok=S.stamps.includes('kr');
   B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🛂 생태 탐험 여권</h2><div class="sub">한 나라를 다 탐험하면 도장을 받고 다음 나라로 떠나요</div>`+
   [['kr','대한민국','숲·연못',ok,`활성도 ${Math.round(activity()*100)}%`],['au','호주','유칼립투스 숲·사막 — 캥거루·코알라·큰박쥐'],['af','아프리카 사바나','코끼리·기린·미어캣'],['am','아마존 열대우림','나무늘보·독화살개구리'],['po','극지방','북극곰·펭귄'],['re','산호초 바다','흰동가리·바다거북'],['md','마다가스카르','여우원숭이·카멜레온']]
@@ -364,11 +366,11 @@ const QUESTS=[
  {t:'대한민국 탐험 완료! 다음 나라를 기다려요',h:'호주가 곧 열려요',n:1,p:()=>0,at:()=>null}];
 function curQ(){return QUESTS[Math.min(S.q.i,QUESTS.length-1)]}
 let qShown='';function renderQuest(){const q=curQ();const p=Math.min(q.n,q.p());const r=rankI(),nx=RANKS[r+1];const k=nx?(S.xp-RANKS[r][0])/(nx[0]-RANKS[r][0]):1;
-  const html=`<div class="qh">🎯 임무 ${Math.min(S.q.i+1,QUESTS.length)} · 🌿 활성도 ${Math.round(activity()*100)}%</div><div class="qt">${q.t}</div>${q.n>1?`<div class="qp">${p} / ${q.n}</div>`:''}<div class="rk">${RANKS[r][1]} 탐험대원<i><u style="width:${k*100|0}%"></u></i></div>`;if(html!==qShown){$('#quest').innerHTML=html;qShown=html}}
+  const html=`<div class="qh">🎯 임무 ${Math.min(S.q.i+1,QUESTS.length)} · 🌿 활성도 ${Math.round(activity()*100)}%</div><div class="qt">${q.t}</div>${q.n>1?`<div class="qp">${p} / ${q.n}</div>`:''}<div class="rk">${RANKS[r][1]} 탐험대원<i><u style="width:${k*100|0}%"></u></i></div><div id="care" data-c="1">📋 오늘의 돌봄 ${S.care.ks.filter(k=>careProg(k)>=CARE_POOL.find(c=>c.k===k).n).length}/3 · 🔥${S.streak}일</div>`;if(html!==qShown){$('#quest').innerHTML=html;qShown=html}}
 let qBusy=false;function checkQuest(){const q=curQ();if(S.q.i>=QUESTS.length-1||qBusy)return;if(q.p()>=q.n){qBusy=true;S.q.i++;S.coins+=25;if(q.item&&!S.items.includes(q.item))S.items.push(q.item);
   qQueue.push(()=>{const nq=curQ();const B=$('#cardB');B.innerHTML=`<h2>임무 완료! 🎉</h2><div class="sub">${q.t}</div><div class="hint">🍃 잎사귀 +25 · ⭐ 경험치 +60${q.item?` · 🎁 <b>${HATN[q.item]}</b> 획득!`:''}</div><div class="lbl">다음 임무</div><div class="fact" style="font-size:19px">🎯 ${nq.t}</div><div class="hint">💡 ${nq.h}</div><div class="row"><button class="btn">좋아요!</button></div>`;
     B.querySelector('.btn').onclick=()=>{closeModal('#cardM');if(nq.tool)setTool(nq.tool);qBusy=false;addXP(60);$('#quest').classList.remove('pop');void $('#quest').offsetWidth;$('#quest').classList.add('pop')};openModal('#cardM');SFX.fact()})}}
-$('#quest').onclick=()=>{SFX.tap();const q=curQ();const at=q.at();if(q.tool)setTool(q.tool);owlSay('💡 '+q.h,7);if(at){const [ax,az]=approach(at[0],at[2]);W.walkTo(ax,az,.6)}};
+$('#quest').onclick=(ev)=>{if(ev.target.closest('#care')){careBoard();return}SFX.tap();const q=curQ();const at=q.at();if(q.tool)setTool(q.tool);owlSay('💡 '+q.h,7);if(at){const [ax,az]=approach(at[0],at[2]);W.walkTo(ax,az,.6)}};
 /* ---------- 개체수·생태계 활성도 (다마고치) ---------- */
 S.popf=S.popf||{};for(const sp in S.found)if(!S.popf[sp])S.popf[sp]=Math.max(2,SM.count(S,sp));
 const POPT={squirrel:8,beetle:12,stag:8,frog:25,ffly:20,dragon:10};
@@ -436,6 +438,29 @@ const OWLTALK=[['이 섬에 무슨 일이?','옛날 이 섬엔 다람쥐, 개구
 function owlTalk(){let i=0;const B=$('#cardB');const pg=()=>{const [t,d]=OWLTALK[i];B.innerHTML=`<div class="mini" id="oMini"></div><h2>${t}</h2><div class="hint" style="font-size:17px;line-height:1.45">${d}</div><div class="row"><button class="btn">${i<OWLTALK.length-1?'다음':'좋아, 해 볼게!'}</button></div>`;W.Mini.show(B.querySelector('#oMini'),'owl',{});
   B.querySelector('.btn').onclick=()=>{SFX.tap();i++;if(i>=OWLTALK.length){closeModal('#cardM');S.cnt.owl=(S.cnt.owl||0)+1;save()}else pg()}};pg();openModal('#cardM');tone(660,.1,'sine',.05,880);tone(880,.12,'sine',.05,660,.12)}
 
+
+/* ---------- 오늘의 돌봄 (매일) ---------- */
+const CARE_POOL=[{k:'leaf',t:'숲에서 낙엽 3번 모으기',n:3,v:()=>C('leaf'),tool:'leaf',go:'forest'},{k:'water',t:'연못 물 2번 맑게 하기',n:2,v:()=>C('water'),tool:'water',go:'pond'},
+ {k:'obs',t:'생물 3번 살펴보기',n:3,v:()=>SM.ORDER.reduce((a,sp)=>a+C('obs_'+sp),0),tool:'look'},{k:'peek',t:'흙 속·물속 2번 들여다보기',n:2,v:()=>['pile','log','burrow','bank','pond'].reduce((a,k)=>a+C('peek_'+k),0),tool:'look'},
+ {k:'board',t:'📊 생태 현황 확인하기',n:1,v:()=>C('board')}];
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function careInit(){const td=today();if(S.care&&S.care.d===td)return;const prev=S.care;if(prev&&prev.all){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();if(prev.d!==yd)S.streak=0}else if(prev)S.streak=0;
+  let h=0;for(const ch of td)h=(h*31+ch.charCodeAt(0))%9973;const pool=CARE_POOL.slice();const pick=[];while(pick.length<3){const j=h%pool.length;pick.push(pool.splice(j,1)[0].k);h=Math.floor(h/3)+7}
+  S.care={d:td,ks:pick,base:Object.fromEntries(pick.map(k=>[k,CARE_POOL.find(c=>c.k===k).v()])),done:{},all:false}}
+S.streak=S.streak||0;careInit();
+function careProg(k){const c=CARE_POOL.find(x=>x.k===k);return Math.min(c.n,c.v()-(S.care.base[k]||0))}
+function careCheck(){careInit();let n=0;for(const k of S.care.ks){const c=CARE_POOL.find(x=>x.k===k);if(careProg(k)>=c.n){n++;if(!S.care.done[k]){S.care.done[k]=1;S.coins+=15;addXP(15);toast(`✅ 오늘의 돌봄: ${c.t} 완료! 🍃+15`,2.5);SFX.plant()}}}
+  if(n===3&&!S.care.all){S.care.all=true;S.streak++;S.coins+=40;qQueue.push(()=>{const B=$('#cardB');B.innerHTML=`<h2>오늘의 돌봄 완료! 🌟</h2><div class="sub">섬 친구들이 고마워해요</div><div class="fact" style="text-align:center;font-size:26px">🔥 ${S.streak}일 연속 돌봄</div><div class="hint">🍃 잎사귀 +40 · 내일 또 와서 돌봐 주면 연속 기록이 이어져요! 자는 동안 생물들이 얼마나 늘어날까?</div><div class="row"><button class="btn">좋아요!</button></div>`;B.querySelector('.btn').onclick=()=>closeModal('#cardM');openModal('#cardM');SFX.found()})}return n}
+function careBoard(){const B=$('#cardB');let h=`<h2>📋 오늘의 돌봄</h2><div class="sub">매일 3가지를 돌봐 주면 연속 기록이 쌓여요 · 🔥 ${S.streak}일 연속</div>`;
+  for(const k of S.care.ks){const c=CARE_POOL.find(x=>x.k===k);const p=careProg(k);h+=`<div class="dest"><div class="s ${p>=c.n?'ok':''}">${p>=c.n?'완료':p+'/'+c.n}</div><div style="flex:1"><b>${c.t}</b></div>${p<c.n&&(c.tool||k==='board')?`<button class="btn" data-k="${k}" style="padding:6px 10px;font-size:13px">하러 가기</button>`:''}</div>`}
+  h+='<div class="row"><button class="btn gray" id="cbx">닫기</button></div>';B.innerHTML=h;B.querySelector('#cbx').onclick=()=>closeModal('#cardM');
+  B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const c=CARE_POOL.find(x=>x.k===b.dataset.k);if(c.k==='board'){S.cnt.board=(S.cnt.board||0)+1;popBoard('📊 생태 현황');return}closeModal('#cardM');if(c.tool)setTool(c.tool);if(c.go){const p=TRAVEL[c.go];W.walkTo(p[0],p[1],.3)}});openModal('#cardM');SFX.tap()}
+/* ---------- 배경 음악 ---------- */
+let musT=0,musI=0;const SCALE=[0,2,4,7,9,12,14,16];function music(dt,v){if(muted||!AC)return;musT-=dt;if(musT>0)return;const night=v.night;const bpm=night?62:96;musT=60/bpm/2;musI++;
+  const base=night?196:262;const bar=Math.floor(musI/8)%4;const chord=[0,5,3,4][bar];const f=k=>base*Math.pow(2,(SCALE[(k+chord)%SCALE.length]+(k+chord>=SCALE.length?12:0))/12);
+  if(musI%8===0)tone(f(0)/2,night?1.6:1.1,'sine',.022);if(musI%4===2&&!night)tone(f(2)/2,.5,'sine',.012);
+  const pat=night?[0,-1,-1,-1,4,-1,-1,-1]:[0,2,4,-1,5,4,2,-1];const p=pat[musI%8];if(p>=0&&Math.random()<(night?.7:.85)){const ff=f(p+(Math.random()<.3?2:0));tone(ff,night?.6:.28,'triangle',night?.012:.016);tone(ff*2,.12,'sine',.004)}}
+
 /* ---------- 메인 루프 ---------- */
 let last=performance.now(),tAcc=0,stepT=0,stepAlt=false;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
@@ -448,12 +473,12 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
   if(!modal)fillVisible(v,dt);syncEnts(v,tAcc,dt);syncAmb(v,tAcc,dt);
   if(W.player.walk){stepT-=dt;if(stepT<0){stepT=.26;stepAlt=!stepAlt;const P=W.player.p;const d=Math.hypot(P.x,P.z),k=v.season===3?'snow':d>W.islandR(Math.atan2(P.z,P.x))-4.5?'sand':'grass';SFX.step(k,stepAlt)}}
   renderQuest();if(!modal){checkQuest();if(qQueue.length)qQueue.shift()()}guide();
-  if(!modal){tag('pile',`🍂 부엽토 ${S.leaf|0}${bar(S.leaf,'#c48a4e')}`,POS.pile[0],H(POS.pile[0],POS.pile[1])+1.4,POS.pile[1]);tag('pond',`💧 물 ${S.water|0}${bar(S.water,'#5aa8c4')} · 다슬기 ${Math.floor(S.snails)}`,W.PC.x,1.4,W.PC.z)}
+  if(!modal){tagEls.pile&&tagEls.pile.classList.toggle('warn',S.leaf<35);tagEls.pond&&tagEls.pond.classList.toggle('warn',S.water<55||(S.found.ffly&&S.snails<3));tag('pile',`${S.leaf<35?'❗ 낙엽이 부족해요 · ':''}🍂 부엽토 ${S.leaf|0}${bar(S.leaf,'#c48a4e')}`,POS.pile[0],H(POS.pile[0],POS.pile[1])+1.4,POS.pile[1]);tag('pond',`${S.water<55?'❗ 물이 탁해요 · ':(S.found.ffly&&S.snails<3)?'❗ 다슬기가 부족해요 · ':''}💧 물 ${S.water|0}${bar(S.water,'#5aa8c4')} · 다슬기 ${Math.floor(S.snails)}`,W.PC.x,1.4,W.PC.z)}
   $('#tags').style.display=modal?'none':'block';
   const tn=v.tod<.08?'새벽':v.tod<.3?'아침':v.tod<.55?'낮':v.tod<.67?'저녁':'밤';$('#calT').textContent=`${v.seasonName} ${v.dayIn}일째`;$('#calS').textContent=`${tn}${v.rain?' · 비':v.rainSoon?' · 곧 비가 올 것 같아요':''} · ${v.year}년차`;
   if(tAcc%1<dt)paintCal(v);$('#coins').textContent=S.coins;
   if(owlMsg){owlMsgT-=dt;if(owlMsgT<=0)owlMsg=null}bubT-=dt;if(bubT<=0&&!$('#bub').classList.contains('hide'))$('#bub').classList.add('hide');
-  ambient(dt,v);
+  ambient(dt,v);music(dt,v);if(tAcc%1<dt)careCheck();if(tAcc%3<dt){W.vital=Math.max(.15,Math.min(1,.15+activity()*1.1))}
   W.tick(dt,tAcc);W.Mini.tick(dt);requestAnimationFrame(frame)}
 function paintCal(v){const cv=$('#calIc'),c=cv.getContext('2d');c.clearRect(0,0,60,60);const S2=A.makeStyle(c,0);c.save();c.scale(1.5,1.5);
   if(v.night){S2.fill(()=>{c.beginPath();c.arc(20,20,13,0,7)},'#fff3b0');c.globalCompositeOperation='destination-out';c.beginPath();c.arc(27,15,11,0,7);c.fill();c.globalCompositeOperation='source-over'}else S2.fill(()=>{c.beginPath();c.arc(20,20,12,0,7)},'#ffcf5c');
