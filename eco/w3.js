@@ -295,7 +295,19 @@ BUILD.player=()=>{const L=Object.assign({sp:'rabbit',cloth:0,hat:'safari'},W.loo
 const OLC={};function olMat(col){const k=col;if(OLC[k])return OLC[k];const c=new T.Color(col);const hsl={};c.getHSL(hsl);c.setHSL(hsl.h,Math.min(1,hsl.s*1.1),Math.max(.06,hsl.l*.32));const m=bend(new T.MeshBasicMaterial({color:c,side:T.BackSide}));OLC[k]=m;return m}
 function outline(g,th){if(FELT)return;const list=[];g.traverse(o=>{if(o.isMesh&&!o.userData.ol&&o.material&&!o.material.transparent&&o.castShadow!==false){const sc=new T.Vector3();o.getWorldScale(sc);const sz=Math.min(sc.x,sc.y,sc.z)*(o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere)).radius;if(sz<.012)return;list.push([o,sz])}});
   for(const [o,sz] of list){const m=new T.Mesh(o.geometry,olMat('#'+o.material.color.getHexString()));const k=1+Math.min(.35,th/Math.max(sz,.02));m.scale.setScalar(k);m.userData.ol=1;m.castShadow=false;m.raycast=()=>{};o.add(m)}}
-function model(key){RIM=true;const f=BUILD[key];let g;try{g=f?f():G(S('#ff00ff',0,.1,0,.1))}finally{RIM=false}g.updateMatrixWorld(true);outline(g,key==='player'||key==='owl'?.014:.008);g.traverse(o=>{if(o.isMesh)o.castShadow=o.castShadow});g.userData.key=key;if(!g.userData.anim)g.userData.anim=()=>{};else if(FELT){const a0=g.userData.anim;g.userData.anim=(t,st,dt)=>a0(Math.floor(t*12)/12,st,dt)}return g}
+function model(key){RIM=true;const f=BUILD[key];let g;try{g=f?f():G(S('#ff00ff',0,.1,0,.1))}finally{RIM=false}g.updateMatrixWorld(true);outline(g,key==='player'||key==='owl'?.014:.008);g.traverse(o=>{if(o.isMesh)o.castShadow=o.castShadow});g.userData.key=key;if(FELT&&key!=='timeMachine'&&key!=='chest'&&!/trash|ring/.test(key))fuzz(g,.012,75,.03);if(!g.userData.anim)g.userData.anim=()=>{};else if(FELT){const a0=g.userData.anim;g.userData.anim=(t,st,dt)=>a0(Math.floor(t*12)/12,st,dt)}return g}
+
+/* 펠트 털 층(쉘) */
+const SHM={};const SHN=4;
+function shellMat(col,lv,len,fq){const k=col+'|'+lv+'|'+len+'|'+fq;if(SHM[k])return SHM[k];const c=new T.Color(col);c.offsetHSL(0,-.04,.025*lv);const m=new T.MeshToonMaterial({color:c,gradientMap:grad,depthWrite:false});const off=(len*lv/SHN).toFixed(4),thr=(.3+lv*.13).toFixed(3);
+  m.onBeforeCompile=sh=>{sh.vertexShader=FELT_V+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvFP=(modelMatrix*vec4(transformed,1.0)).xyz;\nmvPosition.xyz+=normalize(transformedNormal)*'+off+';\nmvPosition.y-=mvPosition.z*mvPosition.z*'+BEND.toFixed(5)+';\ngl_Position=projectionMatrix*mvPosition;');
+    sh.fragmentShader=FELT_F+sh.fragmentShader.replace('void main() {','void main() {\nif(fn(vFP*'+fq.toFixed(1)+')*.62+fn(vFP*'+(fq*2.7).toFixed(1)+')*.38<'+thr+')discard;')};
+  m.customProgramCacheKey=()=>'sh'+lv+'_'+len+'_'+fq;SHM[k]=m;return m}
+function fuzz(g,len,fq,minSz){const list=[];g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh&&!o.userData.shell)o.renderOrder=2;if(!o.isMesh||o.userData.shell||o.userData.ol||!o.material||!o.material.isMeshToonMaterial||o.material.transparent||o.material.vertexColors)return;const sc=new T.Vector3();o.getWorldScale(sc);const bs=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);const sz=Math.min(sc.x,sc.y,sc.z)*bs.radius;if(sz<(minSz||.035))return;if(o.material.color.getHSL({}).l<.12)return;list.push([o,sz])});
+  for(const [o,sz] of list){o.renderOrder=0;const L=Math.min(len,sz*.35);const col='#'+o.material.color.getHexString();for(let lv=1;lv<=SHN;lv++){const m=new T.Mesh(o.geometry,shellMat(col,lv,+L.toFixed(3),fq));m.userData.shell=1;m.renderOrder=1;m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;o.add(m)}}}
+function fuzzScene(){for(const tr of TREES)fuzz(tr.userData.can,.09,14,.2);if(oakCanopy)fuzz(oakCanopy,.12,11,.2);
+  SC.traverse(o=>{if(o.isMesh&&!o.userData.shell&&o.geometry===sphG()&&o.material&&o.material.isMeshToonMaterial&&!o.material.transparent&&!o.material.vertexColors&&!o.parent.userData.shellDone){const sc=new T.Vector3();o.getWorldScale(sc);if(Math.min(sc.x,sc.y,sc.z)>.3){o.parent.userData.shellDone=1}}});
+  const roots=new Set();SC.traverse(o=>{if(o.userData&&o.userData.shellDone)roots.add(o)});roots.forEach(r=>{if(!TREES.includes(r.parent))fuzz(r,.07,16,.3)})}
 W.model=model;W.BUILD=BUILD;
 /* ---------- 섬 지형 ---------- */
 const ISL=30;function smooth(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -520,8 +532,9 @@ let t0=0;function tick(dt,t,st){if(DN.on){player.cheerT=(player.cheerT||0)-dt;dn
   for(const gl of GLOWS)gl.quaternion.copy(cam.quaternion);
   if(markerG&&markerG.visible){const p=markerG.userData.p;const b=Math.abs(Math.sin(t*3));markerG.position.set(p[0],p[1],p[2]);markerG.children[0].position.y=p[3]+.4+b*.35;markerG.children[1].position.y=p[3]+.9+b*.35;markerG.children[2].scale.setScalar(.8+.3*((t*1.5)%1));markerG.children[2].position.y=.08;markerG.rotation.y=t}
   const fadeIt=(x,z)=>{const ax=x-player.p.x,az=z-player.p.z,sy=Math.sin(camS.yaw),cy=Math.cos(camS.yaw);const dx=ax*cy-az*sy,dz=ax*sy+az*cy;return Math.abs(dx)<4.2&&dz>-1&&dz<9.5};
-  for(const tr of TREES){const u=tr.userData;const f=fadeIt(tr.position.x,tr.position.z);const ms=u.kind==='pine'?null:u.col;tr.userData.can.children.forEach(c=>{if(u.blos&&u.blos.includes(c))return;const col=ms||'#3f8a52';c.material=mat(col,f?{op:.28}:{});c.castShadow=true})}
-  {const f=fadeIt(oakG.position.x,oakG.position.z-1)||Math.hypot(player.p.x-oakG.position.x,player.p.z-oakG.position.z)<5;const cs=oakG.userData.cols||[];oakCanopy.children.forEach((c,i)=>c.material=mat(cs[i]||'#4f9c40',f?{op:.28}:{}))}
+  for(const tr of TREES){const u=tr.userData;const f=fadeIt(tr.position.x,tr.position.z);const ms=u.kind==='pine'?null:u.col;tr.userData.can.children.forEach(c=>{if(u.blos&&u.blos.includes(c))return;const col=ms||'#3f8a52';c.material=mat(col,f?{op:.28}:{});c.castShadow=true;if(FELT)c.children.forEach(x=>{if(x.userData.shell)x.visible=!f})})}
+  {const f=fadeIt(oakG.position.x,oakG.position.z-1)||Math.hypot(player.p.x-oakG.position.x,player.p.z-oakG.position.z)<5;const cs=oakG.userData.cols||[];oakCanopy.children.forEach((c,i)=>{c.material=mat(cs[i]||'#4f9c40',f?{op:.28}:{});if(FELT)c.children.forEach(x=>{if(x.userData.shell)x.visible=!f})})}
+  if(FELT&&!W._fz){W._fz=1;fuzzScene()}
   cullT-=dt;if(cullT<0){cullT=.5;SC.traverse(o=>{if(o.isMesh||o.isInstancedMesh)o.frustumCulled=false})}
   fxTick(dt,t);if(W.TM)W.TM.userData.anim(t);
   if(FELT)feltRender(SC,cam);else R.render(SC,cam)}
