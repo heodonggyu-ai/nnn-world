@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 #tools button canvas{width:34px;height:34px}
 #tools button.on{background:#ffe08a;box-shadow:inset 0 -3px 0 #e8b84a}
 #tools button .cost{position:absolute;top:-6px;right:0;background:#5fa646;color:#fff;font-size:10px;border-radius:8px;padding:0 4px}
-#owl{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;align-items:flex-end;gap:4px;z-index:5;max-width:min(76vw,380px);cursor:pointer}
+#owl{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 84px);display:flex;align-items:flex-end;gap:4px;z-index:5;max-width:min(calc(100vw - 160px),380px);cursor:pointer}
 #owl canvas{width:58px;height:64px;flex:none;filter:drop-shadow(0 3px 2px #0003)}
 #bub{padding:8px 12px;font-family:var(--hand);font-size:18px;line-height:1.15;font-weight:700;border-radius:14px 14px 14px 4px}
 #bub b{color:#b5532e}
@@ -81,6 +81,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 .dest .s{width:46px;height:46px;border-radius:50%;border:3px dashed #0003;display:grid;place-items:center;font-size:11px;text-align:center;flex:none}
 .dest .s.ok{border:3px solid #d9483b;color:#d9483b;transform:rotate(-12deg)}
 #bub.hide{display:none}
+#camB{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:5;display:flex;gap:6px}#camB button{width:42px;height:42px;border:none;border-radius:50%;background:var(--paper);box-shadow:0 2px 0 #0002;font-size:20px;color:var(--ink);cursor:pointer;font-family:var(--f)}
 #quest{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 62px);z-index:5;padding:7px 12px 8px;max-width:min(62vw,340px);cursor:pointer;font-size:14px;line-height:1.25}
 #quest .qh{font-size:11px;color:#b5532e;display:flex;gap:6px;align-items:center}#quest .qt{font-size:16px;margin-top:1px}#quest .qp{font-size:12px;opacity:.7;margin-top:2px}
 #quest .rk{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:6px;opacity:.85}#quest .rk i{flex:1;height:6px;border-radius:3px;background:#0001;overflow:hidden;min-width:50px}#quest .rk u{display:block;height:100%;background:#f2b134}
@@ -88,7 +89,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 #qarrow{position:fixed;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none;font-size:30px;text-align:center;line-height:44px;filter:drop-shadow(0 2px 2px #0005)}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.sw button{border:3px solid transparent;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font-family:var(--f);font-size:14px;background:#fff8e8;color:var(--ink);padding:0 10px}.sw button.on{border-color:#f2b134;background:#fff1c4}.sw button.lock{opacity:.45}
 .lbl{font-size:14px;opacity:.7;margin-top:4px}
-@media (max-height:520px){#tools button{width:42px;font-size:0;gap:0}#tools button canvas{width:30px;height:30px}#owl{bottom:calc(env(safe-area-inset-bottom) + 6px);top:auto;max-width:210px}#owl #bub{max-width:150px;font-size:14px}#quest{max-width:300px}#owl canvas{width:44px;height:48px}#bub{font-size:15px;max-width:300px}#views{top:calc(env(safe-area-inset-top) + 56px)}}
+@media (max-height:520px){#camB{bottom:auto;top:calc(env(safe-area-inset-top) + 64px);right:150px}#camB button{width:38px;height:38px;font-size:18px}#tools button{width:42px;font-size:0;gap:0}#tools button canvas{width:30px;height:30px}#owl{bottom:calc(env(safe-area-inset-bottom) + 6px);top:auto;max-width:210px}#owl #bub{max-width:150px;font-size:14px}#quest{max-width:300px}#owl canvas{width:44px;height:48px}#bub{font-size:15px;max-width:300px}#views{top:calc(env(safe-area-inset-top) + 56px)}}
 @media (max-width:420px){#tools button{width:44px}#tools button canvas{width:30px;height:30px}#cal{font-size:13px}}
 </style>
 </head>
@@ -100,6 +101,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 <div id="views"><button data-v="look" id="lookB">👒 꾸미기</button><button data-v="camp">🏕️ 캠프</button><button data-v="forest">🌳 숲</button><button data-v="pond">💧 연못</button><button data-v="meadow">🌼 꽃밭</button></div>
 <div id="quest" class="paper"></div><div id="qarrow">➤</div>
 <div id="owl"><canvas id="owlC" width="180" height="200"></canvas><div id="bub" class="paper">안녕! 나는 부엉 박사야.</div></div>
+<div id="camB"><button id="rotL" title="왼쪽으로 돌리기">↺</button><button id="tiltB" title="각도">↕</button><button id="rotR" title="오른쪽으로 돌리기">↻</button></div>
 <div id="tools" class="paper"></div>
 <div id="tags"></div>
 <div id="toast" class="paper"></div>
@@ -312,19 +314,21 @@ function pickAt(sx,sy){const v=SM.env(S);let best=null,bd=1e9;
   POS.plants.forEach((p,i)=>L.push(['plantSlot',p[0],.4,p[1],.9,i]));POS.flowers.forEach((p,i)=>{if(tool==='flower'||S.flowers[i])L.push(['flowerSlot',p[0],.3,p[1],.8,i])});
   for(const [k,x,y,z,r,i] of L){const s=W.screenOf(x,H(x,z)+y,z),s2=W.screenOf(x+r,H(x,z)+y,z);if(!s.vis)continue;const rp=Math.max(30,Math.hypot(s2.x-s.x,s2.y-s.y));const d=Math.hypot(s.x-sx,s.y-sy);if(d<rp&&d/rp<bd){bd=d/rp;best={kind:k,x,z,i,reach:r+.6}}}
   if(best)return best;const g=W.groundAt(sx,sy);if(!g)return null;if(W.pondR(g.x,g.z)<1.05)return{kind:'pond',x:g.x,z:g.z,reach:1};return{kind:'ground',x:g.x,z:g.z}}
-const cvs=$('#gl');const ptrs=new Map();let tap0=null,pinch0=0,joy=null;
+const cvs=$('#gl');const ptrs=new Map();let tap0=null,pinch0=0,joy=null,mid0=null;
 cvs.addEventListener('pointerdown',e=>{cvs.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});ac();if(ptrs.size===1){tap0={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};joy=null}else{tap0=null;joy=null;W.player.goal=null;const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
 cvs.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===1&&tap0){const dx=e.clientX-tap0.x,dy=e.clientY-tap0.y;if(Math.hypot(dx,dy)>14||performance.now()-tap0.t>350&&Math.hypot(dx,dy)>6){joy={dx,dy}}}else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){W.zoom(pinch0/d);pinch0=d}}});
-function up(e){const was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(!was)return;if(ptrs.size<2)pinch0=0;
+  if(ptrs.size===1&&tap0){const dx=e.clientX-tap0.x,dy=e.clientY-tap0.y;if(Math.hypot(dx,dy)>14||performance.now()-tap0.t>350&&Math.hypot(dx,dy)>6){joy={dx,dy}}}else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(pinch0){W.zoom(pinch0/d);pinch0=d}if(mid0){W.rotate(-(mx-mid0.x)*.009);W.tilt((my-mid0.y)*.005)}mid0={x:mx,y:my}}});
+function up(e){const was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(!was)return;if(ptrs.size<2){pinch0=0;mid0=null}
   if(tap0&&!joy&&ptrs.size===0&&performance.now()-tap0.t<500){const hit=pickAt(e.clientX,e.clientY);act(hit)}if(joy){W.player.goal=null}joy=null;tap0=null}
 cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
 cvs.addEventListener('wheel',e=>{e.preventDefault();W.zoom(e.deltaY>0?1.1:.9)},{passive:false});
 const KEYS={};addEventListener('keydown',e=>{KEYS[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=0});
 function steer(){let dx=0,dz=0;if(joy){const l=Math.hypot(joy.dx,joy.dy)||1;dx=joy.dx/l;dz=joy.dy/l}const k=KEYS;if(k.arrowleft||k.a)dx=-1;if(k.arrowright||k.d)dx=1;if(k.arrowup||k.w)dz=-1;if(k.arrowdown||k.s)dz=1;
-  if(dx||dz){const l=Math.hypot(dx,dz);const P=W.player.p;W.player.goal={x:P.x+dx/l*1.5,z:P.z+dz/l*1.5,reach:.1}}else if(Object.values(KEYS).some(Boolean)===false&&joy===null){}}
+  if(KEYS.q)W.rotate(.03);if(KEYS.e)W.rotate(-.03);
+  if(dx||dz){const yw=W.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;dx=rx;dz=rz;const l=Math.hypot(dx,dz);const P=W.player.p;W.player.goal={x:P.x+dx/l*1.5,z:P.z+dz/l*1.5,reach:.1}}else if(Object.values(KEYS).some(Boolean)===false&&joy===null){}}
 const TRAVEL={camp:[0,6.5],forest:[-8,-4],pond:[10,5.4],meadow:[-2,12.5]};
 document.querySelectorAll('#views button:not(#lookB)').forEach(b=>b.onclick=()=>{SFX.tap();const p=TRAVEL[b.dataset.v];W.walkTo(p[0],p[1],.3);toast(`${b.textContent}(으)로 걸어가요`,1.4)});
+{const PL=[.72,1.08,.45],PN=['보통','높게','낮게'];let pi=0;$('#rotL').onclick=()=>{SFX.tap();W.rotate(Math.PI/4)};$('#rotR').onclick=()=>{SFX.tap();W.rotate(-Math.PI/4)};$('#tiltB').onclick=()=>{SFX.tap();pi=(pi+1)%3;W.setPitch(PL[pi]);toast('화면 각도: '+PN[pi],1.2)};}
 $('#ffB').onclick=()=>{speed=speed===1?8:1;$('#ffB').classList.toggle('on',speed>1);toast(speed>1?'시간 빨리 감기 (8배)':'보통 속도');SFX.tap()};
 $('#sndB').onclick=()=>{muted=!muted;try{localStorage.setItem('nnneco_mute',muted?'1':'0')}catch(e){}$('#sndB').textContent=muted?'🔇':'🔊';if(!muted)ac()};$('#sndB').textContent=muted?'🔇':'🔊';
 $('#exitB').onclick=()=>{save();if(history.length>1)history.back();else location.href='../'};

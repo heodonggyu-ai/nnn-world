@@ -424,8 +424,11 @@ function setEnv(env){envNow=env;const tod=env.tod;const dayK=smooth(Math.min((to
   rain.visible=env.rain>.05;}
 /* ---------- 카메라·탐험대원 ---------- */
 const player={g:null,p:new T.Vector3(0,0,6),dir:0,goal:null,walk:false,inspectT:0,rakeT:0,path:null};W.player=player;
-const camS={tx:0,tz:5,dist:15,tdist:15,pitch:.72};
+const camS={tx:0,tz:5,dist:15,tdist:15,pitch:.72,tpitch:.72,yaw:0,tyaw:0};
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?44:33;cam.updateProjectionMatrix();if(!camS.user)camS.tdist=w<h?20:15}
+function rotate(d){camS.tyaw+=d}
+function tilt(d){camS.tpitch=Math.max(.38,Math.min(1.25,camS.tpitch+d))}
+function setPitch(p){camS.tpitch=p}
 function zoom(f){camS.user=1;camS.tdist=Math.max(10,Math.min(40,camS.tdist*f))}
 const tmpV=new T.Vector3();
 function screenOf(x,y,z){tmpV.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);const vis=tmpV.z<0;tmpV.y-=tmpV.z*tmpV.z*BEND;tmpV.applyMatrix4(cam.projectionMatrix);return{x:(tmpV.x+1)/2*innerWidth,y:(1-tmpV.y)/2*innerHeight,vis:vis&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1}}
@@ -446,13 +449,14 @@ function inspect(sec){player.inspectT=sec||1.2}
 function rake(sec){player.rakeT=sec||1}
 let t0=0;function tick(dt,t){if(!player.g){player.g=model('player');SC.add(player.g)}stepPlayer(dt);player.inspectT-=dt;player.rakeT-=dt;player.cheerT=(player.cheerT||0)-dt;player.g.userData.anim(t,{walk:player.walk,inspect:player.inspectT>0,rake:player.rakeT>0,happy:player.cheerT>0},dt);
   camS.tx+=(player.p.x-camS.tx)*Math.min(1,dt*4);camS.tz+=(player.p.z-camS.tz)*Math.min(1,dt*4);camS.dist+=(camS.tdist-camS.dist)*Math.min(1,dt*5);
-  cam.position.set(camS.tx,player.p.y+camS.dist*Math.sin(camS.pitch),camS.tz+camS.dist*Math.cos(camS.pitch));cam.lookAt(camS.tx,player.p.y+.9,camS.tz-.5);cam.updateMatrixWorld();
+  camS.yaw+=(camS.tyaw-camS.yaw)*Math.min(1,dt*6);camS.pitch+=(camS.tpitch-camS.pitch)*Math.min(1,dt*6);const hd=camS.dist*Math.cos(camS.pitch),sy=Math.sin(camS.yaw),cy=Math.cos(camS.yaw);
+  cam.position.set(camS.tx+sy*hd,player.p.y+camS.dist*Math.sin(camS.pitch),camS.tz+cy*hd);cam.lookAt(camS.tx-sy*.5,player.p.y+.9,camS.tz-cy*.5);cam.updateMatrixWorld();
   sun.position.set(camS.tx-8,22,camS.tz+10);sun.target.position.set(camS.tx,0,camS.tz-3);
   clouds.forEach((c,i)=>{c.position.x+=dt*(.5+i*.1);if(c.position.x>60)c.position.x=-60});
   if(rain.visible){const p=rain.geometry.attributes.position.array;for(let i=0;i<600;i++){let y=p[i*6+1]-dt*22;if(y<0){y=12;p[i*6]=camS.tx+Math.random()*40-20;p[i*6+2]=camS.tz+Math.random()*30-22}p[i*6+1]=y;p[i*6+3]=p[i*6]+.05;p[i*6+4]=y+.55;p[i*6+5]=p[i*6+2]}rain.geometry.attributes.position.needsUpdate=true}
   for(const gl of GLOWS)gl.quaternion.copy(cam.quaternion);
   if(markerG&&markerG.visible){const p=markerG.userData.p;const b=Math.abs(Math.sin(t*3));markerG.position.set(p[0],p[1],p[2]);markerG.children[0].position.y=p[3]+.4+b*.35;markerG.children[1].position.y=p[3]+.9+b*.35;markerG.children[2].scale.setScalar(.8+.3*((t*1.5)%1));markerG.children[2].position.y=.08;markerG.rotation.y=t}
-  const fadeIt=(x,z)=>{const dx=x-player.p.x,dz=z-player.p.z;return Math.abs(dx)<4.2&&dz>-1&&dz<9.5};
+  const fadeIt=(x,z)=>{const ax=x-player.p.x,az=z-player.p.z,sy=Math.sin(camS.yaw),cy=Math.cos(camS.yaw);const dx=ax*cy-az*sy,dz=ax*sy+az*cy;return Math.abs(dx)<4.2&&dz>-1&&dz<9.5};
   for(const tr of TREES){const u=tr.userData;const f=fadeIt(tr.position.x,tr.position.z);const ms=u.kind==='pine'?null:u.col;tr.userData.can.children.forEach(c=>{if(u.blos&&u.blos.includes(c))return;const col=ms||'#3f8a52';c.material=mat(col,f?{op:.28}:{});c.castShadow=true})}
   {const f=fadeIt(oakG.position.x,oakG.position.z-1)||Math.hypot(player.p.x-oakG.position.x,player.p.z-oakG.position.z)<5;const cs=oakG.userData.cols||[];oakCanopy.children.forEach((c,i)=>c.material=mat(cs[i]||'#4f9c40',f?{op:.28}:{}))}
   cullT-=dt;if(cullT<0){cullT=.5;SC.traverse(o=>{if(o.isMesh||o.isInstancedMesh)o.frustumCulled=false})}
@@ -464,7 +468,7 @@ function add(o){SC.add(o);return o}function remove(o){SC.remove(o);GLOWS.delete(
 function setHabitat(s){plantG.forEach((g,i)=>g.visible=!!s.plants[i]);flowerG.forEach((g,i)=>g.visible=!!s.flowers[i]&&s.season!==3);logG.visible=!!s.log;
   if(AUf())return;const lv=s.leaf;pileIM.count=Math.max(8,Math.floor(110*Math.min(1,lv/80)));pileIM.visible=s.season!==3||lv>5}
 function marks(tool,s){plantMarks.forEach((m,i)=>m.visible=tool==='reed'&&!s.plants[i]);flowerMarks.forEach((m,i)=>m.visible=tool==='flower'&&!s.flowers[i]);logMark.visible=tool==='log'&&!s.log;const t=performance.now()/1000;[...plantMarks,...flowerMarks,logMark].forEach(m=>{if(m.visible){m.position.y=m.userData.y+Math.abs(Math.sin(t*3))*.12;m.rotation.y=t*.5}})}
-Object.assign(W,{cheer,setLook,marker,init,setEnv,tick,zoom,screenOf,groundAt,walkTo,inspect,rake,glow,add,remove,setHabitat,marks,get cam(){return cam},get R(){return R},get SC(){return SC},camS});
+Object.assign(W,{rotate,tilt,setPitch,cheer,setLook,marker,init,setEnv,tick,zoom,screenOf,groundAt,walkTo,inspect,rake,glow,add,remove,setHabitat,marks,get cam(){return cam},get R(){return R},get SC(){return SC},camS});
 /* ---------- 미니 관찰창 (카드·일지용 3D) ---------- */
 const Mini={};let MR,MS,MC2,cur=null,host=null;
 function mInit(){if(MR)return;MR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});MR.setPixelRatio(Math.min(2,devicePixelRatio||1));MR.setSize(300,210);MR.shadowMap.enabled=false;
