@@ -143,10 +143,11 @@ body.cine #quest,body.cine #tools,body.cine #views,body.cine #owl,body.cine #cam
 <script src="wild.js"></script>
 <script src="sim.js"></script>
 <script src="sim_au.js"></script>
+<script src="sim_x.js"></script>
 <script>
 (function(){
-const REGION=(()=>{try{return localStorage.getItem('nnneco_region')||'kr'}catch(e){return'kr'}})();const AUR=REGION==='au';const A=Art,W=W3,SM=AUR?SimAU:Sim;const $=s=>document.querySelector(s);
-const KEY=AUR?'nnneco_save_au':'nnneco_save';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==1)S=SM.newState();
+const REGION=(()=>{try{return localStorage.getItem('nnneco_region')||'kr'}catch(e){return'kr'}})();const AUR=REGION==='au';const XR=['af','am','po'].includes(REGION);const A=Art,W=W3,SM=AUR?SimAU:XR?SimX:Sim;const $=s=>document.querySelector(s);
+const KEY=REGION==='kr'?'nnneco_save':'nnneco_save_'+REGION;let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==1)S=SM.newState();
 try{const pf=JSON.parse(localStorage.getItem('nnneco_profile')||'null');if(pf)for(const k of['coins','xp','items','look','stamps'])if(pf[k]!=null)S[k]=pf[k]}catch(e){}S.popf=S.popf||{};S.cnt=S.cnt||{};
 let speed=1,muted=false;try{muted=localStorage.getItem('nnneco_mute')==='1'}catch(e){}
 W.init($('#gl'),REGION);const POS=W.POS,H=W.H,WATER=W.WATER;
@@ -436,7 +437,7 @@ function study(sp){const L=SM.FACTS[sp];return L.filter(f=>S.facts[f.id]).length
 function popN(sp){return Math.floor(S.popf[sp]||0)}
 function grow(h){for(const sp of SM.ORDER){if(!S.found[sp])continue;let N=Math.max(1,S.popf[sp]||2);const u=suit(sp);const K=Math.max(1,POPT[sp]*1.3*u.s);const r=.13*(1+study(sp));
   if(N<K)N=K/(1+((K-N)/N)*Math.exp(-r*h));else N=K+(N-K)*Math.exp(-.06*h);S.popf[sp]=Math.max(1,N)}}
-function activity(){let a=0;for(const sp of SM.ORDER)a+=S.found[sp]?Math.min(1,popN(sp)/POPT[sp]):0;return a/6}
+function activity(){if(XR){const WW=window.WILD;const t=WW.animals.length+WW.plants.length;return Math.min(1,(Object.keys((S.wild||{}).found||{}).length+Object.keys((S.flora||{}).found||{}).length)/t)}let a=0;for(const sp of SM.ORDER)a+=S.found[sp]?Math.min(1,popN(sp)/POPT[sp]):0;return a/6}
 function mood(sp){const u=suit(sp);return u.s>.7?['😊','잘 지내요']:u.s>.4?['😐','그저 그래요']:['😟','힘들어해요']}
 /* 보이는 개체 맞추기 */
 let fillT=0;function fillVisible(v,dt){fillT-=dt;if(fillT>0)return;fillT=1.2;for(const sp of SM.ORDER){if(!S.found[sp])continue;const want=Math.min(sp==='frog'||sp==='ffly'?12:9,popN(sp));if(SM.count(S,sp)>=want)continue;
@@ -487,6 +488,24 @@ function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function careInit(){const td=today();if(S.care&&S.care.d===td)return;const prev=S.care;if(prev&&prev.all){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();if(prev.d!==yd)S.streak=0}else if(prev)S.streak=0;
   let h=0;for(const ch of td)h=(h*31+ch.charCodeAt(0))%9973;const pool=CARE_POOL.slice();const pick=[];while(pick.length<3){const j=h%pool.length;pick.push(pool.splice(j,1)[0].k);h=Math.floor(h/3)+7}
   S.care={d:td,ks:pick,base:Object.fromEntries(pick.map(k=>[k,CARE_POOL.find(c=>c.k===k).v()])),done:{},all:false}}
+/* ================= 탐험 나라(아프리카·아마존·극지방): 탐험 임무·오늘의 돌봄 ================= */
+if(XR){const WW=window.WILD;
+ CARE_POOL.length=0;CARE_POOL.push({k:'xobs',t:'섬 친구 3번 관찰하기',n:3,v:()=>C('wobs'),tool:'look'},{k:'xplant',t:'식물 2번 관찰하기',n:2,v:()=>C('pobs'),tool:'look'},{k:'xfish',t:'물고기 1마리 낚기',n:1,v:()=>(S.fishd&&S.fishd.n)||0},{k:'xmap',t:'🗺️ 지도로 다른 지역에 가 보기',n:1,v:()=>C('travel')},{k:'xbin',t:'🔭 쌍안경으로 2번 관찰하기',n:2,v:()=>C('binoc')});
+ if(S.care&&S.care.ks&&S.care.ks.some(k=>!CARE_POOL.find(c=>c.k===k)))S.care=null;
+ const NA=WD0().animals.length,q0=QUESTS[0];const wf=()=>Object.keys((S.wild||{}).found||{}).length;
+ QUESTS.length=0;QUESTS.push(q0,
+  {t:'🗺️ 지도 열어 보기',h:'오른쪽 <b>🗺️ 지도</b> 버튼을 눌러요',n:1,p:()=>C('map'),at:()=>null},
+  {t:'섬 친구 3종 만나기',h:'돌아다니는 동물을 눌러 관찰해요. 겁 많은 친구는 멀리서 눌러요!',n:3,p:wf,at:()=>null},
+  {t:'식물 3종 관찰하기',h:'꽃과 풀, 작은 나무를 눌러 관찰해요',n:3,p:()=>Object.keys((S.flora||{}).found||{}).length,at:()=>null},
+  {t:'🔭 쌍안경으로 관찰하기',h:'겁 많은 새나 동물을 멀리서 눌러요',n:1,p:()=>C('binoc'),at:()=>null},
+  {t:'🎣 물고기 낚기',h:'냇가나 물가에 가면 <b>🎣 낚시</b> 버튼이 생겨요',n:1,p:()=>(S.fishd&&S.fishd.n)||0,at:()=>null},
+  {t:'섬 친구 8종 만나기',h:'🗺️ 지도로 다른 지역에도 가 봐요',n:8,p:wf,at:()=>null},
+  {t:'비밀 20개 알아내기',h:'같은 친구도 여러 번 관찰하면 새 비밀을 알려 줘요',n:20,p:()=>SM.factCount(S),at:()=>null},
+  {t:'🏅 지역 1곳 탐험 완료',h:'한 지역의 친구와 식물을 모두 만나요',n:1,p:()=>Object.keys(S.regDone||{}).length,at:()=>null},
+  {t:'모든 섬 친구 만나기',h:'낮과 밤, 계절마다 나오는 친구가 달라요',n:NA,p:wf,at:()=>null});
+ OWLTALK.length=0;OWLTALK.push(...WD0().owl);
+ drawTags=function(){};}
+function WD0(){return window.WILD}
 S.streak=S.streak||0;careInit();
 function careProg(k){const c=CARE_POOL.find(x=>x.k===k);return Math.min(c.n,c.v()-(S.care.base[k]||0))}
 function careCheck(){careInit();let n=0;for(const k of S.care.ks){const c=CARE_POOL.find(x=>x.k===k);if(careProg(k)>=c.n){n++;if(!S.care.done[k]){S.care.done[k]=1;S.coins+=15;addXP(15);toast(`✅ 오늘의 돌봄: ${c.t} 완료! 🍃+15`,2.5);SFX.plant()}}}
@@ -927,7 +946,7 @@ const WD=window.WILD;S.wild=S.wild||{found:{},facts:{}};S.flora=S.flora||{found:
 Object.assign(TRAVEL,{mtn:[1,-27],flat:[34,7.5],paddy:[-1.5,25.5],val:[-31,-3],bamboo:[-34,-10]});
 Object.assign(HABN,{mtn:WD.RN.mtn,flat:WD.RN.flat,paddy:WD.RN.paddy,val:WD.RN.val});
 const REGS=AUR?['home','mtn','val','paddy','flat']:['home','mtn','val','paddy','flat'];
-const REM={home:'🏕️',mtn:AUR?'🪨':'⛰️',val:'🏞️',paddy:AUR?'🌾':'🌾',flat:AUR?'🌿':'🦀',bamboo:'🎋'};
+const REM=WD.REM||{home:'🏕️',mtn:AUR?'🪨':'⛰️',val:'🏞️',paddy:AUR?'🌾':'🌾',flat:AUR?'🌿':'🦀',bamboo:'🎋'};
 let s3=101;const rr=()=>{s3=(s3*16807)%2147483647;return s3/2147483647};
 function spotIn(r,opt){const C={home:[0,4],mtn:W.RG.mtn,val:W.RG.val,paddy:W.RG.paddy,flat:W.RG.flat};const RAD={home:19,mtn:15,val:15,paddy:15,flat:14};
   for(let i=0;i<600;i++){let x,z;if(r==='flat'){const a=.12+(rr()-.5)*1.1;const R0=W.islandR(a);const d=R0-4.5-rr()*9;x=Math.cos(a)*d;z=Math.sin(a)*d;if(W.flatAt(x,z)<.55)continue}
@@ -966,7 +985,7 @@ function floraSpawn(){for(const o of WD.plants){const n=o.r==='home'?3:4;for(let
 function floraUpdate(){const P=W.player.p;for(const f of floraV){f.g.visible=!uwOn&&!dnOn&&Math.hypot(f.x-P.x,f.z-P.z)<44}}
 /* ---- 관찰 카드 ---- */
 function seasonTxt(o){const tm=o.time==='night'?'🌙 밤에 나와요':o.time==='day'?'☀️ 낮에 나와요':'🕐 아무 때나 만날 수 있어요';const se=o.season?' · '+o.season.map(i=>['봄','여름','가을','겨울'][i]).join('·'):'';return tm+se}
-function dexCard(kind,o,binoc){const D=kind==='w'?S.wild:S.flora;const first=!D.found[o.id];const known=o.f.filter((_,i)=>D.facts[o.id+i]);const ni=o.f.findIndex((_,i)=>!D.facts[o.id+i]);const B=$('#cardB');B.innerHTML='';
+function dexCard(kind,o,binoc){const D=kind==='w'?S.wild:S.flora;S.cnt[kind==='w'?'wobs':'pobs']=(S.cnt[kind==='w'?'wobs':'pobs']||0)+1;if(binoc)S.cnt.binoc=(S.cnt.binoc||0)+1;const first=!D.found[o.id];const known=o.f.filter((_,i)=>D.facts[o.id+i]);const ni=o.f.findIndex((_,i)=>!D.facts[o.id+i]);const B=$('#cardB');B.innerHTML='';
   if(first){D.found[o.id]=SM.env(S).dayIn||1;S.coins+=25;addXP(20);W.cheer(2.5)}
   const h=document.createElement('div');h.innerHTML=`<h2>${binoc?'🔭 ':''}${o.n}${first?' <span style="font-size:14px;background:#ffcf2a;border-radius:8px;padding:2px 6px;vertical-align:middle">새 친구!</span>':''}</h2><div class="sub">${REM[o.r]||''} ${WD.RN[o.r]}${kind==='w'?' · '+seasonTxt(o):''}${binoc?' · 쌍안경으로 살짝 관찰했어요':''}</div>`;B.appendChild(h);
   const mv=document.createElement('div');mv.className='mini';B.appendChild(mv);W.Mini.show(mv,(kind==='w'?'w_':'p_')+o.id,{});
@@ -1005,11 +1024,11 @@ function mapDraw(cv){const c=cv.getContext('2d'),N=cv.width,Rr=58;c.clearRect(0,
   const toS=(x,z)=>[(x/Rr/2+.5)*N,(z/Rr/2+.5)*N];c.font=`${Math.round(N/14)}px sans-serif`;c.textAlign='center';c.textBaseline='middle';
   for(const [k,em] of [['camp','🏕️'],['mtn',REM.mtn],['flat',REM.flat],['paddy',REM.paddy],['val',REM.val]]){const [x,z]=TRAVEL[k];const [a,b]=toS(x,z);c.fillText(em,a,b)}
   const P=W.player.p;const [px,pz]=toS(P.x,P.z);c.fillStyle='#e8402a';c.beginPath();c.arc(px,pz,N/45,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
-function openMap(){const B=$('#cardB');const dest=[['camp','🏕️ 캠프','home'],['mtn',REM.mtn+' '+WD.RN.mtn,'mtn'],['val',REM.val+' '+WD.RN.val,'val'],['paddy',REM.paddy+' '+WD.RN.paddy,'paddy'],['flat',REM.flat+' '+WD.RN.flat,'flat']];if(!AUR)dest.push(['bamboo','🎋 대나무숲','val']);
+function openMap(){S.cnt.map=(S.cnt.map||0)+1;const B=$('#cardB');const dest=[['camp','🏕️ 캠프','home'],['mtn',REM.mtn+' '+WD.RN.mtn,'mtn'],['val',REM.val+' '+WD.RN.val,'val'],['paddy',REM.paddy+' '+WD.RN.paddy,'paddy'],['flat',REM.flat+' '+WD.RN.flat,'flat']];if(!AUR)dest.push(['bamboo','🎋 대나무숲','val']);
   B.innerHTML=`<h2>🗺️ 섬 지도</h2><div class="sub">가고 싶은 곳을 누르면 바로 이동해요 · 빨간 점이 나예요</div><canvas id="mapC" width="300" height="300" style="width:min(70vw,300px,42vh);height:auto;display:block;margin:6px auto;border-radius:16px"></canvas><div id="mapL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="row"><button class="btn gray">닫기</button></div>`;
   mapDraw(B.querySelector('#mapC'));const L=B.querySelector('#mapL');for(const [k,nm,r] of dest){const t=regTotal(r);const b=document.createElement('button');b.className='btn';b.style.cssText='padding:8px 6px;font-size:14px;line-height:1.2';b.innerHTML=`${nm}<br><span style="font-size:11px;opacity:.85">친구 ${t.fa}/${t.a.length} · 식물 ${t.fp}/${t.p.length}${S.regDone[r]?' 🏅':''}</span>`;b.dataset.k=k;b.onclick=()=>{closeModal('#cardM');fastTravel(k,nm)};L.appendChild(b)}
   B.querySelector('.btn.gray').onclick=()=>closeModal('#cardM');openModal('#cardM')}
-function fastTravel(k,nm){const [x,z]=TRAVEL[k];const fd=document.createElement('div');fd.style.cssText='position:fixed;inset:0;background:#fff8e8;z-index:30;opacity:0;transition:opacity .35s;pointer-events:none';document.body.appendChild(fd);requestAnimationFrame(()=>fd.style.opacity=1);SFX.tap();tone(523,.1,'triangle',.05);tone(784,.15,'triangle',.05,0,.12);
+function fastTravel(k,nm){S.cnt.travel=(S.cnt.travel||0)+1;const [x,z]=TRAVEL[k];const fd=document.createElement('div');fd.style.cssText='position:fixed;inset:0;background:#fff8e8;z-index:30;opacity:0;transition:opacity .35s;pointer-events:none';document.body.appendChild(fd);requestAnimationFrame(()=>fd.style.opacity=1);SFX.tap();tone(523,.1,'triangle',.05);tone(784,.15,'triangle',.05,0,.12);
   setTimeout(()=>{W.player.p.set(x,0,z);W.player.goal=null;W.camS.tx=x;W.camS.tz=z;fd.style.opacity=0;toast(`${nm}에 도착했어요!`,2.2);setTimeout(()=>fd.remove(),400)},380)}
 /* ---- 지역 들어서면 안내 ---- */
 let regNow='home',regT=0;S.regSeen=S.regSeen||{};
@@ -1031,9 +1050,12 @@ wildSpawn();floraSpawn();
 function wildTick(dt,t){const v=SM.env(S);wildUpdate(dt,t,v);if(t%1<dt)floraUpdate();regTick(dt);fishTick(dt)}
 /* ================= 시작할 때 나라·지역 고르기 (등급이 오르면 더 많이) ================= */
 const LOCS=[['kr','camp','🏕️ 캠프',0],['kr','paddy','🌾 남쪽 논·들판',0],['kr','mtn','⛰️ 북쪽 산',1],['kr','val','🏞️ 서쪽 계곡',1],['kr','flat','🦀 동쪽 갯벌',2],['kr','bamboo','🎋 대나무숲',2],
- ['au','camp','🏕️ 캠프',2],['au','paddy','🌾 초원',2],['au','mtn','🪨 붉은 바위산',3],['au','val','🏞️ 개울',3],['au','flat','🌿 맹그로브 갯벌',3]];
-const CTRY=[['kr','🇰🇷','대한민국',0],['au','🇦🇺','호주',2],['af','🦁','아프리카 사바나',4,1],['am','🌴','아마존 열대우림',5,1],['po','🐧','극지방',5,1]];
-const curC=AUR?'au':'kr';
+ ['au','camp','🏕️ 캠프',2],['au','paddy','🌾 초원',2],['au','mtn','🪨 붉은 바위산',3],['au','val','🏞️ 개울',3],['au','flat','🌿 맹그로브 갯벌',3],
+ ['af','camp','🏕️ 캠프',3],['af','paddy','🌾 사바나 초원',3],['af','mtn','🪨 바위 언덕',3],['af','val','🐊 강가',3],['af','flat','🦩 소금 호수',3],
+ ['am','camp','🏕️ 캠프',4],['am','paddy','🌳 열대우림',4],['am','mtn','⛰️ 안개 고원',4],['am','val','🛶 아마존 강',4],['am','flat','🌊 강 하구 습지',4],
+ ['po','camp','🏕️ 기지',5],['po','mtn','🦊 북극 툰드라',5],['po','paddy','❄️ 설원',5],['po','val','🏔️ 빙하 골짜기',5],['po','flat','🐧 남극 해안',5]];
+const CTRY=[['kr','🇰🇷','대한민국',0],['au','🇦🇺','호주',2],['af','🦁','아프리카 사바나',3],['am','🌴','아마존 열대우림',4],['po','🐧','극지방',5]];
+const curC=REGION;
 function locMin(c,k){const l=LOCS.find(x=>x[0]===c&&x[1]===k);return l?l[3]:0}
 function locOK(c,k){return rankI()>=locMin(c,k)||(c===curC&&k==='camp')}
 function rankName(i){return RANKS[Math.min(i,RANKS.length-1)][1]}
@@ -1045,10 +1067,12 @@ function startPick(done){let sel=curC;const B=$('#cardB');const ri=rankI();
     B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=b.dataset.c;SFX.tap();draw()});
     B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const k=b.dataset.k;SFX.tap();
       if(sel===curC){closeModal('#cardM');goStart(k);setTimeout(done,300);return}
-      save();try{localStorage.setItem('nnneco_region',sel);localStorage.setItem('nnneco_startAt',k);sessionStorage.setItem('nnneco_skipPick','1')}catch(e){}SFX.found();B.innerHTML=`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✈️</div><h2>${sel==='au'?'호주':'대한민국'}로 떠나요!</h2></div>`;setTimeout(()=>location.reload(),900)})};
+      save();try{localStorage.setItem('nnneco_region',sel);localStorage.setItem('nnneco_startAt',k);sessionStorage.setItem('nnneco_skipPick','1')}catch(e){}SFX.found();const cn=CTRY.find(c=>c[0]===sel);B.innerHTML=`<div style="text-align:center;padding:40px 0"><div style="font-size:60px">✈️</div><h2>${cn[1]} ${cn[2]}(으)로 떠나요!</h2></div>`;setTimeout(()=>location.reload(),900)})};
   draw();openModal('#cardM')}
+if(XR){for(const k of ['map','fish','cam','look','v_camp','v_forest','v_pond','v_meadow'])S.unl[k]=1;applyUnl()}
+function xrWelcome(done){if(!XR||S.cnt.welcome){done();return}S.cnt.welcome=1;save();const w=WD.welcome;const B=$('#cardB');B.innerHTML=`<h2>${w[0]}</h2><div class="fact" style="text-align:center;font-size:54px">${w[1]}</div><div class="hint" style="font-size:16px;line-height:1.5">${w[2]}</div><div class="row"><button class="btn">탐험 시작!</button></div>`;B.querySelector('.btn').onclick=()=>{closeModal('#cardM');setTimeout(done,300)};openModal('#cardM');SFX.found()}
 {const _op=opening;opening=function(){let skip=false,at=null;try{skip=sessionStorage.getItem('nnneco_skipPick')==='1';sessionStorage.removeItem('nnneco_skipPick');at=localStorage.getItem('nnneco_startAt');localStorage.removeItem('nnneco_startAt')}catch(e){}
-  if(skip){if(at&&locOK(curC,at))goStart(at);_op();return}setTimeout(()=>startPick(()=>_op()),500)}}
+  if(skip){if(at&&locOK(curC,at))goStart(at);setTimeout(()=>xrWelcome(_op),400);return}setTimeout(()=>startPick(()=>xrWelcome(_op)),500)}}
 /* 지도 빠른 이동도 등급에 맞춰 */
 {const _om=openMap;openMap=function(){_om();$('#cardB').querySelectorAll('#mapL .btn').forEach(b=>{const k=b.dataset.k;if(!k)return;if(!locOK(curC,k)){b.disabled=true;b.style.opacity=.45;b.style.background='#b8b0a0';b.style.boxShadow='none';b.innerHTML=b.innerHTML.replace(/<br>.*$/,`<br><span style="font-size:11px">🔒 ${rankName(locMin(curC,k))}부터 · 걸어서는 갈 수 있어요</span>`);b.onclick=()=>{SFX.tap();toast('등급이 오르면 바로 이동할 수 있어요. 지금은 걸어서 가 봐요!',2.5)}}})}}
 /* ---------- 메인 루프 ---------- */
@@ -1069,7 +1093,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
   const tn=v.tod<.08?'새벽':v.tod<.3?'아침':v.tod<.55?'낮':v.tod<.67?'저녁':'밤';$('#calT').textContent=`${v.seasonName} ${v.dayIn}일째`;$('#calS').textContent=`${tn}${v.rain?' · 비':v.rainSoon?' · 곧 비가 올 것 같아요':''} · ${v.year}년차`;
   if(tAcc%1<dt)paintCal(v);$('#coins').textContent=S.coins;
   if(owlMsg){owlMsgT-=dt;if(owlMsgT<=0)owlMsg=null}bubT-=dt;if(bubT<=0&&!$('#bub').classList.contains('hide'))$('#bub').classList.add('hide');
-  {const db=$('#diveB');const P=W.player.p;const near=Math.hypot(P.x-W.PC.x,P.z-W.PC.z)<11;const dC=Math.hypot(P.x,P.z),coast=dC>W.islandR(Math.atan2(P.z,P.x))-7.5;db.dataset.mode=coast?'sea':'pond';db.textContent=uwOn?'⬆️ 물 밖으로':coast?'🌊 바다 잠수':'🤿 잠수';db.style.display=(uwOn||((near||coast)&&isUnl('dive')))&&!dnOn&&!cineOn?'block':'none';$('#swimUD').style.display=uwOn?'flex':'none'}
+  {const db=$('#diveB');const P=W.player.p;const near=Math.hypot(P.x-W.PC.x,P.z-W.PC.z)<11;const dC=Math.hypot(P.x,P.z),coast=dC>W.islandR(Math.atan2(P.z,P.x))-7.5;db.dataset.mode=coast?'sea':'pond';db.textContent=uwOn?'⬆️ 물 밖으로':coast?'🌊 바다 잠수':'🤿 잠수';db.style.display=(uwOn||((near||coast)&&isUnl('dive')&&!XR))&&!dnOn&&!cineOn?'block':'none';$('#swimUD').style.display=uwOn?'flex':'none'}
   ambient(dt,v);music(dt,v);if(tAcc%1<dt)careCheck();if(tAcc%3<dt){W.vital=Math.max(.15,Math.min(1,.15+activity()*1.1))}
   if(uwOn){if(uwMode==='sea')seaUpdate(dt,tAcc);else uwUpdate(dt,tAcc);evUpdate(dt,tAcc)}if(dnOn)dnUpdate(dt,tAcc);openTick(dt,tAcc);wildTick(dt,tAcc);W.tick(dt,tAcc,v);W.Mini.tick(dt);requestAnimationFrame(frame)}
 function paintCal(v){const cv=$('#calIc'),c=cv.getContext('2d');c.clearRect(0,0,60,60);const S2=A.makeStyle(c,0);c.save();c.scale(1.5,1.5);
