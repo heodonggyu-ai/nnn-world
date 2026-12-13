@@ -43,7 +43,7 @@ const spMap=(u,v,p,fx,fy)=>{let nx=p?v:u,ny=p?u:v;if(fx)nx=1-nx;if(fy)ny=1-ny;re
 const spiralEnd=(p,fx,fy)=>spMap(SP.end[0],SP.end[1],p,fx,fy);
 
 /* ---------- 인물 레이아웃 ---------- */
-function pLayout(id,side){
+function pLayout(id,side){if(BY[id]&&BY[id].base)id=BY[id].base;
   const sx=side==='R'?2/3:1/3,dir=side==='R'?-1:1,P=(x,eye,u,ext,ex={})=>Object.assign({x,top:eye-.45*u,u,ext,dir},ex);let figs,ex={};
   switch(id){
     case 'close':figs=[P(.5,1/3,.55,'bust')];ex.eye=1/3;break;
@@ -145,15 +145,15 @@ const CATS=Object.assign({basic:'기본 구도',portrait:'인물 구도'},window
 
 /* 실사 사진 */
 const RP=window.REF_PHOTOS||{},PIMG={},PWAIT=new Set();let onPhoto=null;
-function photoOf(it){if(!it)return null;const r=RP[it.sid||it.id];if(!r)return null;let p=PIMG[r[0]];if(!p){p=PIMG[r[0]]={img:new Image(),ok:false,by:r[1],ids:new Set()};p.img.crossOrigin='anonymous';
+function photoOf(it){if(!it)return null;const r=it.rp||RP[it.sid||it.id];if(!r)return null;let p=PIMG[r[0]];if(!p){p=PIMG[r[0]]={img:new Image(),ok:false,by:r[1],ids:new Set()};p.img.crossOrigin='anonymous';
   p.img.onload=()=>{p.ok=true;p.ids.forEach(i=>onPhoto&&onPhoto(i))};p.img.src='https://images.unsplash.com/'+r[0]+'?w=720&h=960&fit=crop&crop=entropy&q=72&auto=format'}p.ids.add(it.id);return p}
-function drawThumb(id,c,w,h,opt={}){const it=BY[id];if(!it)return;c.save();
+function drawThumb(id,c,w,h,opt={}){let it=BY[id];if(!it)return;if(it.base&&(opt.illust||!(photoOf(it)||{}).ok)){id=it.base;it=BY[id];if(!it)return}c.save();
   const ph=opt.illust?null:photoOf(it);if(ph&&ph.ok){const im=ph.img,k=Math.max(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,(w-im.naturalWidth*k)/2,(h-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);c.restore();return}
   if(it.kind==='style'){PHOTO_STYLES.drawScene(it.sid,c,w,h);if(opt.guide!==false)PHOTO_STYLES.drawGuide(it.sid,c,w,h,{lw:2,sample:1,color:opt.color})}
   else{if(it.kind==='basic')basicScene(id,c,w,h);else portraitScene(id,c,w,h);K.post(c,w,h);
     if(opt.guide!==false){const st={pSide:'L',spiralFlip:{x:false,y:false}},o={color:opt.color||'rgba(255,216,77,.95)',lw:2,sample:1};it.kind==='basic'?basicOverlay(c,id,w,h,st,o):portraitOverlay(c,id,w,h,st,o)}}
   c.restore()}
-function drawOverlay(id,c,W,H,st,opt={}){const it=BY[id];if(!it)return;const o=Object.assign({color:'rgba(255,216,77,.92)',lw:Math.max(1.6,W/240)},opt);
+function drawOverlay(id,c,W,H,st,opt={}){if(BY[id]&&BY[id].base)id=BY[id].base;const it=BY[id];if(!it)return;const o=Object.assign({color:'rgba(255,216,77,.92)',lw:Math.max(1.6,W/240)},opt);
   if(it.kind==='style')PHOTO_STYLES.drawGuide(it.sid,c,W,H,{color:o.color,lw:o.lw});else if(it.kind==='basic')basicOverlay(c,id,W,H,st,o);else portraitOverlay(c,id,W,H,st,o)}
 
 /* ---------- 장면 분석 ---------- */
@@ -207,7 +207,7 @@ function score(f,st){
 function moveHint(sx,sy,tx,ty,st,who){const dx=tx-sx,dy=ty-sy,T=.055;if(Math.abs(dx)<T&&Math.abs(dy)<T)return null;const p=[];
   if(st.mode==='live'&&st.facing==='environment'){if(Math.abs(dx)>=T)p.push(dx>0?'← 왼쪽으로':'→ 오른쪽으로');if(Math.abs(dy)>=T)p.push(dy>0?'↑ 위로':'↓ 아래로');return'폰을 살짝 '+p.join(' · ')}
   if(Math.abs(dx)>=T)p.push(dx>0?'→ 오른쪽':'← 왼쪽');if(Math.abs(dy)>=T)p.push(dy>0?'↓ 아래':'↑ 위');return(who||'주인공')+'을 화면 '+p.join(' · ')+' 쪽으로'}
-function hint(id,f,st,W,H){
+function hint(id,f,st,W,H){if(BY[id]&&BY[id].base)id=BY[id].base;
   const it=BY[id],now=performance.now();if(!it)return{t:''};if(!f)return{t:st.mode==='idle'?'':'장면을 읽는 중…'};let src=null,tgt=null,t=null,ok=false;
   if(it.kind==='style'){const steps=it.steps;if(it.target){const uf=it.face&&f.skin;src=uf?[f.skx,f.sky]:[f.cx,f.cy];tgt=it.target;const p=moveHint(src[0],src[1],tgt[0],tgt[1],st,uf?'얼굴':'주인공');if(!p){ok=true;t='좋아요, 지금 찍으세요'}else t=Math.floor(now/5000)%2?steps[Math.floor(now/10000)%steps.length]:p}else t=steps[Math.floor(now/4000)%steps.length]}
   else if(id==='horizonLow'||id==='horizonHigh'){const ty=id==='horizonLow'?2/3:1/3;if(!f.hor)return{t:'하늘과 땅이 보이게 비춰주세요'};const dy=ty-f.hy;src=[.5,f.hy];tgt=[.5,ty];
@@ -251,5 +251,7 @@ function recommend(sc,ema,n=12){if(!sc)return[];const out=[],seen=new Set(),push
     if(sc.n&&i.face)s+=1;if(!sc.n&&i.face&&sc.k!=='general')s-=1.5;if(sc.n>=2&&i.cat==='couple')s+=1;if(sc.dark&&i.cat==='night')s+=1.5;
     let h=0;for(const c of i.id)h=(h*31+c.charCodeAt(0))%997;return[i.id,s+h/997*.8]}).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]);
   st.slice(0,n).forEach(x=>push(x[0]));sc.basic.forEach(push);return out.slice(0,n+3)}
-window.PhotoCore={photoOf,setOnPhoto:f=>{onPhoto=f},scene,recommend,SCN,items:ITEMS,byId:BY,cats:CATS,drawThumb,drawOverlay,analyze,getCrop,score,hint,follow,pLayout,PT};
+/* 같은 구도 가이드에 다른 실사 예시를 붙인 레퍼런스: {id,base,name,rp:[사진id,작가]} */
+function addRef(r){const b=BY[r.base];if(!b||BY[r.id])return;const it=Object.assign({},b,{id:r.id,base:r.base,name:r.name||b.name,rp:r.rp,auto:0});ITEMS.push(it);BY[r.id]=it}
+window.PhotoCore={photoOf,addRef,setOnPhoto:f=>{onPhoto=f},scene,recommend,SCN,items:ITEMS,byId:BY,cats:CATS,drawThumb,drawOverlay,analyze,getCrop,score,hint,follow,pLayout,PT};
 })();
