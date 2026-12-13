@@ -2,7 +2,7 @@
 (function(){
 const T=THREE;const W={};
 const BEND=0.0042;
-const STY=(()=>{try{const m=location.search.match(/sticker|flat/);return m?m[0]:(localStorage.getItem('nnneco_style')||'')}catch(e){return''}})();W.STY=STY;
+const STY=(()=>{try{const m=location.search.match(/sticker|flat|classic|felt|paper/);if(m)return m[0]==='classic'||m[0]==='felt'||m[0]==='paper'?'':m[0];return localStorage.getItem('nnneco_style')||'flat'}catch(e){return'flat'}})();W.STY=STY;
 const PAPER=(()=>{try{return /paper/.test(location.search)||localStorage.getItem('nnneco_style')==='paper'}catch(e){return false}})();W.PAPER=PAPER;
 const FELT=(()=>{try{return /felt/.test(location.search)||localStorage.getItem('nnneco_style')==='felt'}catch(e){return false}})();W.FELT=FELT;
 const FELT_V='varying vec3 vFP;\n',FELT_F='varying vec3 vFP;\nfloat fh(vec3 p){p=fract(p*.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat fn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
