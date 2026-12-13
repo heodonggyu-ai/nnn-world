@@ -82,6 +82,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe5cf;font-family:va
 .dest .s{width:46px;height:46px;border-radius:50%;border:3px dashed #0003;display:grid;place-items:center;font-size:11px;text-align:center;flex:none}
 .dest .s.ok{border:3px solid #d9483b;color:#d9483b;transform:rotate(-12deg)}
 #bub.hide{display:none}
+#swimUD{display:none;position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:6;flex-direction:column;gap:10px}#swimUD button{width:52px;height:52px;border-radius:50%;border:none;background:#fbf4e3;box-shadow:0 3px 0 #0002;font-size:24px;cursor:pointer}
 #diveB{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:6;border:none;border-radius:22px;padding:9px 18px;font-family:var(--f);font-size:16px;color:#fff;background:#3a8ac8;box-shadow:0 3px 0 #2a6a9a;cursor:pointer}
 body.diving #tools,body.diving #views,body.diving #tags,body.diving #quest,body.diving #qarrow,body.diving #vig{display:none!important}body.diving #diveB{background:#f2b134;box-shadow:0 3px 0 #c88a1a;bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #timeB{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;border:none;border-radius:22px;padding:9px 18px;font-family:var(--f);font-size:16px;color:#fff;background:#e8a040;box-shadow:0 3px 0 #b87a2a;cursor:pointer}
@@ -106,7 +107,7 @@ body.dino #tools,body.dino #views,body.dino #tags,body.dino #quest,body.dino #qa
 <div id="views"><button data-v="look" id="lookB">👒 꾸미기</button><button data-v="time" id="tmB">⏳ 시간여행</button><button data-v="camp">🏕️ 캠프</button><button data-v="forest">🌳 숲</button><button data-v="pond">💧 연못</button><button data-v="meadow">🌼 꽃밭</button></div>
 <div id="quest" class="paper"></div><div id="qarrow">➤</div>
 <div id="owl"><canvas id="owlC" width="180" height="200"></canvas><div id="bub" class="paper">안녕! 나는 부엉 박사야.</div></div>
-<button id="diveB">🤿 잠수</button><button id="timeB">⏳ 현재로 돌아가기</button><div id="camB"><button id="rotL" title="왼쪽으로 돌리기">↺</button><button id="tiltB" title="각도">↕</button><button id="rotR" title="오른쪽으로 돌리기">↻</button></div>
+<button id="diveB">🤿 잠수</button><div id="swimUD"><button id="swU">⬆</button><button id="swD">⬇</button></div><button id="timeB">⏳ 현재로 돌아가기</button><div id="camB"><button id="rotL" title="왼쪽으로 돌리기">↺</button><button id="tiltB" title="각도">↕</button><button id="rotR" title="오른쪽으로 돌리기">↻</button></div>
 <div id="tools" class="paper"></div>
 <div id="tags"></div>
 <div id="toast" class="paper"></div>
@@ -297,7 +298,7 @@ function renderJournal(){const fc=SM.factCount(S),tot=SM.totalFacts(),nf=Object.
   {const b=document.createElement('button');b.innerHTML='<div style="font-size:26px;height:40px;line-height:40px">🤿</div>물속 도감';b.classList.toggle('on',jSel==='uw');b.onclick=()=>{jSel='uw';SFX.tap();renderJournal()};T.appendChild(b)}
   {const b=document.createElement('button');b.innerHTML='<div style="font-size:26px;height:40px;line-height:40px">🦖</div>공룡 도감';b.classList.toggle('on',jSel==='dino');b.onclick=()=>{jSel='dino';SFX.tap();renderJournal()};T.appendChild(b)}
   if(jSel==='dino'){const B=$('#jbody');B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🦖 공룡 도감</h2><div class="sub">${dnUnlocked()?'⏳ 타임머신으로 백악기에 가서 만난 공룡들이에요':'🍃 나뭇잎 탐험대원이 되면 타임머신이 열려요'}</div>`;for(const id in DINOSP){const sp=DINOSP[id];const fd=S.dino.found[id];const d=document.createElement('div');d.className='dest';const im=new Image();im.src=W.Mini.thumb(sp.k,{});im.style.cssText='width:64px;height:48px;object-fit:contain'+(fd?'':';filter:brightness(0) opacity(.35)');d.appendChild(im);const tx=document.createElement('div');tx.style.flex='1';tx.innerHTML=`<b>${fd?sp.n:'???'}</b>`+sp.f.map((f,k)=>`<div class="jf ${S.dino.facts[id+k]?'':'lock'}" style="font-size:17px">${S.dino.facts[id+k]?'✏️ '+f:'🔒 '+(fd?'다시 살펴봐요':'공룡시대에서 찾아봐요')}</div>`).join('');d.appendChild(tx);B.appendChild(d)}return}
-  if(jSel==='uw'){const B=$('#jbody');B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🤿 물속 도감</h2><div class="sub">${AUR?'빌라봉':'연못'}에 잠수해서 만난 친구들이에요</div>`;for(const id in UWSP){const sp=UWSP[id];const fd=S.dive.found[id];const d=document.createElement('div');d.className='dest';const im=new Image();im.src=W.Mini.thumb(sp.k,{});im.style.cssText='width:64px;height:48px;object-fit:contain'+(fd?'':';filter:brightness(0) opacity(.35)');d.appendChild(im);const tx=document.createElement('div');tx.style.flex='1';tx.innerHTML=`<b>${fd?sp.n:'???'}</b>`+sp.f.map((f,k)=>`<div class="jf ${S.dive.facts[id+k]?'':'lock'}" style="font-size:17px">${S.dive.facts[id+k]?'✏️ '+f:'🔒 '+(fd?'다시 살펴봐요':sp.why||'잠수해서 찾아봐요')}</div>`).join('');d.appendChild(tx);B.appendChild(d)}return}
+  if(jSel==='uw'){const B=$('#jbody');B.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">🤿 물속 도감</h2><div class="sub">${AUR?'빌라봉':'연못'}에 잠수해서 만난 친구들이에요</div>`;for(const [id,sp,sea] of [...Object.entries(UWSP).map(([a,b])=>[a,b,0]),...Object.entries(SEASP).map(([a,b])=>[a,b,1])]){const fd=S.dive.found[id];const d=document.createElement('div');d.className='dest';const im=new Image();im.src=W.Mini.thumb(sp.k,{});im.style.cssText='width:64px;height:48px;object-fit:contain'+(fd?'':';filter:brightness(0) opacity(.35)');d.appendChild(im);const tx=document.createElement('div');tx.style.flex='1';tx.innerHTML=`<b>${sea?'🌊 ':'🤿 '}${fd?sp.n:'???'}</b>`+sp.f.map((f,k)=>`<div class="jf ${S.dive.facts[id+k]?'':'lock'}" style="font-size:17px">${S.dive.facts[id+k]?'✏️ '+f:'🔒 '+(fd?'다시 살펴봐요':sea?'바닷가에서 🌊 바다 잠수로 찾아봐요':sp.why||'잠수해서 찾아봐요')}</div>`).join('');d.appendChild(tx);B.appendChild(d)}return}
   const B=$('#jbody');const sp=SM.SPEC[jSel];const found=S.found[jSel];B.innerHTML='';
   const h=document.createElement('div');h.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">${found?sp.name:'아직 못 만난 생물'}</h2><div class="sub">${sp.grp}에 살아요${found?` · ${found}일째에 처음 만남`:''}</div>`;B.appendChild(h);
   const life=document.createElement('div');life.className='life';sp.stages.forEach((stg,i)=>{const d=document.createElement('div');if(S.seen[jSel]&&S.seen[jSel][i]&&found){const im=new Image();im.src=W.Mini.thumb(mkey(null,jSel,i),{});d.appendChild(im)}else{const q=document.createElement('div');q.className='q';q.textContent='?';d.appendChild(q)}d.append(stg.n);life.appendChild(d);if(i<sp.stages.length-1){const ar=document.createElement('div');ar.style.width='14px';ar.style.alignSelf='center';ar.textContent='→';life.appendChild(ar)}});B.appendChild(life);
@@ -640,10 +641,10 @@ function uwUpdate(dt,t){for(const v of uwV){if(v.deco)continue;const sp=v.zone==
   if(!v.tg||Math.hypot(v.tg[0]-v.p[0],v.tg[2]-v.p[2])<.2){if(v.school&&Math.random()<.7){const s=v.school;s[0]+=(Math.random()-.5)*3;s[2]+=(Math.random()-.5)*3;s[0]=Math.max(-12,Math.min(12,s[0]));s[2]=Math.max(-12,Math.min(12,s[2]));v.tg=[s[0]+(Math.random()-.5)*2,v.zone==='mid'?s[1]+(Math.random()-.5):v.p[1],s[2]+(Math.random()-.5)*2]}else v.tg=uwPos(v.zone)}
   const dx=v.tg[0]-v.p[0],dy=v.tg[1]-v.p[1],dz=v.tg[2]-v.p[2],l=Math.hypot(dx,dy,dz)||1;const s=Math.min(l,sp*dt);v.p[0]+=dx/l*s;v.p[1]+=dy/l*s;v.p[2]+=dz/l*s;
   if(v.zone==='floor')v.p[1]=W.UW.fy(v.p[0],v.p[2])+.08;v.g.position.set(v.p[0],v.p[1]+(v.zone==='mid'?Math.sin(t*2+v.ph)*.05:0),v.p[2]);const ry=Math.atan2(dx,dz);let dr=ry-v.g.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;v.g.rotation.y+=dr*Math.min(1,dt*4);v.g.userData.anim(t+v.ph,{walk:true,fly:false},dt)}}
-function diveIn(){if(uwOn)return;W.UW.enter();uwSpawn();uwOn=true;document.body.classList.add('diving');SFX.water();noise(.8,.08,600);toast('🤿 풍덩! 물속이에요. 물고기나 생물을 눌러 살펴봐요',3);S.cnt.dive=(S.cnt.dive||0)+1}
+function diveIn(mode){if(uwOn)return;uwMode=mode||'pond';W.UW.enter(uwMode);if(uwMode==='sea')seaSpawn();else uwSpawn();uwOn=true;document.body.classList.add('diving');SFX.water();noise(.8,.08,600);toast(uwMode==='sea'?'🌊 풍덩! 바닷속이에요. ⬆⬇로 깊이를 바꿀 수 있어요':'🤿 풍덩! 물속이에요. 물고기나 생물을 눌러 살펴봐요',3);S.cnt.dive=(S.cnt.dive||0)+1}
 function diveOut(){if(!uwOn)return;W.UW.exit();uwOn=false;document.body.classList.remove('diving');SFX.water();toast('물 밖으로 나왔어요',1.5)}
-function uwObserve(v){if(v.ent){observeEnt(v.ent);return}const sp=UWSP[v.uw];const known=sp.f.filter((_,i)=>S.dive.facts[v.uw+i]);const ni=sp.f.findIndex((_,i)=>!S.dive.facts[v.uw+i]);const isNew=!S.dive.found[v.uw];S.dive.found[v.uw]=1;S.cnt.obs_uw=(S.cnt.obs_uw||0)+1;
-  const B=$('#cardB');B.innerHTML=`<h2>${sp.n}</h2><div class="sub">🤿 물속 친구${isNew?' · 처음 만났어요!':''}</div>`;const mv=document.createElement('div');mv.className='mini';B.appendChild(mv);W.Mini.show(mv,sp.k,{walk:true});
+function uwObserve(v){if(v.ent){observeEnt(v.ent);return}const sp=v.sea?SEASP[v.uw]:UWSP[v.uw];const known=sp.f.filter((_,i)=>S.dive.facts[v.uw+i]);const ni=sp.f.findIndex((_,i)=>!S.dive.facts[v.uw+i]);const isNew=!S.dive.found[v.uw];S.dive.found[v.uw]=1;S.cnt.obs_uw=(S.cnt.obs_uw||0)+1;
+  const B=$('#cardB');B.innerHTML=`<h2>${sp.n}</h2><div class="sub">${v.sea?'🌊 바다 친구':'🤿 물속 친구'}${isNew?' · 처음 만났어요!':''}</div>`;const mv=document.createElement('div');mv.className='mini';B.appendChild(mv);W.Mini.show(mv,sp.k,{walk:true});
   if(ni>=0){S.dive.facts[v.uw+ni]=1;S.coins+=15;addXP(15);W.cheer(2.5);const f=document.createElement('div');f.className='fact new';f.textContent=sp.f[ni];B.appendChild(f);SFX.fact();const c=document.createElement('div');c.className='sub';c.textContent='🍃 잎사귀 +15 · 물속 도감에 적었어요';B.appendChild(c)}
   else{const f=document.createElement('div');f.className='fact';f.textContent=sp.f[Math.floor(Math.random()*sp.f.length)];B.appendChild(f);const h=document.createElement('div');h.className='hint';h.textContent='🎉 이 친구의 비밀을 다 알아냈어요!';B.appendChild(h);SFX.tap()}
   const row=document.createElement('div');row.className='row';row.innerHTML='<button class="btn gray">닫기</button>';row.children[0].onclick=()=>closeModal('#cardM');B.appendChild(row);openModal('#cardM');save()}
@@ -655,7 +656,8 @@ function uwObserve(v){if(v.ent){observeEnt(v.ent);return}const sp=UWSP[v.uw];con
    if(h.kind==='swim'){U.goal={x:h.x,y:h.y,z:h.z,reach:.3}}}}
 function diveAsk(){const B=$('#cardB');B.innerHTML=`<h2>🤿 물속 탐험</h2><div class="hint" style="font-size:16px;line-height:1.45">${AUR?'빌라봉':'연못'} 속으로 잠수해서 물속 친구들을 만나 볼까요? 물이 맑고 ${AUR?'갈대':'물풀'}가 많을수록 더 많은 친구가 살아요.</div>
   <div class="sub">물 맑음 ${S.water|0} · ${AUR?'갈대':'물풀'} ${SM.plantsN(S)}곳</div><div class="row"><button class="btn gray">나중에</button><button class="btn">🤿 잠수하기</button></div>`;B.querySelector('.btn.gray').onclick=()=>closeModal('#cardM');B.querySelector('.btn:not(.gray)').onclick=()=>{closeModal('#cardM');diveIn()};openModal('#cardM');SFX.tap()}
-$('#diveB').onclick=()=>{SFX.tap();if(uwOn)diveOut();else{const P=W.player.p;const d=Math.hypot(P.x-W.PC.x,P.z-W.PC.z);if(d<10)diveAsk();else{toast(`${AUR?'빌라봉':'연못'}으로 가서 잠수해요`,1.6);const tp=TRAVEL.pond;W.walkTo(tp[0],tp[1],.3,()=>diveAsk())}}};
+{const ud=d=>{const U=W.UW;if(!uwOn)return;U.goal={x:U.p.x,y:Math.max(U.fy(U.p.x,U.p.z)+.8,Math.min(U.SURF-.7,U.p.y+d)),z:U.p.z,reach:.2};SFX.tap()};$('#swU').onclick=()=>ud(2);$('#swD').onclick=()=>ud(-2)}
+$('#diveB').onclick=()=>{SFX.tap();if(uwOn)diveOut();else if($('#diveB').dataset.mode==='sea'){diveIn('sea')}else{const P=W.player.p;const d=Math.hypot(P.x-W.PC.x,P.z-W.PC.z);if(d<10)diveAsk();else{toast(`${AUR?'빌라봉':'연못'}으로 가서 잠수해요`,1.6);const tp=TRAVEL.pond;W.walkTo(tp[0],tp[1],.3,()=>diveAsk())}}};
 CARE_POOL.push({k:'dive',t:'🤿 물속 친구 2번 살펴보기',n:2,v:()=>C('obs_uw')});
 
 /* ---------- ⏳ 공룡시대 시간여행 ---------- */
@@ -701,6 +703,48 @@ function dnObserve(v){const id=v.id;const sp=DINOSP[id];const isNew=!S.dino.foun
    if(h.kind==='walk')D.goal={x:h.x,z:h.z,reach:.2}}}
 
 $('#tmB').onclick=e=>{e.stopPropagation();SFX.tap();timeAsk()};$('#timeB').onclick=()=>{SFX.tap();timeOut()};
+/* ---------- 🌊 바다 ---------- */
+const SEASP=AUR?{
+  dolphin:{n:'큰돌고래',k:'dolphin',cnt:4,b:'pod',f:['무리 지어 다니며 휘파람 소리로 서로 이야기해요.','숨을 쉬러 수면 위로 올라오고, 높이 점프하기도 해요.','딸깍 소리를 내고 메아리를 들어 먹이를 찾아요.']},
+  whale:{n:'혹등고래',k:'whale',cnt:1,b:'whale',f:['긴 노래를 불러요. 노래가 아주 멀리까지 퍼져요.','가슴지느러미가 몸길이의 3분의 1이나 될 만큼 길어요.','겨울엔 호주 따뜻한 바다로 와서 새끼를 낳아요.']},
+  reefShark:{n:'리프상어',k:'reefShark',cnt:2,b:'circle',f:['산호초 주변을 순찰하는 상어예요.','지느러미 끝이 까맣거나 하얀 무늬가 있어요.','사람을 먼저 공격하는 일은 거의 없어요.']},
+  manta:{n:'쥐가오리(만타)',k:'manta',cnt:1,b:'glide',f:['날개처럼 넓은 지느러미로 바닷속을 날 듯이 헤엄쳐요.','아주 작은 플랑크톤을 걸러 먹어요.','뇌가 커서 아주 똑똑한 물고기예요.']},
+  seaTurtle:{n:'푸른바다거북',k:'seaTurtle',cnt:2,b:'glide',f:['자기가 태어난 바닷가로 돌아와 알을 낳아요.','어른이 되면 바다풀을 먹는 초식동물이에요.','숨을 참고 오래오래 잠수할 수 있어요.']},
+  dugong:{n:'듀공',k:'dugong',cnt:1,b:'floor',f:['바다풀(해초)만 먹고 사는 바다 포유류예요.','꼬리가 고래처럼 생겼어요.','옛날 사람들이 인어로 착각했대요.']},
+  clownfish:{n:'흰동가리',k:'clownfish',cnt:3,b:'anemone',f:['말미잘 촉수 사이에 숨어서 몸을 지켜요.','몸의 점액 덕분에 말미잘에 쏘이지 않아요.','모두 수컷으로 태어나 크면 암컷이 되기도 해요.']},
+  jelly:{n:'해파리',k:'jelly',cnt:5,b:'jelly',f:['몸의 95%가 물이에요.','뇌도 심장도 없어요!','갓을 오므렸다 폈다 하며 헤엄쳐요.']},
+  starfish:{n:'불가사리',k:'starfish',cnt:4,b:'static',f:['팔이 잘려도 다시 자라요.','팔 끝에 작은 눈이 있어요.']},
+  tropical:{n:'열대어 떼',k:'tropical',cnt:14,b:'school',f:['무리 지어 다니면 큰 물고기에게 덜 잡아먹혀요.','산호초는 바닷속 생물의 4분의 1이 사는 집이에요.']}}
+ :{dolphin:{n:'남방큰돌고래',k:'dolphin',cnt:4,b:'pod',f:['우리나라 제주 바다에 사는 돌고래예요.','무리 지어 다니며 휘파람 소리로 이야기해요.','수면 위로 높이 점프하며 놀아요.']},
+  porpoise:{n:'상괭이',k:'porpoise',cnt:2,b:'glide',f:['등지느러미가 없는 우리나라 토종 돌고래예요.','입꼬리가 올라가 늘 웃는 얼굴 같아요.','서해와 남해의 얕은 바다에 살아요.']},
+  whale:{n:'혹등고래',k:'whale',cnt:1,b:'whale',f:['긴 노래를 불러요. 노래가 아주 멀리까지 퍼져요.','가슴지느러미가 아주 길어서 날개 같아요.','큰 무리로 바다를 건너 먼 길을 여행해요.']},
+  whaleShark:{n:'고래상어',k:'whaleShark',cnt:1,b:'whale',f:['세상에서 가장 큰 물고기예요.','이름은 상어지만 작은 플랑크톤만 먹는 순한 물고기예요.','몸에 하얀 점무늬가 있는데 사람마다 지문이 다르듯 다 달라요.']},
+  seaTurtle:{n:'바다거북',k:'seaTurtle',cnt:1,b:'glide',f:['자기가 태어난 바닷가로 돌아와 알을 낳아요.','바다에 버린 비닐을 해파리로 알고 먹어서 위험해요.']},
+  octopus:{n:'문어',k:'octopus',cnt:2,b:'floor',f:['몸 색깔을 순식간에 바꿔 숨어요.','다리가 8개이고 빨판으로 먹이를 잡아요.','심장이 3개나 있어요!']},
+  jelly:{n:'해파리',k:'jelly',cnt:5,b:'jelly',f:['몸의 95%가 물이에요.','뇌도 심장도 없어요!','갓을 오므렸다 폈다 하며 헤엄쳐요.']},
+  crab:{n:'꽃게',k:'crab',cnt:3,b:'floor',f:['옆으로 걸어 다녀요.','뒷다리가 노처럼 넓적해서 헤엄도 쳐요.']},
+  starfish:{n:'불가사리',k:'starfish',cnt:4,b:'static',f:['팔이 잘려도 다시 자라요.','팔 끝에 작은 눈이 있어요.']},
+  anchovy:{n:'멸치 떼',k:'anchovy',cnt:16,b:'school',f:['수천 마리가 한 몸처럼 움직여요.','작지만 바다 생물들의 중요한 먹이예요.']}};
+let uwMode='pond';
+function seaSpawn(){const U=W.UW;for(const v of uwV)U.remove(v.g);uwV.length=0;const L=U.LIM-4;const rp=(y0,y1)=>{const x=(Math.random()-.5)*2*L,z=(Math.random()-.5)*2*L;return[x,y0==null?U.fy(x,z)+.08:y0+Math.random()*(y1-y0),z]};
+  for(const id in SEASP){const sp=SEASP[id];const grpC=rp(3,10);for(let i=0;i<sp.cnt;i++){const g=U.add(W.model(sp.k));let p;
+    if(sp.b==='floor'||sp.b==='static')p=rp();else if(sp.b==='jelly')p=rp(4,12);else if(sp.b==='anemone'){if(i===0){const an=U.add(W.model('anemone'));const ap=rp();an.position.set(...ap);uwV.push({deco:1,g:an,p:ap,zone:'floor',ph:0});v0anem=ap}p=[v0anem[0]+(Math.random()-.5),v0anem[1]+.6,v0anem[2]+(Math.random()-.5)]}else p=sp.b==='pod'||sp.b==='school'?[grpC[0]+(Math.random()-.5)*3,grpC[1]+(Math.random()-.5)*2,grpC[2]+(Math.random()-.5)*3]:rp(4,10);
+    g.position.set(...p);uwV.push({uw:id,sea:1,g,p,b:sp.b,ph:Math.random()*9,c:grpC,i,R:sp.b==='whale'?20+i*4:sp.b==='circle'?8+i*3:10,home:p.slice()})}}}
+let v0anem=[0,0,0];
+function seaUpdate(dt,t){const U=W.UW,P=U.p;let near={};for(const v of uwV){if(v.deco)continue;const g=v.g;let x=v.p[0],y=v.p[1],z=v.p[2];const px=x,py=y,pz=z;
+  if(v.b==='whale'){const a=t*.03+v.ph;x=Math.cos(a)*v.R;z=Math.sin(a)*v.R;y=7+Math.sin(t*.2+v.ph)*1.5}
+  else if(v.b==='circle'){const a=t*.12*(v.i%2?1:-1)+v.ph;x=Math.cos(a)*v.R;z=Math.sin(a)*v.R*.8;y=4+Math.sin(t*.4+v.ph)}
+  else if(v.b==='pod'){const a=t*.18+v.i*.25;const cx=Math.cos(a)*16,cz=Math.sin(a*1.1)*14;const jump=Math.max(0,Math.sin(t*.7+v.i*1.7));x=cx+Math.cos(v.i*1.6)*1.5;z=cz+Math.sin(v.i*1.6)*1.5;y=U.SURF-2.5+(jump>.92?(jump-.92)*55:0)+Math.sin(t*1.5+v.i)*.6}
+  else if(v.b==='glide'){const a=t*.07+v.ph;x=v.home[0]*.4+Math.cos(a)*12;z=v.home[2]*.4+Math.sin(a*1.3)*10;y=5+Math.sin(t*.3+v.ph)*2}
+  else if(v.b==='school'){const a=t*.35;const cx=Math.cos(a*.6)*10,cz=Math.sin(a*.4)*10,cy=6+Math.sin(a)*2;const o=v.i*.45+t*1.2;x=cx+Math.cos(o)*(1.5+(v.i%3)*.4);z=cz+Math.sin(o)*(1.5+(v.i%3)*.4);y=cy+Math.sin(o*1.7)*.6}
+  else if(v.b==='jelly'){y=v.home[1]+Math.sin(t*.4+v.ph)*1.2;x=v.home[0]+Math.sin(t*.1+v.ph)*1;z=v.home[2]}
+  else if(v.b==='anemone'){const o=t*1.5+v.i*2;x=v0anem[0]+Math.cos(o)*.6;z=v0anem[2]+Math.sin(o)*.6;y=v0anem[1]+.7+Math.sin(o*2)*.15}
+  else if(v.b==='floor'){if(!v.tg||Math.hypot(v.tg[0]-x,v.tg[1]-z)<.2)v.tg=[v.home[0]+(Math.random()-.5)*6,v.home[2]+(Math.random()-.5)*6];const dx=v.tg[0]-x,dz=v.tg[1]-z,l=Math.hypot(dx,dz)||1;const s=Math.min(l,.6*dt);x+=dx/l*s;z+=dz/l*s;y=U.fy(x,z)+(v.uw==='dugong'?.9:.05)}
+  v.p=[x,y,z];g.position.set(x,y,z);const dx=x-px,dy=y-py,dz=z-pz;if(Math.hypot(dx,dz)>1e-4&&v.b!=='jelly'&&v.b!=='static'){const ry=Math.atan2(dx,dz);let dr=ry-g.rotation.y;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;g.rotation.y+=dr*Math.min(1,dt*5);g.rotation.x=-Math.atan2(dy,Math.hypot(dx,dz))*.8}
+  g.userData.anim(t+v.ph,{walk:true},dt);const dP=Math.hypot(P.x-x,P.y-y,P.z-z);if(dP<12)near[v.b]=1}
+  if(!muted&&AC){seaSnd-=dt;if(seaSnd<0){seaSnd=1.5+Math.random()*2;if(near.pod){for(let i=0;i<8;i++)tone(2400+Math.random()*800,.02,'square',.012,0,i*.04);tone(1800,.4,'sine',.02,2600,.4)}else if(near.whale||Math.random()<.15){tone(120,2.2,'sine',.05,90);tone(160,1.8,'sine',.03,220,1)}}}}
+let seaSnd=2;
+
 (function offline(){const dt=(Date.now()-(S.last||Date.now()))/1000;let days=Math.min(1,Math.max(0,dt/SM.DAY_SEC));if(days>.02){let left=days;while(left>0){const d=Math.min(.004,left);const ev=[];SM.step(S,d,ev);handle(ev,false);left-=d}setTimeout(()=>toast(`자리 비운 사이 ${Math.round(days*24)}시간이 흘렀어요. 무엇이 달라졌을까?`,3.5),800)}})();
 /* 자리 비운 사이 리포트 */
 (function away(){const ms=Date.now()-(S.lastReal||Date.now());S.lastReal=Date.now();const h=Math.min(24,ms/3600000);if(h<1/6||!Object.keys(S.found).length)return;
@@ -728,9 +772,9 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;tAcc+=dt;
   const tn=v.tod<.08?'새벽':v.tod<.3?'아침':v.tod<.55?'낮':v.tod<.67?'저녁':'밤';$('#calT').textContent=`${v.seasonName} ${v.dayIn}일째`;$('#calS').textContent=`${tn}${v.rain?' · 비':v.rainSoon?' · 곧 비가 올 것 같아요':''} · ${v.year}년차`;
   if(tAcc%1<dt)paintCal(v);$('#coins').textContent=S.coins;
   if(owlMsg){owlMsgT-=dt;if(owlMsgT<=0)owlMsg=null}bubT-=dt;if(bubT<=0&&!$('#bub').classList.contains('hide'))$('#bub').classList.add('hide');
-  {const db=$('#diveB');const P=W.player.p;const near=Math.hypot(P.x-W.PC.x,P.z-W.PC.z)<11;db.textContent=uwOn?'⬆️ 물 밖으로':'🤿 잠수';db.style.display=(uwOn||near)&&!dnOn?'block':'none'}
+  {const db=$('#diveB');const P=W.player.p;const near=Math.hypot(P.x-W.PC.x,P.z-W.PC.z)<11;const dC=Math.hypot(P.x,P.z),coast=dC>W.islandR(Math.atan2(P.z,P.x))-7.5;db.dataset.mode=coast?'sea':'pond';db.textContent=uwOn?'⬆️ 물 밖으로':coast?'🌊 바다 잠수':'🤿 잠수';db.style.display=(uwOn||near||coast)&&!dnOn?'block':'none';$('#swimUD').style.display=uwOn?'flex':'none'}
   ambient(dt,v);music(dt,v);if(tAcc%1<dt)careCheck();if(tAcc%3<dt){W.vital=Math.max(.15,Math.min(1,.15+activity()*1.1))}
-  if(uwOn)uwUpdate(dt,tAcc);if(dnOn)dnUpdate(dt,tAcc);W.tick(dt,tAcc,v);W.Mini.tick(dt);requestAnimationFrame(frame)}
+  if(uwOn){if(uwMode==='sea')seaUpdate(dt,tAcc);else uwUpdate(dt,tAcc)}if(dnOn)dnUpdate(dt,tAcc);W.tick(dt,tAcc,v);W.Mini.tick(dt);requestAnimationFrame(frame)}
 function paintCal(v){const cv=$('#calIc'),c=cv.getContext('2d');c.clearRect(0,0,60,60);const S2=A.makeStyle(c,0);c.save();c.scale(1.5,1.5);
   if(v.night){S2.fill(()=>{c.beginPath();c.arc(20,20,13,0,7)},'#fff3b0');c.globalCompositeOperation='destination-out';c.beginPath();c.arc(27,15,11,0,7);c.fill();c.globalCompositeOperation='source-over'}else S2.fill(()=>{c.beginPath();c.arc(20,20,12,0,7)},'#ffcf5c');
   const sc=['#ff9ec0','#5fa646','#e0913a','#9fc8e8'][v.season];S2.fill(()=>{c.save();c.translate(30,30);c.rotate(-.6);A.leaf(c,8);c.restore()},sc);c.restore()}
