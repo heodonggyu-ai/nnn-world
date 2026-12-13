@@ -5,26 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F4F3F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="똥손탈출">
+<meta name="apple-mobile-web-app-title" content="오잘찍">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../photo/app.css?v=20261213a">
-<link rel="stylesheet" href="../photo/gudo.css?v=20261213a">
-<link rel="stylesheet" href="ddong.css?v=20261213a">
-<title>똥손탈출 — 여자친구·아내 사진 잘 찍는 법</title>
+<link rel="stylesheet" href="../photo/app.css?v=20261213b">
+<link rel="stylesheet" href="../photo/gudo.css?v=20261213b">
+<link rel="stylesheet" href="ddong.css?v=20261213b">
+<title>오잘찍 — 여자친구·아내 사진 잘 찍는 법</title>
 </head>
 <body>
 <script>(function(){var k=new URLSearchParams(location.search).get('skin');if(k)document.body.classList.add('skin','s'+k)})()</script>
-<script src="../photo/kit.js?v=20261213a"></script>
-<script src="../photo/styles.js?v=20261213a"></script>
-<script src="../photo/styles2.js?v=20261213a"></script>
-<script src="../photo/styles3.js?v=20261213a"></script>
-<script src="../photo/photos.js?v=20261213a"></script>
-<script src="../photo/looks.js?v=20261213a"></script>
-<script src="../photo/looks2.js?v=20261213a"></script>
-<script src="../photo/core.js?v=20261213a"></script>
+<script src="../photo/kit.js?v=20261213b"></script>
+<script src="../photo/styles.js?v=20261213b"></script>
+<script src="../photo/styles2.js?v=20261213b"></script>
+<script src="../photo/styles3.js?v=20261213b"></script>
+<script src="../photo/photos.js?v=20261213b"></script>
+<script src="../photo/looks.js?v=20261213b"></script>
+<script src="../photo/looks2.js?v=20261213b"></script>
+<script src="../photo/core.js?v=20261213b"></script>
 <script>
 (function(){
 const K=KIT,O=K.ops,GF={col:'#f3e6ea',pants:'#5a6b8c',hair:'#3a2418',long:1,smile:1};
@@ -209,15 +209,15 @@ function paintPlan(){const el=document.getElementById('plan');if(!el)return;cons
    <button class="btn pri wide pl-go" id="plGo">${A.I('camera')}${nx?'다음 사진 찍으러 가기':'처음부터 다시 찍기'}</button>`;
   el.querySelectorAll('img[data-id]').forEach(im=>A.io.observe(im))}
 function sharePick(){const u=location.origin+location.pathname+'?pick=1';const t='우리 데이트 때 찍고 싶은 사진 골라줘! 고르고 보내기 누르면 돼';
-  if(navigator.share)navigator.share({title:'똥손탈출',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 그녀에게 보내 주세요')}}
+  if(navigator.share)navigator.share({title:'오잘찍',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 그녀에게 보내 주세요')}}
 function takeHer(str){const m=(str||'').match(/her=([\w,.-]+)/);if(!m){A.toast('그녀가 보낸 링크를 붙여 넣어 주세요');return}
   const ks=m[1].split(','),BY=window.PhotoCore.byId;let n=0;ks.forEach(k=>{const f=FEED.find(x=>x.k===k);const id=f?f.id:k;if(BY[id]&&addShot(id,1))n++});
   paintPlan();paintFeed();A.showV('plan');A.toast(n?`그녀가 고른 사진 ${n}장을 담았어요`:'이미 다 담겨 있어요')}
 
 window.APP_CONFIG={
-  id:'namchin',name:'똥손탈출',filePrefix:'ddongson',burst:6,photoAnalyze:false,tabsHome:true,sceneRec:true,bigView:true,
+  id:'namchin',name:'오잘찍',filePrefix:'ddongson',burst:6,photoAnalyze:false,tabsHome:true,sceneRec:true,bigView:true,
   theme:{bg:'#F4F3F6',card:'#FFFFFF',ink:'#1B1622',sub:'#6F6979',line:'#E4E1E8',accent:'#F5B400',accentInk:'#1B1622',cam:'#0E0C12'},
-  logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9.5" fill="#1B1622"/><path d="M9 21.5V14a1.6 1.6 0 013.2 0v3.2V10a1.6 1.6 0 013.2 0v6.6V9.2a1.6 1.6 0 013.2 0v7.6-5a1.6 1.6 0 013.2 0V19a6.5 6.5 0 01-6.5 6.5h-1A5.3 5.3 0 019 21.5z" fill="#F5B400"/><path d="M24.3 5.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" fill="#fff"/></svg>',
+  logo:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fff" stroke="#E5E5EA" stroke-width="2"/><g stroke="#C7C7CC" stroke-width="2.4"><path d="M38 20V80M62 20V80M20 38H80M20 62H80"/></g><g fill="none" stroke="#1C1C1E" stroke-width="5" stroke-linecap="round"><path d="M18 30V18H30M70 18H82V30M82 70V82H70M30 82H18V70"/></g><path d="M0 6 C-1 5 -8 0.5 -8 -4.2 C-8 -7.4 -5.6 -9.5 -3.2 -9.5 C-1.6 -9.5 -0.5 -8.6 0 -7.5 C0.5 -8.6 1.6 -9.5 3.2 -9.5 C5.6 -9.5 8 -7.4 8 -4.2 C8 0.5 1 5 0 6Z" fill="#FF375F" transform="translate(62 38.5) scale(1.35)"/></svg>',
   cats:['people','couple','travel','portrait','night','film','master','street','food'],
   filter:it=>!['basic','land','sport','pet'].includes(it.cat),
   galleryTitle:'구도 전체',searchPH:'카페, 노을, 전신, 커플…',
@@ -240,7 +240,7 @@ window.APP_CONFIG={
    <h2 class="sec">설정</h2><label class="ck"><input type="checkbox" id="optCam"><div><b>앱을 켜면 바로 카메라</b><small>켜자마자 카메라가 열리고, 아래 칩으로 장소를 바꿔요. 끄면 피드부터 보여줘요</small></div></label>`},
   defaultMents:['편하게 나 보고 웃어줘','방금 그 표정 좋았어, 한 번 더!','딴 데 보다가 천천히 돌아봐','하나 둘 셋 말고, 그냥 얘기하면서 찍을게'],
   reviewTip:'그녀에게 보여주고 고르게 하면 점수가 올라가요.',
-  helpTitle:'똥손탈출 사용법',
+  helpTitle:'오잘찍 사용법',
   help:'<b>1. 피드</b> — 예쁜 사진을 구경하다가 📸를 누르면 똑같이 따라 찍는 화면이 열려요. 목록 버튼을 누르면 샷리스트에 담겨요.<br><br><b>2. 샷리스트</b> — 데이트 코스를 고르면 코스마다 꼭 남길 사진을 정해 줘요. 찍으면 저절로 체크돼요. 그녀에게 링크를 보내 찍고 싶은 사진을 고르게 할 수도 있어요.<br><br><b>3. 카메라</b> — 아래 장소 칩으로 바로 바꿔요. 선이 초록색이 되면 찍으세요. 한 번에 6장 연사돼요.<br><br><b>4. 수업</b> — 남자들이 자주 하는 실수, 체크리스트, 멘트, 손 등급과 미션.<br><br><b>5. 보정</b> — 색감, 자르기, 지우기, 배경 흐림.',
   onShot(sess,active){bump(d=>{d.shots++;if(sess&&sess.mission){const t=today();d.mis[t]=d.mis[t]||[];if(!d.mis[t].includes(sess.mission)){d.mis[t].push(sess.mission);setTimeout(()=>A.toast('미션 완료! +20점'),900)}}});
     const p=lp();if(p){const x=allShots(p).find(s=>s.id===active&&!s.ok);if(x){x.ok=1;spn(p);paintPlan();const sh=allShots(p);setTimeout(()=>A.toast(`샷리스트 체크! ${sh.filter(s=>s.ok).length}/${sh.length}`),1500)}}},
@@ -255,7 +255,7 @@ window.APP_CONFIG={
       if(e.target.closest('[data-add]')){if(planHas(f.id)){A.toast('이미 샷리스트에 있어요');return}addShot(f.id);paintFeed();paintPlan();paintFdPlan();A.toast('샷리스트에 담았어요');return}
       goShoot(f)};
     document.getElementById('pkSend').onclick=()=>{if(!picked.size){A.toast('찍고 싶은 사진을 눌러서 골라 주세요');return}const u=location.origin+location.pathname+'?her='+[...picked].join(',');const t=`이 사진들 찍어줘! (${picked.size}장)`;
-      if(navigator.share)navigator.share({title:'똥손탈출',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 남자친구에게 보내 주세요')}};
+      if(navigator.share)navigator.share({title:'오잘찍',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 남자친구에게 보내 주세요')}};
     if(q.get('her'))setTimeout(()=>takeHer(location.search),600);
     const plan=document.getElementById('plan');
     plan.onclick=e=>{const t=e.target;
@@ -272,7 +272,7 @@ window.APP_CONFIG={
     buildSchool();paintHome();
     let oc=true;try{oc=localStorage.getItem('ddong:cam')!=='0'}catch(e){}const ocEl=document.getElementById('optCam');ocEl.checked=oc;ocEl.onchange=()=>{try{localStorage.setItem('ddong:cam',ocEl.checked?'1':'0')}catch(e){}A.toast(ocEl.checked?'다음부터 켜면 바로 카메라가 열려요':'다음부터 피드부터 보여줘요')};
     const d=ld();if(pick){setTimeout(()=>api.openSheet('찍고 싶은 사진을 골라 주세요',`<div class="wel"><p>남자친구가 보낸 링크예요 💌</p><ol><li>마음에 드는 사진을 <b>눌러서 골라요</b></li><li>아래 <b>보내기</b>를 누르면 그대로 찍어 줄 거예요</li></ol></div>`,`<button class="btn pri wide" id="welOk">고르러 가기</button>`),400);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},600)}
-    else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('똥손탈출에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=()=>{api.closeSheet();if(oc)setTimeout(openD,350)}},700)}
+    else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('오잘찍에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=()=>{api.closeSheet();if(oc)setTimeout(openD,350)}},700)}
     else if(oc&&!q.get('her'))setTimeout(openD,250)}
 };
 /* 카메라에서 장소를 누르면: 피드처럼 사진으로 골라서 바로 찍기 */
@@ -288,7 +288,7 @@ function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;co
   b.classList.remove('hidden');b.innerHTML=`<span class="fp-n">${ok}/${sh.length}</span><span class="fp-t"><b>오늘 샷리스트</b><small>${nx?'다음: '+nx.t:'다 찍었어요!'}</small></span>${A.I('next')}`}
 })();
 </script>
-<script src="../photo/fill.js?v=20261213a"></script><script src="../photo/edit.js?v=20261213a"></script>
-<script src="../photo/app.js?v=20261213a"></script>
+<script src="../photo/fill.js?v=20261213b"></script><script src="../photo/edit.js?v=20261213b"></script>
+<script src="../photo/app.js?v=20261213b"></script>
 </body>
 </html>
