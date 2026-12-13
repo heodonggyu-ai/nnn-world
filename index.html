@@ -157,7 +157,7 @@ footer{margin-top:28px;font-size:13px;color:var(--mute);text-align:center;line-h
 <script>
 const $=s=>document.querySelector(s);
 const GAMES=[
-  {id:'forest',grp:'online',name:'밍뉴의숲',desc:'한들물빛도시에 숨은 동물 친구들을 찾아 데려와 키워요. 탕정역부터 한들물빛도시, 설화·연화, 세교까지 실제 지도처럼 넓은 동네를 돌고, 학교와 집, 엔엔엔복싱에도 들어가요.',href:'forest/',img:'shared/img/forest-cover.jpg',tags:['친구와 같이','동물 키우기','학교 탐험','엄마 미션','핼러윈 이벤트'],note:'초대코드 없이 누구나 들어와 같은 동네에서 만나요! 아래 <b>친구</b> 버튼을 누르면 지금 있는 친구와 들어온 기록을 볼 수 있어요. 위쪽 노란 동전은 꾸미기 상점.'},
+  {id:'forest',grp:'online healing',name:'밍뉴의숲',desc:'한들물빛도시에 숨은 동물 친구들을 찾아 데려와 키워요. 탕정역부터 한들물빛도시, 설화·연화, 세교까지 실제 지도처럼 넓은 동네를 돌고, 학교와 집, 엔엔엔복싱에도 들어가요.',href:'forest/',img:'shared/img/forest-cover.jpg',tags:['친구와 같이','동물 키우기','학교 탐험','엄마 미션','핼러윈 이벤트'],note:'초대코드 없이 누구나 들어와 같은 동네에서 만나요! 아래 <b>친구</b> 버튼을 누르면 지금 있는 친구와 들어온 기록을 볼 수 있어요. 위쪽 노란 동전은 꾸미기 상점.'},
   {id:'combo',grp:'action',name:'NNN 콤보 러시',desc:'코치 콜에 맞춰 콤보를 치고 체육관 랭킹에 도전해요.',href:'https://nnn-combo.netlify.app',img:'shared/img/combo-cover.jpg',art:'NNN<br>콤보 러시',cls:'combo',tags:['복싱','랭킹']},
   {id:'crash',grp:'action',name:'꽝! 크래시 드라이브',desc:'자동차를 쾅쾅 부딪치고 미션을 깨서 별을 모아요. 큰 충돌은 슬로모션!',href:'crash/',img:'shared/img/crash-cover.jpg',art:'꽝!<br>크래시 드라이브',cls:'crash',tags:['자동차','3D','미션']},
   {id:'bomb',grp:'party',name:'폭탄 돌리기',desc:'폰 하나를 옆사람에게 넘기며 해요. 폭탄을 받으면 암산 문제를 맞히고 빨리 넘기기! 터질 때 들고 있으면 탈락.',href:'bomb/',img:'shared/img/bomb-cover.jpg',art:'💣<br>폭탄 돌리기',cls:'bomb',tags:['여럿이 한 폰','암산','파티']},
@@ -177,7 +177,8 @@ const GAMES=[
   {id:'charades',isNew:1,grp:'party',name:'몸으로 말해요',desc:'말은 금지! 폰에 뜬 제시어를 몸짓으로만 설명하고 우리 팀이 맞혀요. 스포츠·동물·속담·직업·음식·생활 동작·복싱·사물 주제를 골라요.',href:'charades/',img:'shared/img/charades-cover.jpg',art:'🙆<br>몸으로 말해요',tags:['여럿이 한 폰','팀 대결','몸짓']},
   {id:'punch',isNew:1,grp:'retro',name:'NNN 펀치왕',desc:'상대가 번쩍하면 피하고, 헛친 빈틈에 카운터! 탕정 새내기부터 체육관 챔피언까지 8명, 그다음은 끝없는 방어전.',href:'punch/',img:'shared/img/punch-cover.jpg',tags:['레트로', '복싱']},
   {id:'palace',isNew:1,grp:'retro',name:'NNN 궁전 탈출',desc:'제한 시간 안에 지하 궁전 6층을 빠져나가요! 달려서 뛰고, 턱에 매달려 오르고, 가시·무너지는 바닥·칼싸움 경비병까지.',href:'palace/',img:'shared/img/palace-cover.jpg',tags:['레트로', '모험']},
-  {id:'eco',isNew:1,grp:'study',name:'꼬물꼬물 생태 여권',desc:'3D 섬을 걸어 다니며 숲과 연못의 진짜 생물 6종을 돌보고 한살이를 관찰해요! 낮과 밤, 사계절이 흐르고 관찰 일지를 채우면 여권 도장!',href:'eco/',img:'shared/img/eco-cover.jpg',tags:['생태', '관찰']},
+  {id:'eco',isNew:1,grp:'study healing',name:'꼬물꼬물 생태 구조대',desc:'생물들이 떠나 버린 섬을 되살려요! 3D 섬을 걸어 다니며 숲과 연못의 진짜 생물 6종을 돌보고 한살이를 관찰해요! 낮과 밤, 사계절이 흐르고 관찰 일지를 채우면 여권 도장!',href:'eco/',img:'shared/img/eco-cover.jpg',tags:['생태', '관찰']},
+  {id:'camp',isNew:1,grp:'healing',name:'별빛 캠핑',desc:'짐을 싸고 텐트를 치고, 모닥불에 고기와 마시멜로를 구워요. 낮엔 낚시와 해먹 낮잠, 밤엔 반딧불이와 별자리. 밍뉴·삼색이와 함께 떠나요.',href:'camp/',img:'shared/img/camp-cover.jpg',tags:['캠핑','불멍','힐링']},
   {id:'spin',isNew:1,grp:'action',name:'NNN 팽이 배틀',desc:'날·링·팁을 조립한 내 팽이로 토너먼트와 1:1·2:2·3:3 팀 대결! 코인으로 부품을 사고, 이기면 상대 팽이를 얻어요.',href:'spin/',img:'shared/img/spin-cover.jpg',tags:['배틀', '팽이']},
   {id:'hdoors',isNew:1,grp:'horror',name:'NNN 문 너머',desc:'번호 붙은 문을 하나씩 열고 100번 문까지! 불빛이 깜빡이면 돌진이가 와요. 숨고, 비추고, 살금살금.',href:'hdoors/',img:'shared/img/hdoors-cover.jpg',tags:['공포', '탈출']},
   {id:'hzombie',isNew:1,grp:'horror',name:'NNN 좀비 체육관',desc:'정전된 밤의 체육관! 글러브 펀치로 샌드백 좀비를 막고 퓨즈를 모아 탈출. 지하엔 대왕 좀비가…',href:'hzombie/',img:'shared/img/hzombie-cover.jpg',tags:['공포', '생존']},
@@ -206,7 +207,7 @@ $('#form').onsubmit=async e=>{e.preventDefault();const nick=$('#nick').value.tri
   try{const s=mode==='new'?await World.signup(nick,pin):await World.login(nick,pin);$('#msg').textContent='';showHome(s);toast(mode==='new'?`${s.nick}, NNN 월드에 온 걸 환영해요!`:`${s.nick}, 다시 왔구나!`)}
   catch(err){$('#msg').textContent=(err&&err.msg)||'잠시 후 다시 해 주세요.'}
   finally{$('#go').disabled=false}};
-const GRPS=[['all','전체'],['retro','👾 레트로'],['soccer','⚽ 축구'],['action','🏎️ 3D·액션'],['party','🎉 여럿이 한 폰'],['study','📚 공부·퀴즈'],['board','♟️ 보드게임'],['online','👥 친구랑 온라인'],['horror','👻 공포']];
+const GRPS=[['all','전체'],['retro','👾 레트로'],['soccer','⚽ 축구'],['action','🏎️ 3D·액션'],['party','🎉 여럿이 한 폰'],['study','📚 공부·퀴즈'],['board','♟️ 보드게임'],['online','👥 친구랑 온라인'],['horror','👻 공포'],['healing','🌿 힐링']];
 let GRP=(()=>{try{return localStorage.getItem('nnnw_grp')||'all'}catch(e){return 'all'}})();
 function renderGames(){
   $('#gameCount').textContent=`${GAMES.filter(g=>!g.soon).length}개`;

@@ -2728,7 +2728,7 @@ document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest
 /* ================= 게임장 (관장님이 만든 게임들) ================= */
 const GHUB='https://heodonggyu-ai.github.io/nnn-world/';
 const ARCADE=[
-  {id:'forest',grp:'online',name:'밍뉴의숲',desc:'동네에 숨은 동물 친구들을 찾아 데려와 키워요. 학교·집·엔엔엔복싱에도 들어가요.',href:GHUB+'forest/',img:GHUB+'shared/img/forest-cover.jpg',col:'#3E8A2E',art:'밍뉴의<br>숲',tags:['동물 키우기','친구와 같이']},
+  {id:'forest',grp:'online healing',name:'밍뉴의숲',desc:'동네에 숨은 동물 친구들을 찾아 데려와 키워요. 학교·집·엔엔엔복싱에도 들어가요.',href:GHUB+'forest/',img:GHUB+'shared/img/forest-cover.jpg',col:'#3E8A2E',art:'밍뉴의<br>숲',tags:['동물 키우기','친구와 같이']},
   {id:'combo',grp:'action',name:'NNN 콤보 러시',desc:'코치 콜에 맞춰 콤보를 치고 체육관 랭킹에 도전해요.',href:'https://nnn-combo.netlify.app',img:GHUB+'shared/img/combo-cover.jpg',col:'#D9343A',art:'NNN<br>콤보 러시',tags:['복싱','랭킹']},
   {id:'crash',grp:'action',name:'꽝! 크래시 드라이브',desc:'자동차를 쾅쾅 부딪치고 미션을 깨서 별을 모아요. 큰 충돌은 슬로모션!',href:GHUB+'crash/',img:GHUB+'shared/img/crash-cover.jpg',col:'#2E5AAC',art:'꽝!<br>크래시 드라이브',tags:['자동차','3D','미션']},
   {id:'bomb',grp:'party',name:'폭탄 돌리기',desc:'폰 하나를 돌려가며 암산 문제를 맞히고 폭탄을 넘겨요. 터질 때 들고 있으면 탈락!',href:GHUB+'bomb/',img:GHUB+'shared/img/bomb-cover.jpg',col:'#E8622F',art:'💣<br>폭탄 돌리기',tags:['여럿이 한 폰','암산']},
@@ -2748,7 +2748,8 @@ const ARCADE=[
   {id:'charades',grp:'party',name:'몸으로 말해요',desc:'말은 금지! 몸짓으로만 설명하고 팀이 맞혀요. 스포츠·동물·속담·복싱 등 주제 선택.',href:GHUB+'charades/',img:GHUB+'shared/img/charades-cover.jpg',col:'#FF7A59',art:'🙆<br>몸으로 말해요',tags:['여럿이 한 폰','팀 대결']},
   {id:'punch',grp:'retro',name:'NNN 펀치왕',desc:'번쩍하면 피하고 빈틈에 카운터! 챔피언까지 8명, 그다음은 방어전!',href:GHUB+'punch/',img:GHUB+'shared/img/punch-cover.jpg',col:'#7a2a8a',art:'펀치왕',tags:['레트로','복싱']},
   {id:'palace',grp:'retro',name:'NNN 궁전 탈출',desc:'지하 궁전 6층 탈출! 매달리고, 뛰고, 칼싸움까지.',href:GHUB+'palace/',img:GHUB+'shared/img/palace-cover.jpg',col:'#1d2340',art:'궁전 탈출',tags:['레트로','모험']},
-  {id:'eco',grp:'study',name:'꼬물꼬물 생태 여권',desc:'3D 섬 탐험 + 생물 돌보기 + 관찰 일지!',href:GHUB+'eco/',img:GHUB+'shared/img/eco-cover.jpg',col:'#4d7a3a',art:'생태 여권',rank:'점',tags:['생태','관찰']},
+  {id:'eco',grp:'study healing',name:'꼬물꼬물 생태 구조대',desc:'떠나 버린 생물들을 돌봐 섬을 되살려요! 3D 탐험 + 관찰 일지',href:GHUB+'eco/',img:GHUB+'shared/img/eco-cover.jpg',col:'#4d7a3a',art:'생태 구조대',rank:'점',tags:['생태','관찰']},
+  {id:'camp',grp:'healing',name:'별빛 캠핑',desc:'짐 싸기·텐트·모닥불 요리·낚시·별자리, 밍뉴·삼색이와 떠나는 힐링 캠핑!',href:GHUB+'camp/',img:GHUB+'shared/img/camp-cover.jpg',col:'#3b3f78',art:'별빛 캠핑',rank:'점',tags:['캠핑','힐링']},
   {id:'spin',grp:'action',name:'NNN 팽이 배틀',desc:'팽이 조립 + 토너먼트 + 1:1·2:2·3:3 팀 대결!',href:GHUB+'spin/',img:GHUB+'shared/img/spin-cover.jpg',col:'#1b2f5e',art:'팽이 배틀',rank:'점',tags:['배틀','팽이']},
   {id:'hdoors',grp:'horror',name:'NNN 문 너머',desc:'번호 붙은 문을 열고 100번 문까지! 돌진이가 오면 숨어요.',href:GHUB+'hdoors/',img:GHUB+'shared/img/hdoors-cover.jpg',col:'#2a1d14',art:'문 너머',rank:'점',tags:['공포','탈출']},
   {id:'hzombie',grp:'horror',name:'NNN 좀비 체육관',desc:'펀치로 샌드백 좀비를 막고 퓨즈를 모아 탈출!',href:GHUB+'hzombie/',img:GHUB+'shared/img/hzombie-cover.jpg',col:'#2f4a2a',art:'좀비 체육관',rank:'점',tags:['공포','생존']},
@@ -2768,7 +2769,7 @@ const ARCADE=[
   {id:'pk',grp:'soccer',name:'NNN 승부차기',desc:'차고 막는 PK 대결! 타이밍 3번으로 구석을 노리고, 키커 몸짓을 읽어 다이빙. 상대 키퍼는 내 버릇을 기억해요. 8팀.',href:GHUB+'pk/',img:GHUB+'shared/img/pk-cover.jpg',col:'#2a1e5a',art:'승부차기',rank:'점',tags:['축구','승부차기']},
   {id:'skills',grp:'soccer',name:'NNN 축구 기술 챌린지',desc:'리프팅 → 프리킥(감아차기로 수비벽 넘기기) → 과녁 맞히기 3종목 합계 점수로 랭킹 도전!',href:GHUB+'skills/',img:GHUB+'shared/img/skills-cover.jpg',col:'#6ec8ff',art:'기술 챌린지',rank:'점',tags:['축구','기록 도전']},
   {id:'fingerball',grp:'soccer',name:'NNN 손가락 축구',desc:'손가락으로 선수를 끌어 공을 쳐요. 한 폰으로 둘이 마주 보고 대결, 또는 컴퓨터 8단계! 아이템도 나와요.',href:GHUB+'fingerball/',img:GHUB+'shared/img/fingerball-cover.jpg',col:'#36a94c',art:'손가락 축구',rank:'점',tags:['축구','둘이서']}];
-const ARC_GRPS=[['all','전체'],['retro','👾 레트로'],['soccer','⚽ 축구'],['action','🏎️ 3D·액션'],['party','🎉 여럿이 한 폰'],['study','📚 공부·퀴즈'],['board','♟️ 보드게임'],['online','👥 친구랑 온라인'],['horror','👻 공포']];
+const ARC_GRPS=[['all','전체'],['retro','👾 레트로'],['soccer','⚽ 축구'],['action','🏎️ 3D·액션'],['party','🎉 여럿이 한 폰'],['study','📚 공부·퀴즈'],['board','♟️ 보드게임'],['online','👥 친구랑 온라인'],['horror','👻 공포'],['healing','🌿 힐링']];
 function openArcade(){let AG=(()=>{try{return localStorage.getItem('nnn_arcgrp')||'all'}catch(e){return 'all'}})();if(!ARC_GRPS.some(x=>x[0]===AG))AG='all';
   const cnt=k=>k==='all'?ARCADE.length:ARCADE.filter(g=>(g.grp||'').split(' ').includes(k)).length;
   sheet(`<h2>게임장</h2><p class="small" style="margin:0">관장님이 직접 만든 게임들이에요. 하루 처음 한 판은 <b>+10 크레딧</b>!</p>
