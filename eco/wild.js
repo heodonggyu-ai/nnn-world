@@ -306,8 +306,269 @@ const XDATA={
   owl:[['극지방','북극은 바다가 얼어서 생긴 얼음 바다이고, 남극은 두꺼운 얼음으로 덮인 땅이야. 겨울에는 해가 거의 뜨지 않는 밤이 계속되기도 해.'],['무엇을 하면 돼?','북극 툰드라와 설원, 빙하 골짜기, 남극 해안을 돌아다니며 친구들을 관찰해 봐. 언 연못에서는 얼음낚시도 할 수 있어!']]}};
 const REG=(()=>{try{return localStorage.getItem('nnneco_region')||'kr'}catch(e){return'kr'}})();const AU=REG==='au';const reg=(L,pre)=>L.forEach(o=>{B[pre+o.id]=typeof o.m==='function'?o.m:()=>G()});
 reg(KRA,'w_');reg(KRP,'p_');reg(KRF,'f_');reg(AUA,'w_');reg(AUP,'p_');reg(AUF,'f_');reg(AFA,'w_');reg(AFP,'p_');reg(AFF,'f_');reg(AMA,'w_');reg(AMP,'p_');reg(AMF,'f_');reg(POA,'w_');reg(POP,'p_');reg(POF,'f_');
-const XL={af:[AFA,AFP,AFF],am:[AMA,AMP,AMF],po:[POA,POP,POF]}[REG];
-if(XL){window.WILD=Object.assign({animals:XL[0],plants:XL[1],fish:XL[2]},XDATA[REG])}
+/* ---------- 새 지역용 모양 ---------- */
+function mammalY(o){const base=mammalX(o);return()=>{const g=base();const s=o.sz||1,ll=.26*s*(o.ll||1),bl=o.bl||1,b=g.children[0];
+  if(o.hump)for(let i=0;i<o.hump;i++)b.add(S(o.fur,0,ll+.25*s,(o.hump===2?(i?-.1:.1):0)*s*bl,.1*s,.12*s,.11*s));
+  if(o.shag)for(let i=-2;i<=2;i++)b.add(S(o.shag,0,ll-.02*s,i*.1*s*bl,.15*s*(o.bw||1),.06*s,.06*s));
+  if(o.ringTail){for(let i=0;i<8;i++){const t=i/7;b.add(S(i%2?o.ringTail:o.fur,0,ll+.12*s+t*.35*s,-.27*s*bl-t*.12*s,.045*s,.04*s,.045*s))}}
+  if(o.spines)for(let i=0;i<18;i++){const a=i*2.4,c=Co(o.spines,.015*s,.09*s,Math.cos(a)*.11*s,ll+.16*s+Math.abs(Math.sin(a))*.04*s,(i/18-.5)*.4*s*bl,{},4);c.rotation.z=-Math.cos(a)*.9;c.rotation.x=-.5;b.add(c)}
+  if(o.chest)b.add(S(o.chest,0,ll+.13*s,.22*s*bl,.07*s,.05*s,.03*s));if(o.curlHorn)for(const sd of[-1,1]){const tr=new T.Mesh(new T.TorusGeometry(.07*s,.025*s,6,10,4.2),mat(o.curlHorn));tr.position.set(sd*.1*s,ll+.33*s*(o.nh||1),.27*s*bl);tr.rotation.y=sd*1.4;b.add(tr)}
+  return g}}
+function tortoise(o){return()=>{const s=o.sz||1,g=G(),b=G();g.add(b);const sh=S(o.shell,0,.22*s,0,.3*s,.22*s,.36*s);b.add(sh);for(let i=0;i<7;i++){const a=i*.9;b.add(S(dk(o.shell,.8),Math.cos(a)*.18*s,.33*s+Math.sin(i)*.03*s,Math.sin(a)*.22*s,.08*s,.03*s,.08*s))}
+  const hd=G();hd.position.set(0,.18*s,.38*s);b.add(seg(o.skin,[0,.14*s,.28*s],[0,.18*s,.38*s],.06*s));hd.add(S(o.skin,0,0,.04*s,.07*s,.06*s,.08*s));for(const sd of[-1,1])hd.add(eye(sd*.045*s,.02*s,.09*s,.014*s,sd*.6));b.add(hd);
+  const legs=[];for(const [x,z] of[[-1,1],[1,1],[-1,-1],[1,-1]]){const l=S(o.skin,x*.22*s,.07*s,z*.22*s,.07*s,.08*s,.07*s);b.add(l);legs.push(l)}
+  g.userData.anim=(t,st)=>{legs.forEach((l,i)=>l.position.y=.07*s+(st&&st.walk?Math.max(0,Math.sin(t*3+i*1.6))*.03*s:0));hd.position.z=.38*s+Math.sin(t*.8)*.03*s;hd.rotation.x=st&&st.peck?.4:0};return g}}
+function iguana(o){const base=lizard(o);return()=>{const g=base();const s=o.sz||1,b=g.children[0];for(let i=0;i<9;i++){const c=Co(o.crest||o.col,.015*s,.06*s,0,.11*s,(.2-i*.05)*s,{},4);b.add(c)}if(o.casque){b.add(Co(o.col,.05*s,.1*s,0,.12*s,.2*s,{},5))}if(o.curl){const tr=new T.Mesh(new T.TorusGeometry(.06*s,.02*s,6,10,5),mat(o.col));tr.position.set(0,.06*s,-.3*s);tr.rotation.y=Math.PI/2;b.add(tr)}return g}}
+function ape(o){return()=>{const s=o.sz||1,g=G(),b=G();g.add(b);const F=o.fur;b.add(S(F,0,.55*s,0,.2*s,.26*s,.17*s));if(o.belly)b.add(S(o.belly,0,.52*s,.07*s,.14*s,.18*s,.12*s));
+  const hd=G();hd.position.set(0,.9*s,.04*s);b.add(hd);hd.add(S(F,0,0,0,.14*s,.13*s,.13*s));hd.add(S(o.face||'#c8a080',0,-.02*s,.09*s,.1*s,.09*s,.06*s));for(const sd of[-1,1])hd.add(eye(sd*.045*s,.02*s,.14*s,.018*s,sd*.4));if(o.nose)hd.add(S(o.nose,0,-.04*s,.17*s,.04*s,.06*s,.04*s));if(o.cheekPad)for(const sd of[-1,1])hd.add(S(o.face,sd*.15*s,0,.02*s,.06*s,.1*s,.03*s));
+  const arms=[];for(const sd of[-1,1]){const a=G();a.position.set(sd*.2*s,.72*s,0);a.add(seg(F,[0,0,0],[sd*.06*s,-.48*s*(o.al||1),.06*s],.05*s));b.add(a);arms.push([a,sd])}for(const sd of[-1,1])b.add(seg(F,[sd*.1*s,.34*s,0],[sd*.12*s,0,.04*s],.06*s));if(o.tail)b.add(seg(o.tail,[0,.4*s,-.15*s],[0,.05*s,-.5*s],.03*s));
+  g.userData.anim=(t,st)=>{arms.forEach(([a,sd])=>{a.rotation.x=st&&st.walk?Math.sin(t*5+(sd>0?0:Math.PI))*.5:Math.sin(t*.8)*.08;a.rotation.z=sd*.1});hd.rotation.y=Math.sin(t*.6)*.3;b.rotation.z=st&&st.walk?Math.sin(t*5)*.06:0};return g}}
+function scorpion(o){return()=>{const s=o.sz||1,g=crab({col:o.col,sz:s})();const b=g.children[0];let p=[0,.07*s,-.1*s];for(let i=0;i<5;i++){const n=[0,p[1]+.06*s,p[2]-.03*s+(i>2?.05*s:0)];b.add(seg(o.col,p,n,.025*s));p=n}b.add(Co('#3a2a1a',.02*s,.06*s,p[0],p[1],p[2]+.03*s,{},4));return g}}
+function cactusP(o){return()=>{const s=o.sz||1,g=G();g.add(Cy('#8a7a5a',.06*s,.08*s,(o.trunk||.2)*s,0,(o.trunk||.2)*s/2,0,{},6));let k=3;const pad=(x,y,z,r,d)=>{const p=S(o.col,x,y,z,.03*s,r*s,r*.8*s);p.rotation.y=(k=(k*7)%13)*.5;g.add(p);if(d>0)for(const sd of[-1,1])pad(x+sd*r*.7*s,y+r*1.2*s,z+sd*.05*s,r*.8,d-1)};pad(0,((o.trunk||.2)+.2)*s,0,.22,o.depth||2);if(o.fl)for(let i=0;i<4;i++)g.add(S(o.fl,(i-1.5)*.14*s,(.75+.1*(i%2))*s,0,.04*s));return g}}
+function spiny(o){return()=>{const s=o.sz||1,g=G();for(let i=0;i<5;i++){const a=i*1.256;const h=(1.1+(i%2)*.4)*s;const st=seg('#8a9a6a',[0,0,0],[Math.cos(a)*.3*s,h,Math.sin(a)*.3*s],.06*s);g.add(st);for(let k=1;k<6;k++)g.add(S('#6a9a4a',Math.cos(a)*.3*s*k/6,h*k/6,Math.sin(a)*.3*s*k/6,.08*s,.02*s,.08*s))}return g}}
+function raff(o){return()=>{const s=o.sz||1,g=G();for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const p=S(o.col||'#c8302a',Math.cos(a)*.22*s,.06*s,Math.sin(a)*.22*s,.16*s,.05*s,.14*s);p.rotation.y=-a;g.add(p);for(let k=0;k<3;k++)g.add(S('#f4e8d8',Math.cos(a)*(.18+k*.05)*s,.11*s,Math.sin(a)*(.18+k*.05)*s,.018*s))}g.add(Cy('#8a2a24',.12*s,.1*s,.12*s,0,.1*s,0,{},10));g.add(Cy('#3a1a14',.09*s,.09*s,.02*s,0,.17*s,0,{},10));return g}}
+function pitcher(o){return()=>{const s=o.sz||1,g=G();g.add(Cy('#5a8a3a',.015*s,.015*s,.6*s,0,.3*s,0,{},5));for(let i=0;i<4;i++){const a=i*1.6;const x=Math.cos(a)*.18*s,z=Math.sin(a)*.18*s,y=(.15+i*.1)*s;g.add(Cy(o.col||'#a8c050',.05*s,.035*s,.16*s,x,y,z,{},8));g.add(S(o.lip||'#c8402a',x,y+.08*s,z,.055*s,.015*s,.055*s))}return g}}
+function palmS(o){return()=>{const s=o.sz||1,g=G();g.add(seg('#8a6a48',[0,0,0],[.1*s,.9*s,0],.05*s));for(let i=0;i<(o.fan?9:7);i++){const a=i/(o.fan?9:7)*(o.fan?Math.PI:Math.PI*2);const f=Co(o.leaf||'#4a9a3a',.07*s,.6*s,.1*s+Math.cos(a)*.25*s,(o.fan?1.1+Math.sin(a)*.3:.9)*s,o.fan?0:Math.sin(a)*.25*s,{},4);if(o.fan){f.rotation.z=Math.PI/2-a}else{f.rotation.z=Math.cos(a)*1.9;f.rotation.x=-Math.sin(a)*1.9}f.scale.z=.25;g.add(f)}if(o.fruit)for(let i=0;i<4;i++)g.add(S(o.fruit,.1*s+Math.cos(i*1.6)*.06*s,.84*s,Math.sin(i*1.6)*.06*s,.05*s));return g}}
+const seaT=()=>{const g=B.seaTurtle?B.seaTurtle():tortoise({shell:'#6a7a4a',skin:'#8a9a6a'})();g.scale.setScalar(.8);return g};
+/* ---------- 사하라 사막 ---------- */
+const SAA=[
+ {id:'dromedary',n:'단봉낙타',r:'paddy',beh:'walk',m:mammalY({fur:'#d8b080',sz:3,ll:2,nh:2.2,bl:1,sn:1.4,ear:'round',tail:'short',hump:1}),time:'any',cnt:3,shy:0,f:['혹 속에는 물이 아니라 지방이 들어 있어요. 먹이가 없을 때 에너지로 써요.','긴 속눈썹과 여닫을 수 있는 콧구멍으로 모래바람을 막아요.','한 번에 100리터가 넘는 물을 마실 수 있어요.']},
+ {id:'fennec',n:'사막여우',r:'paddy',beh:'walk',m:mammalX({fur:'#f0d8a8',belly:'#f8f0e0',sz:.9,ll:.8,bl:.9,el:2.4,tail:'bush',tailc:'#e8c890'}),time:'night',cnt:3,shy:1,f:['몸에 비해 아주 큰 귀로 몸의 열을 밖으로 내보내요.','큰 귀로 모래 밑에서 움직이는 벌레 소리도 들어요.','발바닥에 털이 나 있어서 뜨거운 모래 위도 걸을 수 있어요.']},
+ {id:'viper',n:'사막뿔살무사',r:'val',beh:'walk',m:snake({col:'#d8b888',col2:'#a8885a',sz:1.4}),time:'night',cnt:2,shy:0,f:['모래 속에 몸을 묻고 눈과 뿔만 내놓고 숨어요.','몸을 옆으로 S자로 비틀며 미끄러지듯 움직여요.','눈 위에 작은 뿔 같은 비늘이 있어요. 독이 있으니 가까이 가면 안 돼요.']},
+ {id:'scorpion',n:'사막전갈',r:'val',beh:'walk',m:scorpion({col:'#d8c070',sz:1.5}),time:'night',cnt:3,shy:0,f:['자외선을 비추면 몸이 푸르스름하게 빛나요.','밤에 나와서 사냥해요.','독이 강한 전갈도 있어서 절대 만지면 안 돼요.']},
+ {id:'jerboa',n:'날쥐(저보아)',r:'paddy',beh:'hop',m:mammalX({fur:'#e0c090',belly:'#f8f0e0',sz:.7,ll:1.4,bl:.7,el:1.8,tail:'long'}),time:'night',cnt:4,shy:1,f:['캥거루처럼 긴 뒷다리로 깡충깡충 뛰어요.','물을 거의 마시지 않고 먹이에서 물을 얻어요.','낮에는 시원한 굴 속에서 자요.']},
+ {id:'locust',n:'사막메뚜기',r:'paddy',beh:'hop',insect:1,m:insect({type:'hopper',col:'#d8b040',sz:2}),time:'day',cnt:5,shy:1,f:['먹이가 부족해지면 모여서 거대한 떼를 이뤄요.','떼를 지으면 몸 색깔과 행동이 바뀌어요.','하루에 자기 몸무게만큼 먹어요.']},
+ {id:'addax',n:'아닥스',r:'mtn',beh:'walk',m:mammalY({fur:'#f0ead8',sz:2.1,ll:1.4,nh:1.3,el:1,tail:'short',antler:1}),time:'any',cnt:2,shy:1,f:['사막에 아주 잘 적응한 영양으로, 물을 거의 마시지 않아요.','나선형으로 꼬인 긴 뿔이 있어요.','야생에 아주 조금밖에 남지 않은 멸종위기 동물이에요.']},
+ {id:'sandgrouse',n:'사막꿩',r:'flat',beh:'hop',m:bird({body:'#c8a878',belly:'#b89868',head:'#d8b888',cheek:'#e8c040',wing:'#a88a5a',tail:'#a88a5a',sz:1.4}),time:'day',cnt:4,shy:1,f:['아빠 새가 가슴 깃털을 물에 적셔서 멀리 있는 새끼에게 물을 날라 줘요.','해 뜰 무렵 무리 지어 물을 마시러 와요.','모래색 깃털이라 땅에 앉으면 잘 안 보여요.']},
+ {id:'dama',n:'다마가젤',r:'paddy',beh:'walk',m:mammalX({fur:'#c8784a',belly:'#f8f8f4',rump:'#ffffff',sz:1.9,ll:1.6,nh:1.6,bl:.9,el:1.1,tail:'short',antler:1}),time:'day',cnt:2,shy:1,f:['엉덩이와 배가 하얀 아름다운 가젤이에요.','아주 빠르게 달려요.','멸종 위기에 놓여 있어서 보호가 필요해요.']},
+ {id:'silverant',n:'사하라은개미',r:'flat',beh:'walk',insect:1,m:insect({col:'#d8dce0',col2:'#b8bcc0',sz:1.3}),time:'day',cnt:4,shy:0,f:['은빛 털이 햇빛을 반사해서 아주 뜨거운 한낮에도 돌아다녀요.','1초에 자기 몸길이의 100배 가까이 달려요.','더위에 지쳐 쓰러진 곤충을 찾아 먹어요.']}
+];
+const SAP=[
+ {id:'datepalm',n:'대추야자',r:'home',m:palmS({fruit:'#a8602a'}),f:['오아시스 사람들의 소중한 먹을거리인 대추야자 열매가 열려요.','뿌리가 땅속 깊은 물까지 내려가요.','수천 년 전부터 사람이 길러 온 나무예요.']},
+ {id:'jericho',n:'부활초',r:'paddy',m:moss({col:'#a8946a'}),f:['마르면 공처럼 오그라들었다가, 비가 오면 다시 펼쳐져요.','그래서 ‘부활초’라고 불려요.','펼쳐질 때 씨앗이 빗물을 타고 퍼져요.']},
+ {id:'colocynth',n:'콜로신스',r:'val',m:bush({col:'#7a9a4a',dot:'#e8d040',dn:6,ds:1.6}),f:['사막에서 자라는 수박 친척으로, 동그란 열매가 달려요.','열매는 아주 써서 먹을 수 없어요.','뿌리가 깊어서 메마른 땅에서도 자라요.']},
+ {id:'desertacacia',n:'사막아카시아',r:'mtn',m:umbrella({leaf:'#9aa850'}),f:['뿌리를 땅속 아주 깊이 뻗어서 물을 찾아요.','낙타가 잎과 꼬투리를 즐겨 먹어요.','가시가 많아요.']},
+ {id:'drinn',n:'드린풀',r:'paddy',m:tuft({col:'#c8c080',h:.5,n:12}),f:['모래 언덕에 자라며 바람에 날리는 모래를 붙잡아요.','뿌리가 아주 길게 퍼져요.','낙타의 먹이가 돼요.']},
+ {id:'tamarisk',n:'타마리스크',r:'val',m:shrubBloom({col:'#f0a0c0',leaf:'#8aa878',n:16,fs:.8}),f:['짠 땅에서도 잘 자라고, 잎으로 소금을 밖으로 내보내요.','분홍빛 작은 꽃이 솔처럼 피어요.','뿌리가 깊어서 땅속의 물을 찾아요.']}
+];
+const SAF=[
+ {id:'aphanius',n:'사막송사리',w:'pond',m:fish({col:'#8a9aa8',belly:'#e8ecf0',stripe:'#4a5a6a',sz:1}),f:'아주 짜거나 따뜻한 물에서도 살 수 있는 작은 물고기예요.'},
+ {id:'tilapiaO',n:'오아시스틸라피아',w:'creek',m:fish({col:'#8a9a7a',belly:'#d8e0c8',deep:1.3,sz:1.4}),f:'사막 한가운데 오아시스 연못에서도 사는 튼튼한 물고기예요.'},
+ {id:'sardine',n:'정어리',w:'sea',m:fish({col:'#5a7a9a',belly:'#f0f4f8',deep:.7,sz:1.1}),f:'수많은 정어리가 무리 지어 바다를 헤엄쳐요.'}
+];
+/* ---------- 갈라파고스 제도 ---------- */
+const GAA=[
+ {id:'gtortoise',n:'갈라파고스코끼리거북',r:'paddy',beh:'walk',m:tortoise({shell:'#5a5446',skin:'#6a6458',sz:2.4}),time:'any',cnt:3,shy:0,f:['100년 넘게 사는 거북이에요.','섬마다 등딱지 모양이 조금씩 달라요. 이 사실이 다윈에게 큰 생각거리를 주었어요.','물 없이도 아주 오래 버틸 수 있어요.']},
+ {id:'mariguana',n:'바다이구아나',r:'flat',beh:'walk',m:iguana({col:'#2e2e2a',crest:'#3a3a34',sz:2.2}),time:'any',cnt:5,shy:0,f:['세상에서 유일하게 바다에서 먹이를 찾는 도마뱀이에요.','코로 ‘퓩!’ 하고 짠 소금물을 내뿜어요.','차가운 바다에서 나오면 검은 몸으로 햇볕을 쬐어 몸을 데워요.']},
+ {id:'landiguana',n:'갈라파고스육지이구아나',r:'paddy',beh:'walk',m:iguana({col:'#d8a840',crest:'#c88a30',sz:2.4}),time:'day',cnt:3,shy:0,f:['선인장 열매와 잎을 가시째 먹어요.','노란빛 몸을 가졌어요.','굴을 파서 그늘에서 쉬어요.']},
+ {id:'bfbooby',n:'푸른발부비새',r:'flat',beh:'hop',m:bird({body:'#a8988a',belly:'#f8f8f4',head:'#c8b8a8',wing:'#7a6a5a',tail:'#7a6a5a',beak:'#6a7a8a',bl:1.4,sz:1.8,leg:'#3ab0e0'}),time:'day',cnt:4,shy:0,f:['발이 파랄수록 건강하다는 뜻이에요.','수컷은 파란 발을 번쩍번쩍 들어 올리며 춤을 춰요.','바다로 다이빙해서 물고기를 잡아요.']},
+ {id:'sealion',n:'갈라파고스바다사자',r:'flat',beh:'mud',m:seal({col:'#8a6a50',snc:'#a88a6a',sz:2.4}),time:'any',cnt:4,shy:0,f:['사람을 무서워하지 않고 해변에서 낮잠을 자요.','새끼는 엄마 목소리를 듣고 엄마를 찾아요.','바다에서 재빠르게 물고기를 사냥해요.']},
+ {id:'finch',n:'다윈핀치',r:'home',beh:'hop',flock:1,m:bird({body:'#3a3430',belly:'#5a524a',head:'#2a2420',wing:'#3a3430',tail:'#2a2420',beak:'#2a2420',bw:1.6,bl:.8,sz:1}),time:'day',cnt:6,shy:1,f:['섬마다 부리 모양이 다르게 진화했어요.','부리 모양에 따라 씨앗, 곤충, 선인장 꽃처럼 먹는 것이 달라요.','‘진화’를 알게 해 준 유명한 새예요.']},
+ {id:'gpenguin',n:'갈라파고스펭귄',r:'flat',beh:'walk',m:penguin({ring:1,beak:'#2a2420',sz:1.1}),time:'any',cnt:4,shy:0,f:['적도 근처에 사는 유일한 펭귄이에요.','차가운 바닷물이 흘러와서 이곳에서도 살 수 있어요.','펭귄 중에서 몸집이 작은 편이에요.']},
+ {id:'frigate',n:'큰군함조',r:'val',beh:'fly',m:bird({body:'#1e1e22',belly:'#1e1e22',head:'#1e1e22',cheek:'#e8302a',wing:'#1e1e22',tail:'#1e1e22',tl:2,beak:'#4a4a50',bl:1.6,sz:2,flap:6}),time:'day',cnt:3,shy:0,f:['수컷은 목의 빨간 주머니를 풍선처럼 부풀려 짝을 불러요.','다른 새를 쫓아가서 먹이를 빼앗기도 해요.','날개가 커서 몇 주 동안 바다 위를 날 수 있어요.']},
+ {id:'sallycrab',n:'붉은바위게',r:'flat',beh:'mud',m:crab({col:'#e8402a',claw:'#f08a3a',sz:1.7}),time:'any',cnt:6,shy:1,f:['빨강, 주황, 파랑으로 알록달록한 게예요.','바위 위를 재빠르게 달려요.','바다이구아나 몸의 진드기를 떼어 먹기도 해요.']},
+ {id:'lavalizard',n:'용암도마뱀',r:'mtn',beh:'walk',m:lizard({col:'#6a6a5a',band:'#4a4a3a',sz:1.2}),time:'day',cnt:4,shy:0,f:['수컷은 팔굽혀펴기 같은 몸짓으로 자기 영역을 알려요.','검은 용암 바위 위에서 지내요.','암컷은 목이 빨개요.']}
+];
+const GAP=[
+ {id:'opuntia',n:'오푼티아선인장',r:'paddy',m:cactusP({col:'#6a9a4a',trunk:.6,depth:2,fl:'#f2d040'}),f:['섬에 따라 나무처럼 키가 크게 자라는 선인장이에요.','거북이 닿지 못하도록 키가 커졌다는 설이 있어요.','이구아나와 거북의 소중한 먹이예요.']},
+ {id:'scalesia',n:'스칼레시아',r:'val',m:sapling({leaf:'#5a9a4a'}),f:['데이지와 같은 집안 식물인데 나무처럼 자라요.','갈라파고스에만 사는 고유종이에요.','고지대에서 숲을 이뤄요.']},
+ {id:'lavacactus',n:'용암선인장',r:'mtn',m:tuft({col:'#a8b878',h:.3,n:9}),f:['굳은 용암 위에 가장 먼저 자라는 식물 중 하나예요.','강한 햇볕에 끝부분이 노랗게 보이기도 해요.','갈라파고스에만 자라요.']},
+ {id:'mangroveG',n:'붉은맹그로브',r:'flat',m:sapling({leaf:'#4a8a4a'}),f:['짠 바닷물에서도 자라요.','새끼 물고기와 게의 보금자리가 돼요.','펠리컨과 군함조가 둥지를 틀어요.']},
+ {id:'gtomato',n:'갈라파고스토마토',r:'home',m:bush({col:'#6a9a4a',dot:'#f08a2a',dn:9}),f:['아주 작은 주황빛 토마토가 열려요.','바다 가까운 짠 땅에서도 자라요.','거북이 열매를 먹고 씨앗을 퍼뜨려 줘요.']},
+ {id:'palosanto',n:'팔로산토',r:'mtn',m:sapling({leaf:'#a8a898',trunk:'#c8c4b8'}),f:['이름은 ‘성스러운 나무’라는 뜻이에요.','비가 오기 전까지 잎 없이 잿빛으로 서 있어요.','나무에서 향기로운 냄새가 나요.']}
+];
+const GAF=[
+ {id:'surgeon',n:'노랑꼬리쥐돔',w:'sea',m:fish({col:'#4a5a6a',belly:'#6a7a8a',fin:'#f2d040',deep:1.4,sz:1.4}),f:'꼬리 옆에 칼처럼 날카로운 가시가 있어요.'},
+ {id:'mulletG',n:'숭어',w:'creek',m:fish({col:'#7a8a9a',belly:'#f0f0f0',sz:1.6}),f:'물 위로 힘차게 뛰어오르는 물고기예요.'},
+ {id:'killiG',n:'송사리',w:'pond',m:fish({col:'#a8b0a0',belly:'#e8ece0',sz:.9}),f:'작은 웅덩이에서도 사는 튼튼한 물고기예요.'}
+];
+/* ---------- 히말라야 고산 ---------- */
+const HIA=[
+ {id:'snowleopard',n:'눈표범',r:'mtn',beh:'walk',m:mammalX({fur:'#d8d4c8',belly:'#f4f2ea',sz:2,ll:1,bl:1.2,ear:'round',tail:'long',tailc:'#c8c4b8',mark:spots('#5a5a5a',30,.03)}),time:'any',cnt:2,shy:1,f:['굵고 긴 꼬리를 목도리처럼 감아 추위를 견뎌요.','바위 사이를 아주 멀리 뛰어넘어요.','모습을 좀처럼 드러내지 않아서 ‘산의 유령’이라고 불려요.']},
+ {id:'yak',n:'야크',r:'paddy',beh:'walk',m:mammalY({fur:'#2a2420',sz:2.8,ll:1,bl:1.1,bw:1.2,horn:'#e8e0d0',tail:'bush',shag:'#1e1a16'}),time:'any',cnt:4,shy:0,f:['두껍고 긴 털 덕분에 아주 추운 고산에서도 살아요.','높은 산은 공기 속 산소가 적은데, 야크는 그래도 잘 숨 쉬어요.','산골 사람들의 짐을 나르고 털과 젖을 나눠 줘요.']},
+ {id:'redpanda',n:'레서판다',r:'val',beh:'perch',m:mammalY({fur:'#c8582a',belly:'#2a1e1a',face:'#f4ece0',sz:1.2,ll:.8,bl:1,ear:'round',earc:'#f4ece0',ringTail:'#8a3a1a',tail:'short'}),time:'any',cnt:3,shy:1,f:['줄무늬 꼬리로 균형을 잡고, 추울 때는 몸에 감아요.','주로 대나무 잎을 먹어요.','‘판다’라는 이름이 먼저 붙은 건 바로 레서판다예요.']},
+ {id:'tahr',n:'히말라야타르',r:'mtn',beh:'walk',m:mammalY({fur:'#8a6a4a',sz:1.9,ll:1.1,bl:1,el:.9,horn:'#5a5040',tail:'short',shag:'#6a5038'}),time:'day',cnt:3,shy:1,f:['가파른 바위 절벽을 자유롭게 오르내려요.','수컷은 겨울에 사자 갈기 같은 긴 털이 나요.','발굽이 고무처럼 바위를 꽉 붙잡아요.']},
+ {id:'monal',n:'히말라야모나울',r:'val',beh:'hop',m:bird({body:'#3a6ad8',belly:'#1e1a18',head:'#2aa87a',cap:'#8a3ad8',crest:'#2aa87a',wing:'#c8402a',wbar:'#3ab0a8',tail:'#d8702a',tl:1.6,sz:2}),time:'day',cnt:3,shy:1,f:['무지갯빛으로 반짝이는 깃털을 가진 꿩이에요.','네팔의 나라새예요.','부리로 땅을 파서 뿌리와 벌레를 찾아요.']},
+ {id:'lammergeier',n:'수염수리',r:'mtn',beh:'fly',m:bird({body:'#e8a060',belly:'#f0b070',head:'#f4e8d8',cheek:'#1e1a18',wing:'#4a4a4a',tail:'#4a4a4a',tl:1.8,beak:'#4a4038',bl:1.4,sz:2.6,flap:5}),time:'day',cnt:2,shy:0,f:['뼈를 높은 곳에서 떨어뜨려 깨뜨린 뒤 골수를 먹어요.','먹이의 대부분이 뼈예요.','붉은 흙에 몸을 비벼서 깃털을 주황빛으로 물들여요.']},
+ {id:'marmotH',n:'히말라야마멋',r:'paddy',beh:'walk',m:mammalX({fur:'#c8984a',belly:'#e8c890',sz:1.2,ll:.6,bl:1,ear:'round',tail:'short'}),time:'day',cnt:4,season:[0,1,2],shy:1,f:['겨울에는 굴 속에서 깊은 겨울잠을 자요.','위험하면 휘파람 같은 소리로 친구들에게 알려요.','고산 초원에 굴을 파고 가족이 함께 살아요.']},
+ {id:'muskdeer',n:'사향노루',r:'val',beh:'walk',m:mammalX({fur:'#6a5444',sz:1.5,ll:1.1,bl:.9,el:1.2,tail:'short',mark:(b,s,ll)=>{for(const sd of[-1,1]){const t=Co('#f4efe2',.012*s,.1*s,sd*.03*s,ll+.2*s,.36*s,{},5);t.rotation.x=Math.PI;b.add(t)}}}),time:'night',cnt:2,shy:1,f:['수컷은 뿔 대신 송곳니가 길게 자라요.','몸에서 나는 향 때문에 사냥을 많이 당해서 멸종위기예요.','혼자서 조용히 숲에 살아요.']},
+ {id:'apollo',n:'아폴로모시나비',r:'paddy',beh:'fly',insect:1,m:insect({type:'butterfly',col:'#f4f2ea',col2:'#e8e4d8',spot:'#e8402a',sz:2}),time:'day',cnt:3,season:[1],shy:0,f:['높은 산에 사는 하얀 나비예요.','날개의 빨간 동그라미 무늬가 특징이에요.','추위를 견디려고 몸에 털이 많아요.']},
+ {id:'tibetfox',n:'티베트모래여우',r:'paddy',beh:'walk',m:mammalX({fur:'#c8985a',belly:'#e8e0d0',sz:1.3,ll:.8,bl:1,hw:1.3,el:.7,tail:'bush',tailc:'#d8d0c0'}),time:'day',cnt:2,shy:1,f:['얼굴이 네모나게 생긴 여우예요.','우는토끼를 주로 사냥해요.','아주 높은 고원에 살아요.']}
+];
+const HIP=[
+ {id:'bluepoppy',n:'히말라야푸른양귀비',r:'paddy',m:flower({petal:'#6aa8f0',center:'#f2d040',pn:5,pr:1.2,pw:1.3,h:.45,n:3}),f:['보기 드문 하늘색 양귀비예요.','높은 산의 서늘한 곳에서 자라요.','꽃잎이 얇은 비단 같아요.']},
+ {id:'rhodo',n:'랄리구라스',r:'val',m:shrubBloom({col:'#e8302a',leaf:'#3a6a3a',n:16,fs:1.2}),f:['네팔의 나라꽃이에요. 우리말로는 만병초 집안이에요.','봄이면 산을 빨갛게 물들여요.','키가 큰 나무로 자라기도 해요.']},
+ {id:'edelweiss',n:'에델바이스',r:'mtn',m:flower({petal:'#f4f2ea',center:'#e8e0a0',pn:8,pr:1,pw:.8,h:.12,n:4,face:1}),f:['하얀 솜털이 강한 햇빛과 추위를 막아 줘요.','높은 산 바위틈에서 자라요.','별 모양 꽃처럼 보여요.']},
+ {id:'hbirch',n:'히말라야자작나무',r:'val',m:sapling({leaf:'#8ab050',trunk:'#f4f0e8'}),f:['하얀 껍질이 종이처럼 얇게 벗겨져요.','옛날에는 이 껍질에 글을 썼어요.','아주 높은 곳까지 자라는 나무예요.']},
+ {id:'cordyceps',n:'동충하초',r:'mtn',m:mush({cap:'#a8784a',stem:'#c8985a',n:4,sz:.8}),f:['‘겨울에는 벌레, 여름에는 풀’이라는 뜻의 이름이에요.','땅속 애벌레 몸에서 버섯이 자라 나와요.','아주 높은 초원에서만 자라요.']},
+ {id:'snowlotus',n:'설련화',r:'mtn',m:moss({col:'#e8e4f0'}),f:['솜털 이불을 덮은 듯 꽃을 감싸서 추위를 막아요.','눈 덮인 높은 바위 지대에서 자라요.','아주 천천히 자라요.']}
+];
+const HIF=[
+ {id:'snowtrout',n:'눈송어',w:'creek',m:fish({col:'#8a9a7a',belly:'#e0e4d0',sz:1.5}),f:'빙하가 녹은 차가운 강물에 살아요.'},
+ {id:'mahseer',n:'골든마시어',w:'pond',m:fish({col:'#d8a840',belly:'#f4e0a0',deep:1.2,sz:2.2}),f:'힘이 아주 세서 ‘강의 호랑이’라고 불려요.'},
+ {id:'loachH',n:'고산미꾸리',w:'sea',m:fish({col:'#8a7a5a',belly:'#c8b898',deep:.6,sz:1.2}),f:'높은 산의 차가운 물에 적응한 작은 물고기예요.'}
+];
+/* ---------- 마다가스카르 ---------- */
+const MGA=[
+ {id:'ringtail',n:'알락꼬리여우원숭이',r:'paddy',beh:'walk',m:mammalY({fur:'#a8a4a0',belly:'#f4f2ea',face:'#f4f2ea',snc:'#2a2420',sz:1.3,ll:.9,bl:1,el:1,ringTail:'#1e1a18',tail:'short'}),time:'day',cnt:5,shy:1,f:['줄무늬 꼬리를 높이 들고 무리를 지어 다녀요.','아침이면 두 팔을 벌리고 앉아 햇볕을 쬐어요.','마다가스카르에만 사는 고유종이에요.']},
+ {id:'sifaka',n:'시파카',r:'val',beh:'perch',m:ape({fur:'#f4f2ea',face:'#1e1a18',sz:1.3,al:1.2,tail:'#f4f2ea'}),time:'day',cnt:3,shy:1,f:['땅에서는 옆으로 깡충깡충 춤추듯 뛰어다녀요.','나무 사이를 10미터 가까이 뛰어넘어요.','하얀 털이 보송보송해요.']},
+ {id:'ayeaye',n:'아이아이',r:'val',beh:'perch',m:mammalX({fur:'#2a2420',sz:1.1,ll:.8,bl:.9,el:2.2,earc:'#3a2a24',tail:'bush'}),time:'night',cnt:2,shy:0,f:['길고 가느다란 가운뎃손가락으로 나무를 두드려 속에 있는 벌레를 찾아요.','밤에 활동해요.','앞니가 평생 자라요.']},
+ {id:'chameleon',n:'팬서카멜레온',r:'paddy',beh:'perch',m:iguana({col:'#3ab87a',crest:'#e8603a',casque:1,curl:1,sz:1.5}),time:'day',cnt:3,shy:0,f:['기분과 온도에 따라 몸 색깔이 바뀌어요.','두 눈을 따로따로 굴려서 사방을 봐요.','혀를 몸길이보다 길게 쏘아 벌레를 잡아요.']},
+ {id:'fossa',n:'포사',r:'mtn',beh:'walk',m:mammalX({fur:'#a8784a',sz:1.7,ll:.9,bl:1.3,ear:'round',tail:'long'}),time:'any',cnt:2,shy:1,f:['마다가스카르에서 가장 큰 육식 동물이에요.','고양이를 닮았지만 몽구스와 더 가까운 친척이에요.','나무를 아주 잘 타요.']},
+ {id:'tenrec',n:'줄무늬텐렉',r:'home',beh:'walk',m:mammalY({fur:'#2a2420',belly:'#e8c040',sz:.8,ll:.5,bl:.9,ear:'round',tail:'short',spines:'#f2c040'}),time:'any',cnt:3,shy:1,f:['고슴도치처럼 가시가 있지만 고슴도치와는 다른 동물이에요.','등의 가시를 비벼 소리를 내서 친구와 이야기해요.','마다가스카르에만 살아요.']},
+ {id:'tomatofrog',n:'토마토개구리',r:'val',beh:'hop',m:frogX({col:'#e8502a',leg:'#c8402a',sz:1.8}),time:'night',cnt:3,shy:0,f:['몸이 토마토처럼 빨개요.','위험하면 몸을 부풀리고 끈끈한 물질을 내요.','연못이나 늪 근처에 살아요.']},
+ {id:'cometmoth',n:'혜성나방',r:'val',beh:'fly',insect:1,m:()=>{const g=insect({type:'butterfly',col:'#f2d040',col2:'#e8b030',spot:'#c8502a',sz:2.4})();for(const sd of[-1,1])g.add(seg('#f2d040',[sd*.08,.35,-.15],[sd*.15,.3,-.7],.02));return g},time:'night',cnt:2,shy:0,f:['꼬리 날개가 길게 늘어진 아주 큰 나방이에요.','어른 나방은 입이 없어서 아무것도 먹지 않아요.','며칠밖에 살지 못해요.']},
+ {id:'giraffeweevil',n:'기린목바구미',r:'paddy',beh:'perch',low:1,insect:1,m:()=>{const g=insect({col:'#c8302a',col2:'#1e1a18',sz:1.8})();g.add(seg('#1e1a18',[0,.12,.15],[0,.38,.28],.025));g.add(S('#1e1a18',0,.4,.3,.04));return g},time:'day',cnt:3,shy:0,f:['수컷의 목이 아주 길어서 기린 같아요.','긴 목으로 다른 수컷과 힘을 겨뤄요.','잎을 돌돌 말아서 그 안에 알을 넣어요.']},
+ {id:'vanga',n:'헬멧뱅가',r:'val',beh:'perch',m:bird({body:'#1e1a18',belly:'#1e1a18',head:'#1e1a18',wing:'#8a3a2a',tail:'#1e1a18',beak:'#3a7ad8',bl:1.8,bw:2,sz:1.6}),time:'day',cnt:2,shy:1,f:['커다란 파란 부리를 가진 새예요.','마다가스카르 열대우림에만 살아요.','도마뱀과 개구리를 잡아먹어요.']}
+];
+const MGP=[
+ {id:'gbaobab',n:'그랑디디에바오바브',r:'paddy',m:baobab({leaf:'#7aa060'}),f:['바오바브나무 아홉 종 가운데 여섯 종이 마다가스카르에만 살아요.','‘바오바브 거리’에는 이 나무들이 줄지어 서 있어요.','굵은 줄기에 물을 저장해요.']},
+ {id:'travelers',n:'여행자나무',r:'home',m:palmS({fan:1,leaf:'#3a8a3a'}),f:['부채처럼 펼쳐진 커다란 잎이 멋진 나무예요.','잎자루에 빗물이 고여서, 목마른 여행자가 마셨다는 이야기에서 이름이 생겼어요.','마다가스카르를 상징하는 식물이에요.']},
+ {id:'periwinkle',n:'마다가스카르일일초',r:'val',m:flower({petal:'#f080b8',center:'#c8304a',pn:5,pr:1.1,pw:1.2,h:.25,n:4,face:1}),f:['이 꽃에서 어린이 백혈병을 치료하는 약 성분을 찾아냈어요.','1년 내내 분홍 꽃을 피워요.','마다가스카르가 고향이에요.']},
+ {id:'octopustree',n:'문어나무',r:'mtn',m:spiny({}),f:['가시가 빽빽한 줄기가 문어 다리처럼 하늘로 뻗어요.','마다가스카르 남쪽의 가시 숲에서만 자라요.','잎이 작아서 물을 아껴 써요.']},
+ {id:'vanilla',n:'바닐라',r:'val',m:flower({petal:'#f4ecc0',center:'#e8d080',pn:6,pr:1.2,pw:.9,h:.6,n:2,leaf:'#4a8a3a'}),f:['바닐라는 난초의 열매예요.','꽃이 하루만 피어서, 사람이 꽃마다 하나하나 꽃가루를 옮겨 줘요.','마다가스카르는 바닐라를 가장 많이 기르는 곳이에요.']},
+ {id:'pachypodium',n:'코끼리발',r:'mtn',m:cone({col:'#f2d040',stem:'#b8a888',leaf:'#5a8a4a',h:.7}),f:['통통한 줄기에 물을 저장해요.','줄기에 가시가 많아요.','노란 꽃이 피어요.']}
+];
+const MGF=[
+ {id:'mgrainbow',n:'마다가스카르무지개고기',w:'creek',m:fish({col:'#a8c0d0',belly:'#f0f4f8',fin:'#e8603a',sz:1.1}),f:'마다가스카르에만 사는 고유종으로, 지느러미가 붉게 빛나요.'},
+ {id:'mgcichlid',n:'마다가스카르시클리드',w:'pond',m:fish({col:'#5a6a5a',belly:'#a8b098',stripe:'#3a4a3a',deep:1.3,sz:1.4}),f:'마다가스카르의 강과 호수에만 사는 물고기예요.'},
+ {id:'trigger',n:'쥐치(트리거피시)',w:'sea',m:fish({col:'#3a5a8a',belly:'#f2d040',stripe:'#1e2a4a',deep:1.5,sz:1.5}),f:'단단한 이빨로 성게까지 부숴 먹어요.'}
+];
+/* ---------- 몽골 초원 ---------- */
+const MNA=[
+ {id:'takhi',n:'프르제발스키말',r:'paddy',beh:'walk',m:mammalX({fur:'#c89a60',belly:'#f0e0c0',snc:'#f4ecd8',sz:2.4,ll:1.6,nh:1.6,bl:1,el:1,tail:'long',tailc:'#3a2a1e',mark:(b,s,ll)=>{for(let i=0;i<6;i++)b.add(Co('#3a2a1e',.03*s,.06*s,0,ll+.3*s+i*.03*s,.18*s+i*.025*s,{},4))}}),time:'any',cnt:4,shy:1,f:['길들여진 적이 없는 야생말이에요. 몽골 사람들은 ‘타히’라고 불러요.','야생에서 사라졌다가 사람들의 노력으로 다시 초원에 돌아왔어요.','갈기가 짧고 위로 곧게 서 있어요.']},
+ {id:'bactrian',n:'쌍봉낙타',r:'flat',beh:'walk',m:mammalY({fur:'#a87a4a',sz:3,ll:1.8,nh:2,bl:1.1,sn:1.4,ear:'round',tail:'short',hump:2,shag:'#8a5a34'}),time:'any',cnt:3,shy:0,f:['등에 혹이 두 개예요.','영하 40도의 겨울과 뜨거운 여름을 모두 견뎌요.','고비 사막에는 야생 쌍봉낙타가 아주 조금 남아 있어요.']},
+ {id:'mgazelle',n:'몽골가젤',r:'paddy',beh:'walk',m:mammalX({fur:'#d8b080',belly:'#f8f4ec',rump:'#ffffff',sz:1.7,ll:1.5,nh:1.5,bl:.9,el:1,tail:'short',antler:1}),time:'day',cnt:5,shy:1,f:['수만 마리가 무리 지어 초원을 이동해요.','시속 60킬로미터가 넘게 달려요.','수컷은 짝짓기 철에 목이 불룩하게 부풀어요.']},
+ {id:'goldeneagle',n:'검독수리',r:'mtn',beh:'fly',m:bird({body:'#5a3a24',belly:'#6a4a2e',head:'#c8984a',wing:'#4a3020',tail:'#4a3020',beak:'#3a3028',bl:1.3,bd:.3,sz:2.6,flap:5}),time:'day',cnt:2,shy:0,f:['몽골의 카자흐족은 검독수리와 함께 사냥하는 전통이 있어요.','아주 멀리 있는 토끼도 볼 수 있는 좋은 눈을 가졌어요.','높은 절벽에 커다란 둥지를 지어요.']},
+ {id:'manul',n:'마눌들고양이',r:'mtn',beh:'walk',m:mammalX({fur:'#a8a098',belly:'#d8d0c8',sz:1.3,ll:.7,bl:1,bw:1.2,hw:1.2,ear:'round',tail:'bush',mark:stripes('#5a5048',2)}),time:'any',cnt:2,shy:1,f:['털이 아주 길고 빽빽해서 통통해 보여요.','다른 고양이와 달리 눈동자가 동그래요.','바위 틈에 숨어서 우는토끼를 사냥해요.']},
+ {id:'pika',n:'우는토끼',r:'paddy',beh:'walk',m:mammalX({fur:'#a8906a',belly:'#e8dcc8',sz:.7,ll:.5,bl:.8,ear:'round',tail:'short'}),time:'day',cnt:6,shy:1,f:['겨울을 대비해 풀을 모아서 ‘건초 더미’를 만들어요.','위험하면 짧게 “삑!” 울어서 알려요.','토끼의 친척이지만 귀가 동그랗고 작아요.']},
+ {id:'marmotM',n:'몽골마멋',r:'paddy',beh:'walk',m:mammalX({fur:'#a8885a',belly:'#d8c098',sz:1.2,ll:.6,bl:1,ear:'round',tail:'short'}),time:'day',cnt:4,season:[0,1,2],shy:1,f:['겨울에는 굴 속에서 반년 가까이 겨울잠을 자요.','가족이 함께 커다란 굴을 파고 살아요.','뒷발로 서서 주변을 살피는 보초를 세워요.']},
+ {id:'demoiselle',n:'쇠재두루미',r:'val',beh:'wade',m:bird({body:'#a8acb4',belly:'#1e1e22',head:'#1e1e22',cheek:'#f4f4f0',wing:'#a8acb4',tail:'#8a8e96',beak:'#c8b898',neck:2.2,ll:3.5,sz:2.1,leg:'#3a3a3a'}),time:'day',cnt:3,season:[0,1,2],shy:1,f:['히말라야 산맥을 넘어 날아가는 두루미예요.','두루미 중에서 몸집이 가장 작아요.','눈 뒤에 하얀 깃털 술이 길게 늘어져 있어요.']},
+ {id:'kulan',n:'몽골야생당나귀',r:'flat',beh:'walk',m:mammalX({fur:'#d8b888',belly:'#f4ecdc',snc:'#f4ecdc',sz:2.1,ll:1.4,nh:1.4,bl:1,el:1.4,tail:'long',tailc:'#5a4a3a'}),time:'any',cnt:3,shy:1,f:['사막과 초원을 아주 빠르게 달려요.','마른 강바닥을 파서 물을 찾아내고, 그 물을 다른 동물들도 마셔요.','무리를 지어 다녀요.']},
+ {id:'steppeeagle',n:'초원수리',r:'paddy',beh:'fly',m:bird({body:'#6a5040',belly:'#7a6050',head:'#6a5040',wing:'#4a3a2e',tail:'#4a3a2e',beak:'#f2c040',bl:1.2,sz:2.3,flap:5}),time:'day',cnt:2,season:[0,1,2],shy:0,f:['땅 위에 둥지를 짓는 수리예요.','우는토끼와 들쥐를 사냥해요.','겨울에는 따뜻한 남쪽으로 날아가요.']}
+];
+const MNP=[
+ {id:'stipa',n:'나래새',r:'paddy',m:tuft({col:'#c8c890',h:.55,n:12,head:'#e8e4d0',hs:1.2}),f:['바람이 불면 초원이 바다처럼 물결쳐요.','씨앗에 긴 털이 있어서 바람을 타고 날아가요.','몽골 초원을 덮는 대표적인 풀이에요.']},
+ {id:'saxaul',n:'삭사울',r:'flat',m:sapling({leaf:'#a8b088',trunk:'#8a7a6a'}),f:['고비 사막에서 자라는 키 작은 나무예요.','모래바람을 막아서 사막이 넓어지지 않게 도와요.','낙타가 즐겨 먹어요.']},
+ {id:'pulsatilla',n:'할미꽃',r:'paddy',m:flower({petal:'#9a5ad8',center:'#f2d040',pn:6,pr:1,pw:1,h:.18,n:4}),f:['봄에 가장 먼저 피는 꽃 중 하나예요.','꽃과 줄기가 보송보송한 털로 덮여 있어요.','꽃이 지면 하얀 솜털 씨앗이 할머니 머리처럼 보여요.']},
+ {id:'irisM',n:'붓꽃',r:'val',m:flower({petal:'#6a5ad8',center:'#f2e060',pn:6,pr:1.3,pw:.9,h:.45,n:4,leaf:'#4a8a4a'}),f:['강가 초원에 보랏빛으로 피어요.','꽃봉오리가 먹물을 머금은 붓처럼 생겼다고 붓꽃이에요.','뿌리줄기로 번져서 무리를 이뤄요.']},
+ {id:'larch',n:'시베리아잎갈나무',r:'mtn',m:sapling({leaf:'#8ab048'}),f:['바늘잎인데도 가을에 노랗게 물들어 잎이 떨어져요.','추운 북쪽 숲을 대표하는 나무예요.','아주 오래 살아요.']},
+ {id:'wildonion',n:'몽골부추',r:'flat',m:flower({petal:'#f4e8f0',center:'#d8c0d8',pn:10,pr:.6,pw:.5,h:.25,n:5,leaves:2}),f:['사막 초원에서 자라는 야생 부추예요.','동물들이 아주 좋아하는 먹이예요.','동그란 공 모양 꽃이 피어요.']}
+];
+const MNF=[
+ {id:'taimen',n:'타이멘',w:'creek',m:fish({col:'#7a6a5a',belly:'#e8c0a0',fin:'#c8502a',sz:2.6}),f:'세계에서 가장 큰 연어 친척이에요.'},
+ {id:'lenok',n:'레녹',w:'pond',m:fish({col:'#a8987a',belly:'#e8e0d0',sz:1.5}),f:'차갑고 맑은 강에 사는 송어 친척이에요.'},
+ {id:'crucianM',n:'은붕어',w:'sea',m:fish({col:'#c8c8c0',belly:'#f0f0e8',deep:1.4,sz:1.3}),f:'초원의 호수에 사는 튼튼한 물고기예요.'}
+];
+/* ---------- 보르네오 열대섬 ---------- */
+const BOA=[
+ {id:'orangutan',n:'보르네오오랑우탄',r:'paddy',beh:'perch',m:ape({fur:'#c8602a',face:'#8a6a50',sz:2,al:1.6,cheekPad:1}),time:'day',cnt:3,shy:0,f:['‘오랑우탄’은 ‘숲의 사람’이라는 뜻이에요.','매일 밤 나뭇가지를 엮어 새 침대를 만들어 자요.','비가 오면 큰 잎을 우산처럼 써요.']},
+ {id:'proboscis',n:'코주부원숭이',r:'val',beh:'perch',m:ape({fur:'#d8905a',belly:'#e8d8c0',face:'#e8b090',nose:'#e8a080',sz:1.5,al:1.1,tail:'#e8e0d0'}),time:'day',cnt:3,shy:1,f:['수컷의 코가 아주 크고 길어요. 큰 코로 소리를 크게 울려요.','헤엄을 잘 치고, 발가락 사이에 물갈퀴가 조금 있어요.','강가 숲에서 무리 지어 살아요.']},
+ {id:'hornbill',n:'코뿔새',r:'paddy',beh:'perch',m:bird({body:'#1e1a18',belly:'#f4f2ea',head:'#1e1a18',wing:'#1e1a18',wbar:'#f4f2ea',tail:'#f4f2ea',beak:'#f2c040',crest:'#e8602a',bl:2.6,bw:1.8,sz:2.2}),time:'day',cnt:2,shy:1,f:['부리 위에 뿔 같은 투구가 있어요.','엄마 새가 나무 구멍에 들어가면 아빠가 입구를 진흙으로 막고 먹이를 날라 줘요.','날갯짓 소리가 아주 커요.']},
+ {id:'sunbear',n:'말레이곰',r:'mtn',beh:'walk',m:mammalY({fur:'#1e1a18',snc:'#c8a070',sz:1.7,ll:.9,bl:1,ear:'round',tail:'short',chest:'#f2c040'}),time:'any',cnt:2,shy:1,f:['곰 가운데 몸집이 가장 작아요.','가슴에 노란 해 모양 무늬가 있어요.','아주 긴 혀로 꿀과 벌레를 핥아 먹어요.']},
+ {id:'pygmyele',n:'보르네오피그미코끼리',r:'paddy',beh:'walk',m:mammalX({fur:'#8a8a8a',sz:3.2,ll:1.5,bl:1.1,bw:1.2,nh:.9,sn:.6,trunk:1,bigEar:1,ear:'round',tail:'long'}),time:'any',cnt:2,shy:0,f:['아시아코끼리 가운데 몸집이 가장 작은 편이에요.','귀가 크고 꼬리가 길어요.','강을 따라 숲을 이동해요.']},
+ {id:'draco',n:'날도마뱀',r:'val',beh:'perch',m:lizard({col:'#8a9a6a',band:'#e8a040',sz:1.2}),time:'day',cnt:3,shy:0,f:['갈비뼈 사이의 피부를 펼쳐서 나무 사이를 날 듯이 미끄러져요.','목 밑의 노란 주머니로 신호를 보내요.','나무 위에서 개미를 잡아먹어요.']},
+ {id:'birdwing',n:'라자브룩날개나비',r:'paddy',beh:'fly',insect:1,m:insect({type:'butterfly',col:'#1e1e1e',col2:'#1e1e1e',spot:'#3ad86a',sz:2.6}),time:'day',cnt:3,shy:0,f:['검은 날개에 초록 번개 무늬가 있는 큰 나비예요.','말레이시아의 나라나비예요.','강가의 젖은 땅에서 물을 마셔요.']},
+ {id:'tarsier',n:'안경원숭이',r:'val',beh:'perch',m:mammalX({fur:'#a8886a',sz:.9,ll:1.2,bl:.7,hw:1.3,ear:'round',tail:'long'}),time:'night',cnt:2,shy:0,f:['눈 한 개가 뇌만큼 커요.','고개를 거의 뒤쪽까지 돌릴 수 있어요.','밤에 곤충을 잡아먹어요.']},
+ {id:'monitor',n:'물왕도마뱀',r:'val',beh:'walk',m:lizard({col:'#4a4a3a',band:'#c8b060',sz:2.8}),time:'day',cnt:2,shy:0,f:['헤엄을 아주 잘 치는 큰 도마뱀이에요.','무엇이든 잘 먹는 숲의 청소부예요.','혀를 날름거려 냄새를 맡아요.']},
+ {id:'macaque',n:'게잡이원숭이',r:'flat',beh:'walk',m:ape({fur:'#a8906a',face:'#d8b090',sz:1.1,al:1,tail:'#a8906a'}),time:'day',cnt:4,shy:1,f:['이름은 게잡이원숭이지만 열매도 잘 먹어요.','꼬리가 몸만큼 길어요.','맹그로브 숲에서 게를 잡아먹어요.']}
+];
+const BOP=[
+ {id:'rafflesia',n:'라플레시아',r:'paddy',m:raff({}),f:['세상에서 가장 큰 꽃 가운데 하나로, 지름이 1미터 가까이 돼요.','고기 썩는 냄새로 파리를 불러 꽃가루를 옮겨요.','잎도 줄기도 뿌리도 없이 다른 덩굴에 붙어 살아요.']},
+ {id:'nepenthes',n:'벌레잡이통풀',r:'val',m:pitcher({}),f:['통 모양 잎에 빠진 벌레를 녹여 영양분으로 써요.','어떤 종은 작은 동물의 똥을 받아 영양분으로 써요.','보르네오에 특히 많은 종류가 살아요.']},
+ {id:'durian',n:'두리안',r:'paddy',m:sapling({leaf:'#3a7a3a',fruit:'#a8b040'}),f:['‘과일의 왕’이라 불리지만 냄새가 아주 강해요.','열매 껍질에 굵은 가시가 있어요.','박쥐가 꽃가루를 옮겨 줘요.']},
+ {id:'orchidB',n:'석회암난초',r:'mtn',m:flower({petal:'#f8f0a0',center:'#c8402a',pn:5,pr:1.2,pw:1.1,h:.3,n:3}),f:['석회암 바위틈에서 자라는 난초예요.','보르네오에는 수천 종의 난초가 살아요.','공기 중의 습기로 물을 얻어요.']},
+ {id:'mangroveB',n:'맹그로브',r:'flat',m:sapling({leaf:'#3a8a4a'}),f:['짠 바닷물에서도 자라는 나무예요.','뿌리가 다리처럼 뻗어 파도를 막아 줘요.','아기 물고기와 게가 뿌리 사이에서 자라요.']},
+ {id:'nipa',n:'니파야자',r:'flat',m:tuft({col:'#4a8a3a',h:1,n:8}),f:['맹그로브 숲 물가에서 자라는 야자예요.','줄기는 땅속에 있고 잎만 땅 위로 솟아요.','잎으로 지붕을 엮어요.']}
+];
+const BOF=[
+ {id:'arowanaA',n:'아시아아로와나',w:'creek',m:fish({col:'#d8a840',belly:'#f0d890',deep:.7,sz:2.2}),f:'커다란 비늘이 반짝여서 ‘용고기’라고도 불려요.'},
+ {id:'betta',n:'베타',w:'pond',m:fish({col:'#c8302a',belly:'#e8603a',fin:'#3a5ad8',sz:1}),f:'물 위의 공기를 직접 마실 수 있어서 작은 웅덩이에서도 살아요.'},
+ {id:'archer',n:'물총고기',w:'sea',m:fish({col:'#e8e4d8',belly:'#f8f8f4',stripe:'#1e1a18',deep:1.2,sz:1.4}),f:'입으로 물을 쏘아서 나뭇잎 위의 벌레를 떨어뜨려 잡아요.'}
+];
+/* ---------- 북미 옐로스톤 ---------- */
+const YSA=[
+ {id:'bison',n:'아메리카들소',r:'paddy',beh:'walk',m:mammalY({fur:'#5a3a24',sz:3.2,ll:1,bl:1.1,bw:1.2,hw:1.4,horn:'#2a2420',tail:'short',hump:1,shag:'#3a2418'}),time:'any',cnt:5,shy:0,f:['북아메리카에서 가장 무거운 땅 동물이에요.','겨울에는 커다란 머리로 눈을 쓸어 내고 풀을 찾아요.','한때 거의 사라졌다가 보호 덕분에 다시 늘었어요.']},
+ {id:'grizzly',n:'회색곰',r:'mtn',beh:'walk',m:mammalY({fur:'#8a6a4a',sz:2.6,ll:1,bl:1.1,ear:'round',tail:'short',hump:1}),time:'any',cnt:2,season:[0,1,2],shy:0,f:['어깨에 불룩한 근육 혹이 있어서 땅을 잘 파요.','겨울에는 굴에서 겨울잠을 자요.','열매, 뿌리, 물고기까지 뭐든 먹어요.']},
+ {id:'wolf',n:'회색늑대',r:'paddy',beh:'walk',m:mammalX({fur:'#8a8a88',belly:'#d8d8d0',sz:1.9,ll:1.2,bl:1.1,el:1.1,tail:'bush'}),time:'any',cnt:3,shy:1,f:['1995년 옐로스톤에 다시 돌아온 뒤로 숲과 강의 모습까지 바뀌었대요.','가족끼리 무리를 이뤄 함께 사냥해요.','멀리 있는 친구를 울음소리로 불러요.']},
+ {id:'elk',n:'와피티사슴',r:'val',beh:'walk',m:mammalX({fur:'#a8784a',belly:'#5a3a24',rump:'#e8d8b8',sz:2.6,ll:1.5,nh:1.5,bl:1,el:1.1,tail:'short',antler:1}),time:'any',cnt:4,shy:1,f:['가을이면 수컷이 피리 같은 높은 소리로 울어요.','수컷의 뿔은 해마다 빠졌다가 다시 자라요.','큰 무리를 지어 다녀요.']},
+ {id:'beaver',n:'아메리카비버',r:'val',beh:'swim',m:mammalX({fur:'#6a4a30',sz:1.4,ll:.5,bl:1.1,ear:'round',tail:'short',mark:(b,s,ll)=>{const t=S('#3a2a20',0,ll+.02*s,-.4*s,.1*s,.02*s,.14*s);b.add(t)}}),time:'any',cnt:3,shy:1,f:['나무를 갉아 쓰러뜨려서 강에 댐을 지어요.','비버가 만든 연못은 다른 생물들의 집이 돼요.','넓적한 꼬리로 물을 탁 쳐서 위험을 알려요.']},
+ {id:'baldeagle',n:'흰머리수리',r:'val',beh:'fly',m:bird({body:'#4a3020',belly:'#4a3020',head:'#f8f8f4',wing:'#3a2418',tail:'#f8f8f4',beak:'#f2c040',bl:1.3,bd:.3,sz:2.5,flap:5,leg:'#f2c040'}),time:'day',cnt:2,shy:0,f:['미국을 상징하는 새예요.','강에서 물고기를 낚아채요.','둥지를 해마다 고쳐 쓰면서 아주 크게 만들어요.']},
+ {id:'pronghorn',n:'가지뿔영양',r:'paddy',beh:'walk',m:mammalX({fur:'#c8884a',belly:'#f8f4ec',rump:'#ffffff',sz:1.9,ll:1.5,nh:1.4,bl:.9,el:1,tail:'short',horn:'#2a2420'}),time:'day',cnt:4,shy:1,f:['북아메리카에서 가장 빠른 땅 동물이에요.','이름은 영양이지만 사실 영양과는 다른 집안이에요.','뿔의 겉껍질이 해마다 벗겨져요.']},
+ {id:'bighorn',n:'큰뿔양',r:'mtn',beh:'walk',m:mammalY({fur:'#a8886a',belly:'#e8e0d0',rump:'#f4f0e8',sz:1.9,ll:1.1,bl:1,el:.8,tail:'short',curlHorn:'#c8b898'}),time:'day',cnt:3,shy:1,f:['수컷끼리 머리를 맞부딪쳐 힘을 겨뤄요.','둥글게 말린 커다란 뿔은 평생 자라요.','가파른 바위를 아주 잘 타요.']},
+ {id:'moose',n:'무스',r:'val',beh:'wade',m:mammalY({fur:'#3a2a20',sz:3.2,ll:1.8,nh:1.3,bl:1,sn:1.6,el:1,tail:'short',hump:1,mark:(b,s,ll)=>{for(const sd of[-1,1]){const p=S('#c8b898',sd*.18*s,ll+.5*s,.33*s,.12*s,.03*s,.08*s);b.add(p)}}}),time:'any',cnt:2,shy:0,f:['사슴 가운데 몸집이 가장 커요.','물속 식물을 먹으려고 잠수도 해요.','수컷의 뿔은 손바닥처럼 넓적해요.']},
+ {id:'raven',n:'큰까마귀',r:'home',beh:'hop',m:bird({body:'#1e1e24',belly:'#1e1e24',head:'#1e1e24',wing:'#1e1e24',tail:'#1e1e24',beak:'#1e1e24',bl:1.4,sz:1.7}),time:'day',cnt:3,shy:1,f:['아주 똑똑해서 문제를 풀고 도구도 써요.','사람 말소리도 흉내 내요.','늑대를 따라다니며 남은 먹이를 먹어요.']}
+];
+const YSP=[
+ {id:'lodgepole',n:'로지폴소나무',r:'mtn',m:sapling({leaf:'#3a6a3a'}),f:['산불의 열이 닿아야 솔방울이 열려 씨앗이 나오는 경우가 많아요.','옛 원주민이 이 나무로 집 기둥을 만들었어요.','옐로스톤 숲의 대부분을 차지해요.']},
+ {id:'paintbrush',n:'인디언페인트브러시',r:'paddy',m:cone({col:'#e8402a',stem:'#7a9a5a',h:.35}),f:['붓에 물감을 묻힌 것처럼 생긴 빨간 꽃이에요.','다른 식물의 뿌리에 붙어 양분을 나눠 받아요.','와이오밍주를 상징하는 꽃이에요.']},
+ {id:'sagebrush',n:'세이지브러시',r:'paddy',m:bush({col:'#a8b0a0'}),f:['잎을 비비면 진한 향기가 나요.','가지뿔영양의 소중한 겨울 먹이예요.','건조한 초원에 넓게 자라요.']},
+ {id:'microbemat',n:'온천 미생물 매트',r:'flat',m:moss({col:'#e8902a'}),f:['온천 주변의 주황·노랑 색은 아주 작은 미생물들이 만든 색이에요.','뜨거운 물에서도 사는 미생물이에요.','물 온도에 따라 사는 미생물과 색깔이 달라져요.']},
+ {id:'aspen',n:'사시나무',r:'val',m:sapling({leaf:'#e8c040',trunk:'#f0ece0'}),f:['바람이 불면 잎이 바르르 떨려요.','뿌리가 이어져서 숲 전체가 한 몸인 경우도 있어요.','가을에 황금빛으로 물들어요.']},
+ {id:'glacierlily',n:'글레이셔백합',r:'mtn',m:flower({petal:'#f8d830',center:'#c89a20',pn:6,pr:1.2,pw:.6,h:.25,n:3,face:1}),f:['눈이 녹는 곳에서 가장 먼저 피어요.','꽃잎이 뒤로 젖혀진 노란 꽃이에요.','곰이 땅속 알뿌리를 캐 먹어요.']}
+];
+const YSF=[
+ {id:'cutthroat',n:'컷스로트송어',w:'creek',m:fish({col:'#a8986a',belly:'#e8d8b0',fin:'#e8402a',sz:1.6}),f:'턱 밑에 빨간 줄무늬가 있어서 이런 이름이 붙었어요.'},
+ {id:'laketrout',n:'레이크트라우트',w:'pond',m:fish({col:'#5a6a6a',belly:'#e8e8e0',sz:1.9}),f:'원래 옐로스톤 호수에 살지 않던 물고기라서 토종 송어를 위협해요.'},
+ {id:'graylingY',n:'북극곤들메기',w:'sea',m:fish({col:'#8a8aa0',belly:'#e0e0e8',fin:'#8a5ad8',sz:1.4}),f:'등지느러미가 돛처럼 크고 알록달록해요.'}
+];
+/* ---------- 산호초 바다 ---------- */
+const CRA=[
+ {id:'greenturtle',n:'푸른바다거북',r:'flat',beh:'mud',m:seaT,time:'any',cnt:4,shy:0,f:['자기가 태어난 바닷가로 돌아와 알을 낳아요.','모래 온도가 높으면 암컷이 더 많이 태어나요.','어른이 되면 바다풀을 먹어서 몸속 지방이 초록빛이에요. 그래서 이름이 푸른바다거북이에요.']},
+ {id:'coconutcrab',n:'야자집게',r:'paddy',beh:'mud',m:crab({col:'#3a5ad8',claw:'#e8702a',sz:2.4}),time:'night',cnt:3,shy:0,f:['땅 위에 사는 게 가운데 가장 커요.','강한 집게로 코코넛 껍질도 깨요.','어릴 때는 소라게처럼 껍데기를 집으로 써요.']},
+ {id:'rfbooby',n:'붉은발부비새',r:'paddy',beh:'perch',m:bird({body:'#f4f2ea',belly:'#f8f8f4',head:'#f4f2ea',wing:'#3a3a3a',tail:'#f4f2ea',beak:'#8ab0d8',bl:1.4,sz:1.8,leg:'#e8302a'}),time:'day',cnt:3,shy:1,f:['발이 빨간 부비새로, 나무 위에 둥지를 틀어요.','바다로 다이빙해서 물고기를 잡아요.','물 위로 튀어 오른 날치를 공중에서 잡기도 해요.']},
+ {id:'whitetern',n:'흰제비갈매기',r:'home',beh:'fly',m:bird({body:'#ffffff',belly:'#ffffff',head:'#ffffff',wing:'#f4f4f4',tail:'#ffffff',beak:'#1e2a4a',bl:1.3,sz:1.3,flap:9}),time:'day',cnt:3,shy:0,f:['둥지를 만들지 않고 나뭇가지 위에 알을 그대로 올려놓아요.','새끼는 발톱으로 가지를 꽉 붙잡고 있어요.','눈이 까맣고 커서 인형 같아요.']},
+ {id:'flyingfox',n:'날여우박쥐',r:'paddy',beh:'perch',m:()=>{const g=B.bat?B.bat():G();return g},time:'night',cnt:3,shy:0,f:['밤에 열매와 꽃꿀을 먹어요.','씨앗과 꽃가루를 옮겨서 섬의 숲을 키워요.','낮에는 거꾸로 매달려 자요.']},
+ {id:'ghostcrab',n:'달랑게',r:'flat',beh:'mud',m:crab({col:'#e8dcc0',claw:'#f4ecd8',sz:1.6}),time:'any',cnt:6,shy:1,f:['모래색이라서 해변에서 유령처럼 잘 안 보여요.','아주 빠르게 옆으로 달려요.','위험하면 모래 굴로 쏙 숨어요.']},
+ {id:'gecko',n:'도마뱀붙이',r:'home',beh:'perch',low:1,m:lizard({col:'#c8b888',band:'#a8986a',sz:1.1}),time:'night',cnt:3,shy:0,f:['발바닥의 아주 작은 털 덕분에 벽과 천장에도 붙어 다녀요.','위험하면 꼬리를 스스로 끊고 도망쳐요.','“깍깍” 하고 울어요.']}
+];
+const CRP=[
+ {id:'coconut',n:'코코야자',r:'paddy',m:palmS({fruit:'#6a5a3a'}),f:['코코넛 열매는 바다에 둥둥 떠서 다른 섬까지 퍼져요.','열매 속에 달콤한 코코넛 물이 들어 있어요.','잎으로 지붕과 바구니를 엮어요.']},
+ {id:'crinum',n:'문주란',r:'flat',m:flower({petal:'#ffffff',center:'#f2e8c0',pn:6,pr:1.4,pw:.5,h:.5,n:3,leaf:'#5a9a4a',leaves:5}),f:['바닷가 모래땅에서 자라요.','씨앗이 바닷물에 떠서 퍼져요.','하얀 꽃에서 밤에 좋은 향기가 나요.']},
+ {id:'vitex',n:'순비기나무',r:'flat',m:shrubBloom({col:'#8a6ad8',leaf:'#7a9a8a',n:14,fs:.8}),f:['모래 위를 기어가듯 뻗으며 바닷가 모래를 붙잡아요.','보랏빛 작은 꽃이 피어요.','잎에서 좋은 향기가 나요.']},
+ {id:'pandanus',n:'판다누스',r:'home',m:palmS({leaf:'#5a9a4a',fruit:'#e8a040'}),f:['줄기 아래에서 버팀뿌리가 다리처럼 뻗어 나와요.','파인애플처럼 생긴 열매가 열려요.','잎으로 돗자리를 엮어요.']},
+ {id:'hibiscus',n:'히비스커스',r:'val',m:shrubBloom({col:'#e8302a',leaf:'#3a7a3a',n:10,fs:1.4}),f:['꽃이 하루만 피고 지지만, 날마다 새 꽃이 피어나요.','열대 섬을 대표하는 꽃이에요.','꽃잎으로 차를 만들기도 해요.']},
+ {id:'seagrape',n:'바다포도나무',r:'flat',m:sapling({leaf:'#6a9a5a',fruit:'#8a3a6a'}),f:['포도송이 같은 열매가 열리는 바닷가 나무예요.','둥글고 커다란 잎을 가졌어요.','바닷바람에 강해요.']}
+];
+const CRF=[
+ {id:'butterflyfish',n:'나비고기',w:'sea',m:fish({col:'#f2d040',belly:'#f8f0c0',stripe:'#1e1a18',deep:1.6,sz:1.2}),f:'꼬리 쪽의 가짜 눈 무늬로 적을 헷갈리게 해요.'},
+ {id:'parrotfish',n:'파랑비늘돔',w:'creek',m:fish({col:'#3ab8a8',belly:'#8ad8c8',fin:'#e86aa8',deep:1.2,sz:1.8}),f:'산호를 갉아 먹고 소화한 뒤 하얀 모래를 만들어 내요.'},
+ {id:'clownfish',n:'흰동가리',w:'pond',m:fish({col:'#f08a2a',belly:'#f8a040',stripe:'#ffffff',sz:.9}),f:'독이 있는 말미잘 사이에 숨어 살아요. 몸의 점액 덕분에 쏘이지 않아요.'}
+];
+const XDATA2={
+ sa:[SAA,SAP,SAF],ga:[GAA,GAP,GAF],hi:[HIA,HIP,HIF],mg:[MGA,MGP,MGF],mn:[MNA,MNP,MNF],bo:[BOA,BOP,BOF],ys:[YSA,YSP,YSF],cr:[CRA,CRP,CRF]};
+for(const k in XDATA2){const [a,p,f]=XDATA2[k];reg(a,'w_');reg(p,'p_');reg(f,'f_')}
+const XMETA={
+ af:{flag:'🦁',name:'아프리카 사바나',rank:3},am:{flag:'🌴',name:'아마존 열대우림',rank:4},po:{flag:'🐧',name:'극지방',rank:5},
+ mn:{flag:'🐎',name:'몽골 초원',rank:3,RN:{home:'게르 캠프',mtn:'알타이 바위산',flat:'고비 사막',paddy:'끝없는 초원',val:'초원의 강'},REM:{home:'🏕️',mtn:'⛰️',flat:'🐫',paddy:'🐎',val:'🏞️'},
+  welcome:['🐎 몽골 초원에 왔어요!','🐎🦅🐫','하늘과 땅이 맞닿은 끝없는 초원이에요. 유목민들은 둥근 집 ‘게르’를 짓고 가축과 함께 옮겨 다녀요. 야생말 타히와 쌍봉낙타를 찾아봐요!'],
+  owl:[['몽골 초원','이곳은 겨울엔 영하 40도까지 내려가고 여름엔 뜨거워. 남쪽에는 고비 사막이 있지.'],['무엇을 하면 돼?','초원과 강, 바위산, 사막을 돌아다니며 친구들을 관찰해 봐. 바람에 물결치는 풀밭을 꼭 걸어 봐!']]},
+ sa:{flag:'🐪',name:'사하라 사막',rank:4,RN:{home:'오아시스 캠프',mtn:'바위 고원',flat:'소금 사막',paddy:'모래 언덕',val:'와디 골짜기'},REM:{home:'🏕️',mtn:'🪨',flat:'🧂',paddy:'🐪',val:'🏜️'},
+  welcome:['🐪 사하라 사막에 왔어요!','🐪🦊☀️','세상에서 가장 큰 더운 사막이에요. 낮에는 아주 뜨겁고 밤에는 쌀쌀해요. 그래서 많은 동물이 밤에 나와요. 오아시스를 찾아 쉬어 가요!'],
+  owl:[['사하라 사막','사막에도 생명이 가득해. 동물들은 큰 귀, 털 난 발바닥, 혹처럼 더위와 목마름을 이겨 내는 재주를 가졌지.'],['무엇을 하면 돼?','모래 언덕과 와디, 바위 고원, 소금 사막을 탐험해 봐. 밤이 되면 사막여우와 날쥐가 나와!']]},
+ ga:{flag:'🐢',name:'갈라파고스 제도',rank:5,RN:{home:'연구소 캠프',mtn:'화산 분화구',flat:'검은 용암 해안',paddy:'선인장 숲',val:'고지대 습지'},REM:{home:'🏕️',mtn:'🌋',flat:'🦎',paddy:'🌵',val:'🌿'},
+  welcome:['🐢 갈라파고스 제도에 왔어요!','🐢🦎🐧','화산이 바다 위로 솟아올라 생긴 섬들이에요. 다른 곳에는 없는 동물이 많아서 다윈이 ‘진화’를 생각하게 된 곳이에요. 동물들이 사람을 무서워하지 않아요!'],
+  owl:[['갈라파고스 제도','섬마다 조금씩 다르게 생긴 거북과 핀치가 살아. 오랜 시간 동안 섬의 환경에 맞게 변해 온 거야.'],['무엇을 하면 돼?','선인장 숲, 용암 해안, 화산 분화구를 탐험해 봐. 바닷가에서 🤿 잠수도 할 수 있어!']]},
+ hi:{flag:'🏔️',name:'히말라야 고산',rank:6,RN:{home:'베이스캠프',mtn:'설산 봉우리',flat:'빙하 호수',paddy:'고산 초원',val:'랄리구라스 숲'},REM:{home:'🏕️',mtn:'🏔️',flat:'🧊',paddy:'🐂',val:'🌺'},
+  welcome:['🏔️ 히말라야에 왔어요!','🏔️🐆🐂','세상에서 가장 높은 산들이 모인 곳이에요. 높이 올라갈수록 공기가 차갑고 산소가 적어요. 눈표범을 만나는 건 아주 큰 행운이에요!'],
+  owl:[['히말라야 고산','산 아래에는 숲, 그 위에는 초원, 맨 위에는 눈과 얼음이 있어. 높이에 따라 사는 생물이 달라지지.'],['무엇을 하면 돼?','랄리구라스 숲에서 시작해 고산 초원을 지나 설산 봉우리까지 올라가 봐!']]},
+ mg:{flag:'🦎',name:'마다가스카르',rank:6,RN:{home:'마을 캠프',mtn:'칭기 바위 숲',flat:'맹그로브 해안',paddy:'바오바브 길',val:'열대 우림'},REM:{home:'🏕️',mtn:'🪨',flat:'🌊',paddy:'🌳',val:'🌿'},
+  welcome:['🦎 마다가스카르에 왔어요!','🐒🦎🌳','아주 오래전 아프리카 대륙에서 떨어져 나온 큰 섬이에요. 여기 사는 동물과 식물 대부분이 세상에서 이곳에만 살아요!'],
+  owl:[['마다가스카르','이 섬은 오랫동안 홀로 떨어져 있어서 여우원숭이와 카멜레온처럼 특별한 생물들이 생겨났어.'],['무엇을 하면 돼?','바오바브 길을 걷고, 열대 우림과 뾰족한 칭기 바위 숲을 탐험해 봐!']]},
+ bo:{flag:'🦧',name:'보르네오 열대섬',rank:7,RN:{home:'정글 캠프',mtn:'석회암 봉우리',flat:'맹그로브 해안',paddy:'열대 우림',val:'정글 강'},REM:{home:'🏕️',mtn:'🗻',flat:'🌊',paddy:'🦧',val:'🛶'},
+  welcome:['🦧 보르네오에 왔어요!','🦧🌺🦜','세계에서 세 번째로 큰 섬이에요. 아주 오래된 열대우림에 오랑우탄과 코주부원숭이, 세상에서 가장 큰 꽃 라플레시아가 살아요.'],
+  owl:[['보르네오 열대섬','이 숲은 1억 년이 넘은 아주 오래된 숲이야. 하지만 숲이 줄어들어서 많은 동물이 보호가 필요해.'],['무엇을 하면 돼?','열대 우림과 정글 강, 석회암 봉우리, 맹그로브 해안을 탐험해 봐. 나무 위를 꼭 살펴봐!']]},
+ ys:{flag:'🦬',name:'옐로스톤',rank:7,RN:{home:'산장 캠프',mtn:'로키 산자락',flat:'간헐천 분지',paddy:'라마 계곡 초원',val:'옐로스톤 강'},REM:{home:'🏕️',mtn:'🏔️',flat:'♨️',paddy:'🦬',val:'🏞️'},
+  welcome:['🦬 옐로스톤에 왔어요!','🦬🐺♨️','세계 최초의 국립공원이에요. 땅속 뜨거운 마그마 덕분에 뜨거운 물이 하늘로 솟구치는 간헐천과 무지개색 온천이 있어요!'],
+  owl:[['옐로스톤','늑대가 돌아오고 나서 사슴이 강가를 덜 뜯어 먹게 되었고, 나무가 다시 자라 비버도 늘어났대. 생태계는 모두 연결돼 있어!'],['무엇을 하면 돼?','들소가 사는 초원과 강, 산자락, 간헐천 분지를 탐험해 봐. 김이 오르는 간헐천을 찾아봐!']]},
+ cr:{flag:'🪸',name:'산호초 바다',rank:8,RN:{home:'야자 섬 캠프',mtn:'작은 화산 언덕',flat:'산호 해변',paddy:'야자 숲',val:'석호'},REM:{home:'🏕️',mtn:'⛰️',flat:'🐢',paddy:'🌴',val:'🏝️'},
+  welcome:['🪸 산호초 바다에 왔어요!','🐢🐠🪸','맑고 따뜻한 바다 한가운데의 작은 섬이에요. 바닷속 산호초에는 지구 바다 생물의 4분의 1이 살아요. 바닷가에서 🤿 잠수해 봐요!'],
+  owl:[['산호초 바다','산호는 식물처럼 보이지만 사실 아주 작은 동물들이 모여 사는 거야. 바다가 너무 뜨거워지면 산호가 하얗게 변해 버려.'],['무엇을 하면 돼?','해변과 야자 숲, 석호를 탐험하고 바닷가에서 꼭 🤿 잠수해 봐!']]}};
+for(const k of ['af','am','po'])Object.assign(XMETA[k],{RN:XDATA[k].RN,REM:XDATA[k].REM});
+window.XMETA=XMETA;
+
+const XL={af:[AFA,AFP,AFF],am:[AMA,AMP,AMF],po:[POA,POP,POF]}[REG]||XDATA2[REG];
+if(XL){window.WILD=Object.assign({animals:XL[0],plants:XL[1],fish:XL[2]},XDATA[REG]||XMETA[REG])}
 else window.WILD={animals:AU?AUA:KRA,plants:AU?AUP:KRP,fish:AU?AUF:KRF,
   RN:AU?{home:'캠프 주변',mtn:'붉은 바위산',flat:'맹그로브 갯벌',paddy:'초원',val:'개울',bamboo:'개울'}:{home:'캠프 주변',mtn:'북쪽 산',flat:'동쪽 갯벌',paddy:'남쪽 논·들판',val:'서쪽 계곡',bamboo:'대나무숲'}};
 })();
