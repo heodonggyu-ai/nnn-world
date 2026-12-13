@@ -650,7 +650,7 @@ const NPCS=(AUR?[{name:'삵 레인저 나비',look:{sp:'cat',cloth:2,hat:'safari
   {name:'곰 레인저 반달',look:{sp:'bear',cloth:1,hat:'none'},home:[-6,5],lines:['여기 흰개미 탑 좀 봐! 내 키보다 크다니까.','웜뱃 똥은 정말 네모나! 굴 앞을 살펴봐.','쿠카부라 웃음소리 들었어? 새벽에 귀 기울여 봐.','풀이 말라 버리면 캥거루가 떠나 버려. 풀씨를 자주 뿌려 줘!']}]
  :[{name:'수달 탐험대원 달이',look:{sp:'otter',cloth:2,hat:'none'},home:[5,7.5],lines:['연못 물이 맑아야 반딧불이가 와! 나도 맑은 물이 좋아.','물풀은 물을 깨끗하게 해 줘. 많이 심어 보자!','개구리는 비 오기 전에 크게 울어. 신기하지?','다슬기는 반딧불이 애벌레의 밥이래!']},
   {name:'너구리 탐험대원 구리',look:{sp:'raccoon',cloth:1,hat:'frog'},home:[-5,5],lines:['낙엽 더미 속에 장수풍뎅이 애벌레가 산대. 들여다볼래?','고목이 있으면 사슴벌레가 와. 썩은 나무도 소중해!','다람쥐는 가을에 도토리를 숨겨 둬. 가끔 어디 뒀는지 까먹는대ㅋㅋ','밤이 되면 숲이 진짜 바빠져! 곤충들이 다 나와.']}]);
-const npcV=NPCS.map((n,i)=>{const keep=W.look;W.look=n.look;const g=W.add(W.model('player'));W.look=keep;const sh=W.blob(.5*W.PROP[n.look.sp].sc);const p=[n.home[0],n.home[1]];g.position.set(p[0],H(p[0],p[1]),p[1]);return{n,g,sh,p,tg:null,wait:2+i,ry:0,li:Math.floor(Math.random()*4),talkT:0}});
+const npcV=NPCS.map((n,i)=>{const keep=W.look;W.look=n.look;const g=W.add(W.outline(W.model('player'),.38));W.look=keep;const sh=W.blob(.5*W.PROP[n.look.sp].sc);const p=[n.home[0],n.home[1]];g.position.set(p[0],H(p[0],p[1]),p[1]);return{n,g,sh,p,tg:null,wait:2+i,ry:0,li:Math.floor(Math.random()*4),talkT:0}});
 function npcTick(dt,t){const P=W.player.p;for(const v of npcV){const dP=Math.hypot(P.x-v.p[0],P.z-v.p[1]);let walk=false;
   if(v.talkT>0){v.talkT-=dt;v.ry=Math.atan2(P.x-v.p[0],P.z-v.p[1])}else if(dP<2.2){v.ry=Math.atan2(P.x-v.p[0],P.z-v.p[1])}
   else{v.wait-=dt;if(v.wait<=0&&!v.tg){for(let k=0;k<10;k++){const x=v.n.home[0]+(Math.random()-.5)*8,z=v.n.home[1]+(Math.random()-.5)*6;if(W.walkable(x,z)){v.tg=[x,z];break}}v.wait=3+Math.random()*5}
@@ -962,7 +962,7 @@ const wildV=[];
 function nearTree(x,z){let best=null,bd=1e9;for(const t of W.TREES){const d=Math.hypot(t.position.x-x,t.position.z-z);if(d<bd){bd=d;best=t}}return bd<9?best:null}
 function wildSpawn(){for(const o of WD.animals){const n=Math.max(1,Math.round((o.cnt||2)*.9));for(let i=0;i<n;i++){
   const opt=o.beh==='swim'?'water':o.beh==='wade'?'paddyW':o.water?'nearWater':null;const sp=spotIn(o.r,opt)||spotIn(o.r);if(!sp)continue;
-  const g=W.add(W.model('w_'+o.id));noShadow(g);g.rotation.order='YXZ';g.scale.setScalar(o.beh==='mud'||o.insect?1.6:(o.m&&o.cnt>4?1.35:1.3));const it={o,g,home:sp,x:sp[0],z:sp[1],y:H(sp[0],sp[1]),tx:sp[0],tz:sp[1],t:rr()*3,dir:rr()*6,st:{},fly:0,hold:0,ph:rr()*10};
+  const g=W.add(W.outline(W.model('w_'+o.id),.4));noShadow(g);g.rotation.order='YXZ';g.scale.setScalar(o.beh==='mud'||o.insect?1.6:(o.m&&o.cnt>4?1.35:1.3));const it={o,g,home:sp,x:sp[0],z:sp[1],y:H(sp[0],sp[1]),tx:sp[0],tz:sp[1],t:rr()*3,dir:rr()*6,st:{},fly:0,hold:0,ph:rr()*10};
   if(o.beh==='perch'&&!o.water&&!o.low){const tr=nearTree(sp[0],sp[1]);if(tr){const a=rr()*6.28,s=tr.userData.sz||1;it.perch=[tr.position.x+Math.cos(a)*.24*s,tr.position.y+(o.id==='scops'?2.1:1.1+rr()*.6)*s,tr.position.z+Math.sin(a)*.24*s,a]}}
   wildV.push(it)}}}
 function wildActive(o,v){if(o.time==='day'&&v.night)return false;if(o.time==='night'&&!v.night)return false;const se=o.season||(o.insect?[0,1,2]:null);if(se&&!se.includes(v.season))return false;if(v.rain&&o.insect)return false;return true}
@@ -1263,7 +1263,133 @@ if(S.camp&&W.walkable(S.camp.x,S.camp.z))campBuild(S.camp.x,S.camp.z,S.camp.ry);
   for(let i=colV.length-1;i>=0;i--){const c=colV[i];const dd=Math.hypot(c.x-P.x,c.z-P.z);const vis=dd<48&&!uwOn&&!dnOn;c.g.visible=vis;if(!vis)continue;c.sp.rotation.y+=dt*2.2;c.sp.position.y=.8+Math.sin(t*2.4+c.ph)*.1;c.sp.scale.setScalar(.8+Math.sin(t*4+c.ph)*.25);if(dd<1.15&&!sleepOn)colPick(c)}
   trailTick(dt,t);vpTick(dt,t);campTick(dt,t);sleepTick()}}
 
-window.__eco={colV,VPS,campPlace,sleepStart,trailSpawn,trail:()=>trail,camp:()=>camp,wildV,floraV,dexCard,spawnGuest,guestFound,guest:()=>guest,uwV:()=>uwV,uwObserve:v=>uwObserve(v),S,SM,W,act,observeEnt,placeInfo,views,pickAt,setSpeed:v=>speed=v};
+/* ==== 사진 모드 · 쓰레기 줍기 · 구조 · 날리는 잎과 바람 ==== */
+{const st=document.createElement('style');st.textContent=`body.photo #quest,body.photo #tools,body.photo #views,body.photo #owl,body.photo #camB,body.photo #diveB,body.photo #tags,body.photo #qarrow,body.photo #top,body.photo #alerts,body.photo #fishB{display:none!important}
+#photoO{position:fixed;inset:0;z-index:25;pointer-events:none;display:none}body.photo #photoO{display:block}
+#photoO .cn{position:absolute;width:42px;height:42px;border:4px solid #fff;filter:drop-shadow(0 1px 2px #0006)}
+#photoO .pb{pointer-events:auto;position:absolute;border:none;font-family:var(--f);cursor:pointer}
+#phShut{left:50%;bottom:18px;transform:translateX(-50%);width:74px;height:74px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff88,0 3px 10px #0005;font-size:30px}
+#phShut:active{transform:translateX(-50%) scale(.92)}
+#phReq{position:absolute;left:12px;top:12px;background:#fff8e8ee;border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.5;color:var(--ink);max-width:46vw;box-shadow:0 2px 8px #0003}
+#phFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:26;transition:opacity .35s}
+.phbar{height:9px;border-radius:5px;background:#e8dcc4;overflow:hidden;flex:1}.phbar i{display:block;height:100%;background:#f2a33a}
+#phAlbum{display:grid;grid-template-columns:1fr 1fr;gap:8px}#phAlbum figure{margin:0;background:#fff8;border-radius:12px;padding:5px;text-align:center;font-size:12px}#phAlbum img{width:100%;border-radius:8px;display:block}`;document.head.appendChild(st)}
+const PH_KEY='nnneco_ph_'+REGION;let PH={};try{PH=JSON.parse(localStorage.getItem(PH_KEY)||'{}')}catch(e){}
+function phSave(){try{localStorage.setItem(PH_KEY,JSON.stringify(PH))}catch(e){const ks=Object.keys(PH).sort((a,b)=>PH[a].sc-PH[b].sc);if(ks.length){delete PH[ks[0]];try{localStorage.setItem(PH_KEY,JSON.stringify(PH))}catch(e2){}}}}
+let photoOn=false,phPrev=null;
+const phO=document.createElement('div');phO.id='photoO';phO.innerHTML=`<div class="cn" style="left:6%;top:9%;border-right:none;border-bottom:none;border-radius:10px 0 0 0"></div><div class="cn" style="right:6%;top:9%;border-left:none;border-bottom:none;border-radius:0 10px 0 0"></div><div class="cn" style="left:6%;bottom:9%;border-right:none;border-top:none;border-radius:0 0 0 10px"></div><div class="cn" style="right:6%;bottom:9%;border-left:none;border-top:none;border-radius:0 0 10px 0"></div>
+<div style="position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fffc;border-radius:50%"></div><div id="phReq"></div>
+<button class="pb" id="phShut">📷</button><button class="pb" id="phX" style="right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff8e8;font-size:20px;box-shadow:0 2px 8px #0003">✕</button>
+<button class="pb" id="phIn" style="right:16px;bottom:96px;width:46px;height:46px;border-radius:50%;background:#fff8e8;font-size:22px">＋</button><button class="pb" id="phOut" style="right:16px;bottom:38px;width:46px;height:46px;border-radius:50%;background:#fff8e8;font-size:22px">－</button>
+<div style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);color:#fff;font-size:13px;text-shadow:0 1px 3px #000a;white-space:nowrap">친구를 화면 가운데에 크게 담아 봐요 · 움직이면서 찍을 수 있어요</div>`;document.body.appendChild(phO);
+const phF=document.createElement('div');phF.id='phFlash';document.body.appendChild(phF);
+/* 오늘의 사진 의뢰 */
+function phReqs(){if(S.preq&&S.preq.d===S.day)return S.preq;let sd=(S.day*7919+REGION.charCodeAt(0)*31)>>>0||7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const A=WD.animals.filter(o=>!o.insect||o.beh==='fly');const pool=[{k:'star',v:3,t:'⭐⭐⭐ 이상 사진 찍기'},{k:'multi',t:'친구 둘을 한 장에 담기'},{k:'eat',t:'먹이 먹는 친구 찍기'},{k:'face',t:'나를 바라보는 친구 찍기'}];
+  if(WD.animals.some(o=>o.beh==='fly'||o.beh==='perch'))pool.push({k:'fly',t:'하늘을 나는 친구 찍기'});const sp=A[Math.floor(rnd()*A.length)];
+  const L=[{k:'sp',id:sp.id,t:`${S.wild.found[sp.id]?sp.n:'아직 모르는 친구('+(WD.RN[sp.r]||'')+')'} 찍기`}];while(L.length<3){const c=pool.splice(Math.floor(rnd()*pool.length),1)[0];L.push(c)}
+  S.preq={d:S.day,L,done:[]};return S.preq}
+function phReqDraw(){const R=phReqs();$('#phReq').innerHTML='<b>📸 오늘의 사진 의뢰</b><br>'+R.L.map((q,i)=>`${R.done.includes(i)?'✅':'⬜'} ${q.t}`).join('<br>')}
+function photoEnter(){if(photoOn||uwOn||dnOn)return;photoOn=true;phPrev={d:W.camS.tdist,p:W.camS.tpitch};W.camS.tdist=Math.min(W.camS.tdist,9);W.camS.tpitch=.32;document.body.classList.add('photo');if(W.player.g)W.player.g.visible=false;phReqDraw();SFX.tap();tone(1046,.05,'square',.03)}
+function photoExit(){if(!photoOn)return;photoOn=false;document.body.classList.remove('photo');if(W.player.g)W.player.g.visible=true;if(phPrev){W.camS.tdist=phPrev.d;W.camS.tpitch=phPrev.p}}
+$('#phX').onclick=e=>{e.stopPropagation();photoExit()};$('#phIn').onclick=e=>{e.stopPropagation();W.camS.tdist=Math.max(3.5,W.camS.tdist*.8)};$('#phOut').onclick=e=>{e.stopPropagation();W.camS.tdist=Math.min(30,W.camS.tdist*1.25)};
+function phMeasure(){const iw=innerWidth,ih=innerHeight,cx=iw/2,cy=ih/2;const out=[];const bx=new THREE.Box3();const cp=W.getCam().position;
+  for(const it of wildV){if(!it.g.visible)continue;const d=Math.hypot(it.x-cp.x,it.z-cp.z);if(d>40)continue;bx.setFromObject(it.g);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,nv=0;
+    for(const X of [bx.min.x,bx.max.x])for(const Y of [bx.min.y,bx.max.y])for(const Z of [bx.min.z,bx.max.z]){const s=W.screenOf(X,Y,Z);if(!s.vis)continue;nv++;x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)}
+    if(nv<4||x1<0||y1<0||x0>iw||y0>ih)continue;const mx=(x0+x1)/2,my=(y0+y1)/2;const cut=(x0<-4||y0<-4||x1>iw+4||y1>ih+4);
+    const size=Math.max((x1-x0)/iw,(y1-y0)/ih);const pl=Math.max(0,1-Math.hypot(mx-cx,my-cy)/Math.hypot(cx,cy)*1.6);
+    const ry=it.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry);const tx=cp.x-it.x,tz=cp.z-it.z,tl=Math.hypot(tx,tz)||1;const dir=Math.max(0,(fx*tx+fz*tz)/tl);
+    const s=it.st||{};const pose=s.fly?['날고 있어요',950]:s.peck?['먹이를 먹어요',820]:it.perch?['가지에 앉아 쉬어요',560]:s.walk?['걸어가요',620]:['가만히 있어요',420];
+    out.push({it,size,pl,dir,pose,cut,mx,my})}return out}
+function photoShoot(){const M=phMeasure();W.getR().render(W.getSC(),W.getCam());let img='';try{const c=document.createElement('canvas');c.width=320;c.height=180;const g2=c.getContext('2d');const src=W.getR().domElement;const sr=src.width/src.height,dr=16/9;let sw=src.width,sh=src.height,sx=0,sy=0;if(sr>dr){sw=sh*dr;sx=(src.width-sw)/2}else{sh=sw/dr;sy=(src.height-sh)/2}g2.drawImage(src,sx,sy,sw,sh,0,0,320,180);img=c.toDataURL('image/jpeg',.72)}catch(e){}
+  phF.style.transition='none';phF.style.opacity=.95;requestAnimationFrame(()=>{phF.style.transition='opacity .45s';phF.style.opacity=0});noise&&AC&&!muted&&noise(.06,.08,5000);tone(1500,.04,'square',.03);
+  S.cnt.photo=(S.cnt.photo||0)+1;
+  const cand=M.filter(m=>m.pl>0).sort((a,b)=>(b.size*1.2+b.pl)-(a.size*1.2+a.pl));const sub=cand[0];const v=SM.env(S);
+  if(!sub){const B=$('#cardB');B.innerHTML=`<h2>🏞️ 풍경 사진</h2>${img?`<img src="${img}" style="width:100%;border-radius:12px">`:''}<div class="fact">예쁜 풍경이에요! 친구를 화면 가운데에 담으면 점수를 받을 수 있어요.</div><div class="row"><button class="btn">계속 찍기</button></div>`;B.querySelector('.btn').onclick=()=>closeModal('#cardM');openModal('#cardM');return}
+  const o=sub.it.o;const others=M.filter(m=>m!==sub&&m.pl>.05).length;
+  const scenic=(v.tod>.55&&v.tod<.7?['노을',300]:v.dawn?['새벽',300]:v.rain?['비 오는 날',200]:v.season===3?['눈 내린 섬',220]:vpCur?['전망대',250]:null);
+  const P={pose:sub.pose[1],size:Math.round(Math.min(1,sub.size/.42)*1000*(sub.cut?.6:1)),dir:Math.round(sub.dir*1000),pl:Math.round(sub.pl*1000),oth:Math.min(600,others*200),bg:scenic?scenic[1]:0};
+  const sc=P.pose+P.size+P.dir+P.pl+P.oth+P.bg;const star=sc>=3300?4:sc>=2500?3:sc>=1600?2:1;
+  const prev=PH[o.id];const best=!prev||sc>prev.sc;if(best&&img){PH[o.id]={sc,st:star,img,t:Date.now(),n:o.n};phSave()}
+  /* 의뢰 확인 */
+  const R=phReqs();const got=[];R.L.forEach((q,i)=>{if(R.done.includes(i))return;const ok=q.k==='star'?star>=q.v:q.k==='multi'?others>=1:q.k==='eat'?!!(sub.it.st&&sub.it.st.peck):q.k==='face'?sub.dir>.7:q.k==='fly'?!!(sub.it.st&&sub.it.st.fly):q.k==='sp'?o.id===q.id:false;if(ok){R.done.push(i);got.push(q.t)}});
+  if(got.length){S.coins+=30*got.length;addXP(15*got.length);if(R.done.length===3){S.coins+=50;addXP(30)}}
+  const gain=star*5+(best?10:0);S.coins+=gain;addXP(star*3);save();phReqDraw();
+  const bar=(nm,val,mx)=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:58px">${nm}</span><div class="phbar"><i style="width:${Math.min(100,val/mx*100)}%"></i></div><span style="width:40px;text-align:right">${val}</span></div>`;
+  const B=$('#cardB');B.innerHTML=`<h2>📷 ${S.wild.found[o.id]?o.n:'처음 보는 친구'} <span style="color:#f2a33a">${'★'.repeat(star)}${'☆'.repeat(4-star)}</span></h2><div style="display:flex;gap:10px;align-items:center;margin:4px 0">${img?`<img src="${img}" style="width:52%;border-radius:12px;display:block">`:''}<div style="display:grid;gap:3px;flex:1">${bar('포즈',P.pose,1000)}${bar('크기',P.size,1000)}${bar('방향',P.dir,1000)}${bar('위치',P.pl,1000)}${P.oth?bar('친구들',P.oth,600):''}${P.bg?bar(scenic[0],P.bg,300):''}</div></div>
+   <div class="fact" style="font-size:16px">점수 <b>${sc}</b>점 · ${sub.pose[0]}${best?' · <b style="color:#e8402a">새 최고 사진!</b> 사진첩에 넣었어요':` · 최고 기록 ${prev.sc}점`}</div>
+   <div class="sub">${star<4?phTip(P):'완벽한 사진이에요! 🎉'}${got.length?`<br>✅ 의뢰 완료: ${got.join(', ')} · 🍃 +${30*got.length}`:''} · 🍃 +${gain}</div>
+   <div class="row"><button class="btn gray">사진첩</button><button class="btn">계속 찍기</button></div>`;
+  B.querySelector('.btn.gray').onclick=()=>{closeModal('#cardM');photoExit();jSel='photo';renderJournal();openModal('#journal')};
+  B.querySelector('.btn:not(.gray)').onclick=()=>{closeModal('#cardM');if(!S.wild.found[o.id]){photoExit();dexCard('w',o,true)}};openModal('#cardM');star>=3?SFX.found():SFX.fact()}
+function phTip(P){const L=[['size',P.size,'조금 더 가까이(＋) 크게 찍어 봐요'],['pl',P.pl,'친구를 화면 한가운데에 놓아 봐요'],['dir',P.dir,'친구가 나를 볼 때 찍으면 점수가 올라요'],['pose',P.pose,'날거나 먹이를 먹는 순간을 노려 봐요']];L.sort((a,b)=>a[1]-b[1]);return '💡 '+L[0][2]}
+$('#phShut').onclick=e=>{e.stopPropagation();photoShoot()};
+{const vw=$('#views');const b=document.createElement('button');b.id='photoB';b.textContent='📷 사진';const cb=$('#campB');vw.insertBefore(b,cb?cb.nextSibling:vw.firstChild);b.onclick=e=>{e.stopPropagation();photoEnter()}}
+/* 사진첩 탭 */
+{const _rj=renderJournal;renderJournal=function(){const mine=jSel==='photo';const keep=jSel;if(mine)jSel='colx';_rj();jSel=keep;const T=$('#jtabs');if(mine)T.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  const b=document.createElement('button');b.innerHTML='<div style="font-size:26px;height:40px;line-height:40px">📷</div>사진첩';b.classList.toggle('on',mine);b.onclick=()=>{jSel='photo';SFX.tap();renderJournal()};const ref=[...T.children].find(x=>x.textContent.includes('수집품'));T.insertBefore(b,ref?ref.nextSibling:null);
+  if(!mine)return;const Bd=$('#jbody');const ids=WD.animals.map(o=>o.id);const n=ids.filter(i=>PH[i]).length;const tot=ids.reduce((s,i)=>s+(PH[i]?PH[i].sc:0),0);const R=phReqs();
+  Bd.innerHTML=`<h2 style="font-family:var(--hand);font-size:30px;margin:2px 0">📷 사진첩</h2><div class="sub">찍은 친구 <b>${n}/${ids.length}</b> · 사진 점수 합계 <b>${tot}</b> · 친구마다 가장 잘 나온 사진이 남아요</div><div class="fact" style="font-size:14px">📸 오늘의 의뢰<br>${R.L.map((q,i)=>`${R.done.includes(i)?'✅':'⬜'} ${q.t}`).join('<br>')}</div><div id="phAlbum"></div>`;
+  const G=Bd.querySelector('#phAlbum');for(const o of WD.animals){const p=PH[o.id];const f=document.createElement('figure');f.innerHTML=p?`<img src="${p.img}"><b>${o.n}</b> <span style="color:#f2a33a">${'★'.repeat(p.st)}</span><br>${p.sc}점`:`<div style="aspect-ratio:16/9;border-radius:8px;background:#e8dcc4;display:flex;align-items:center;justify-content:center;font-size:28px;color:#b0a088">?</div>${S.wild.found[o.id]?o.n:'???'}`;G.appendChild(f)}}}
+/* ---- 쓰레기 줍기 ---- */
+const TRASH=[['can','🥫','찌그러진 캔','can','#c8ccd4','캔은 녹여서 다시 캔으로 만들 수 있어요. 재활용 왕!'],['bottle','🧴','페트병','bottle2','#9ad0e8','페트병은 바다에서 450년이 지나도 다 사라지지 않아요.'],['bag','🛍️','비닐봉지','bag','#f4f4f0','바다거북은 비닐봉지를 해파리로 착각해서 먹기도 해요.'],['net','🕸️','버려진 그물','net','#3a8a7a','버려진 그물에 물고기와 새가 걸려 다쳐요. 유령 그물이라고 불러요.'],['ring','⭕','플라스틱 고리','ring','#e8e0c0','묶음 고리는 버리기 전에 가위로 잘라 주면 동물이 안 걸려요.'],['cup','🥤','일회용 컵','cup','#f0f0f0','텀블러를 쓰면 일회용 컵 쓰레기가 줄어요.']];
+function trShape(sh,c){const {S:Sp,Cy}=FX.P;const g=new THREE.Group();
+  if(sh==='can'){const a=Cy(c,.07,.07,.2,0,.07,0);a.rotation.z=Math.PI/2;const b=Cy('#d84a3a',.072,.072,.08,0,.07,0);b.rotation.z=Math.PI/2;g.add(a,b);a.scale.y=.85}
+  else if(sh==='bottle2'){const a=Cy(c,.07,.07,.28,0,.07,0);a.rotation.z=Math.PI/2;const b=Cy('#3a7ae0',.035,.035,.06,.17,.07,0);b.rotation.z=Math.PI/2;g.add(a,b)}
+  else if(sh==='bag'){g.add(Sp(c,0,.06,0,.2,.06,.16),Sp(c,.12,.1,.05,.08,.06,.05))}
+  else if(sh==='net'){for(let k=0;k<4;k++){const a=Cy(c,.012,.012,.5,0,.03,(k-1.5)*.1);a.rotation.z=Math.PI/2;g.add(a);const b=Cy(c,.012,.012,.42,(k-1.5)*.12,.03,0);b.rotation.x=Math.PI/2;g.add(b)}g.add(Sp('#e8a040',.2,.06,.15,.05))}
+  else if(sh==='ring'){for(const dx of [-.09,.09]){const t=new THREE.Mesh(new THREE.TorusGeometry(.08,.018,6,14),FX.P.mat(c));t.rotation.x=Math.PI/2;t.position.set(dx,.03,0);g.add(t)}}
+  else if(sh==='cup'){g.add(Cy(c,.08,.06,.18,0,.09,0),Cy('#7ac0e0',.07,.07,.05,0,.15,0))}return g}
+const trV=[];let trDay=-1,trTotal=0;
+function trSpot(rnd){for(let k=0;k<25;k++){const u=rnd();let p;if(u<.6){const a=rnd()*6.283,r=W.islandR(a)-1.8-rnd()*2.4;p=[Math.cos(a)*r,Math.sin(a)*r]}else{const a=rnd()*6.283,r=10+rnd()*50;p=[Math.cos(a)*r,Math.sin(a)*r];if(u<.85&&!(W.creekD(p[0],p[1])>1.3&&W.creekD(p[0],p[1])<3.5))continue}if(W.walkable(p[0],p[1])&&W.pondR(p[0],p[1])>1.15)return p}return null}
+function trBuild(){for(const t of trV)t.g.parent&&t.g.parent.remove(t.g);trV.length=0;trDay=S.day;let sd=(S.day*4513+REGION.charCodeAt(1)*17+3)>>>0||3;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const got=(S.trGot&&S.trGot.d===S.day?S.trGot.i:[]);const N=26;trTotal=N;for(let i=0;i<N;i++){const c=TRASH[Math.floor(rnd()*TRASH.length)];const p=trSpot(rnd);if(!p){trTotal--;continue}if(got.includes(i))continue;const g=trShape(c[3],c[4]);g.scale.setScalar(2.2);g.rotation.y=rnd()*6.28;g.position.set(p[0],H(p[0],p[1]),p[1]);W.add(g);noShadow(g);trV.push({i,c,g,x:p[0],z:p[1]})}}
+function trClean(){const got=(S.trGot&&S.trGot.d===S.day)?S.trGot.i.length:0;return trTotal?Math.round(got/trTotal*100):100}
+function trPick(t){const ix=trV.indexOf(t);if(ix<0)return;trV.splice(ix,1);const c=t.c;if(!S.trGot||S.trGot.d!==S.day)S.trGot={d:S.day,i:[]};S.trGot.i.push(t.i);S.trash=(S.trash||0)+1;S.trSeen=S.trSeen||{};const first=!S.trSeen[c[0]];S.trSeen[c[0]]=1;
+  const s=W.screenOf(t.x,H(t.x,t.z)+.4,t.z);if(s.vis)hearts(s.x,s.y,4,'✨');const t0=performance.now(),y0=t.g.position.y;(function up(){const k=(performance.now()-t0)/300;if(k>=1){t.g.parent&&t.g.parent.remove(t.g);return}t.g.position.y=y0+k;t.g.scale.setScalar(2.2*(1-k));requestAnimationFrame(up)})();
+  tone(523,.06,'triangle',.05);tone(659,.08,'triangle',.04,0,.06);S.coins+=2;addXP(1);const pc=trClean();
+  if(first)qQueue.push(()=>{const B=$('#cardB');B.innerHTML=`<h2>🧹 쓰레기를 주웠어요</h2><div class="fact" style="text-align:center;font-size:52px">${c[1]}</div><h2 style="margin-top:0">${c[2]}</h2><div class="fact">${c[5]}</div><div class="sub">섬 깨끗함 ${pc}% · 쓰레기는 바닷가와 냇가에 많아요</div><div class="row"><button class="btn">계속 줍기</button></div>`;B.querySelector('.btn').onclick=()=>closeModal('#cardM');openModal('#cardM')});
+  else toast(`🧹 ${c[2]} 줍기! · 섬 깨끗함 <b>${pc}%</b>`,1.6);
+  if(pc>=100&&S.trAll!==S.day){S.trAll=S.day;S.coins+=100;addXP(50);S.cnt.cleanDay=(S.cnt.cleanDay||0)+1;qQueue.push(()=>{const B=$('#cardB');B.innerHTML=`<h2>🌊 섬이 반짝반짝!</h2><div class="fact" style="text-align:center;font-size:50px">✨🏝️✨</div><div class="fact">오늘 섬의 쓰레기를 모두 주웠어요! 바닷새와 물고기들이 안심하고 지낼 수 있어요.</div><div class="sub">🍃 +100 · 깨끗한 날 ${S.cnt.cleanDay}일째</div><div class="row"><button class="btn">야호!</button></div>`;B.querySelector('.btn').onclick=()=>closeModal('#cardM');openModal('#cardM');ding(6)})}save()}
+/* ---- 구조 ---- */
+const resV=[];let resDay=-1;
+function resBuild(){for(const r of resV){if(r.net.parent)r.net.parent.remove(r.net);if(r.mk.parent)r.mk.parent.remove(r.mk);r.it.tangled=null}resV.length=0;resDay=S.day;if(S.resD===S.day&&S.resN>=2)return;
+  const C=wildV.filter(it=>!it.o.insect&&!it.perch&&it.o.time!=='night'&&['walk','hop','mud','wade'].includes(it.o.beh||'walk'));let n=2-(S.resD===S.day?S.resN||0:0);
+  for(let k=0;k<n&&C.length;k++){const it=C.splice(Math.floor(Math.random()*C.length),1)[0];const {Cy,Co}=FX.P;const net=new THREE.Group();for(let j=0;j<5;j++){const a=Cy('#2a9a8a',.012,.012,.6,0,0,0);a.rotation.set(j*.6,j*1.1,Math.PI/2+j*.3);net.add(a)}net.position.y=.25;it.g.add(net);
+    const mk=new THREE.Group();const cone=Co('#e8402a',.16,.32,0,0,0);cone.rotation.x=Math.PI;mk.add(cone);mk.add(FX.P.S('#e8402a',0,.32,0,.12));mk.traverse(o=>{if(o.isMesh){o.material=fxMat('#ff4a2a');o.material.emissive&&o.material.emissive.set('#c02a10')}});mk.scale.setScalar(2.2);W.add(mk);noShadow(mk);it.tangled=1;it.hold=1e6;resV.push({it,net,mk})}}
+function resStart(r){const it=r.it,o=it.o;let n=0;const N=7;const B=$('#cardB');B.innerHTML=`<h2>🆘 ${S.wild.found[o.id]?o.n:'친구'}가 그물에 걸렸어요!</h2><div class="mini" id="rsMini" style="height:110px"></div><div class="sub">버튼을 빠르게 눌러 그물을 살살 풀어 줘요</div><div class="phbar" style="height:16px;margin:8px 0"><i id="rsBar" style="width:0%"></i></div><div class="row"><button class="btn" id="rsB" style="font-size:22px;padding:14px 24px">✂️ 그물 풀기</button></div>`;
+  W.Mini.show(B.querySelector('#rsMini'),'w_'+o.id,{});openModal('#cardM');B.querySelector('#rsB').onclick=()=>{n++;tone(400+n*80,.06,'triangle',.05);$('#rsBar').style.width=(n/N*100)+'%';if(n>=N)resDone(r)}}
+function resDone(r){const it=r.it,o=it.o;it.g.remove(r.net);r.mk.parent&&r.mk.parent.remove(r.mk);resV.splice(resV.indexOf(r),1);it.tangled=null;it.hold=3;if(S.resD!==S.day){S.resD=S.day;S.resN=0}S.resN++;S.cnt.rescue=(S.cnt.rescue||0)+1;S.coins+=60;addXP(40);save();
+  const s=W.screenOf(it.x,it.y+.5,it.z);if(s.vis)hearts(s.x,s.y,10,'💚');ding(6);const B=$('#cardB');B.innerHTML=`<h2>💚 구조 성공!</h2><div class="mini" id="rsMini2" style="height:100px"></div><div class="fact">${S.wild.found[o.id]?o.n:'친구'}가 다시 자유롭게 움직여요! 버려진 그물이나 끈은 동물에게 아주 위험해요. 쓰레기를 주우면 이런 일이 줄어들어요.</div><div class="sub">🍃 +60 · 구조한 친구 ${S.cnt.rescue}마리</div><div class="row"><button class="btn">좋아요</button></div>`;W.Mini.show(B.querySelector('#rsMini2'),'w_'+o.id,{});
+  B.querySelector('.btn').onclick=()=>{closeModal('#cardM');setTimeout(()=>dexCard('w',o,false),250)}}
+/* 누르기 */
+{const _pick=pickAt;pickAt=function(sx,sy){if(!uwOn&&!dnOn){let best=null,bd=44;for(const t of trV){const s=W.screenOf(t.x,H(t.x,t.z)+.25,t.z);if(!s.vis)continue;const d=Math.hypot(s.x-sx,s.y-sy);if(d<bd){bd=d;best={kind:'trash',t}}}if(best){const r=_pick(sx,sy);if(r&&(r.kind==='wild'||r.kind==='npc'||r.kind==='colx'))return r;return best}}return _pick(sx,sy)};
+ const _act=act;act=function(h){if(photoOn)return;if(h&&h.kind==='trash'){const t=h.t;W.walkTo(t.x,t.z,.5,()=>{if(trV.includes(t)){W.inspect(.6);trPick(t)}});return}
+   if(h&&h.kind==='wild'&&h.it.tangled){const r=resV.find(x=>x.it===h.it);if(r){W.walkTo(()=>r.it.x,()=>r.it.z,1.4,()=>{W.inspect(1);resStart(r)});return}}return _act(h)}}
+/* 지도 표시 */
+{const _md=mapDraw;mapDraw=function(cv){_md(cv);const c=cv.getContext('2d'),N=cv.width,Rr=72;c.font=`${Math.round(N/15)}px sans-serif`;c.textAlign='center';c.textBaseline='middle';for(const r of resV){c.fillText('❗',(r.it.x/Rr/2+.5)*N,(r.it.z/Rr/2+.5)*N)}};
+ const _om=openMap;openMap=function(){_om();const L=$('#mapL');if(!L)return;const d=document.createElement('div');d.className='sub';d.style.cssText='grid-column:1/-1;text-align:center';d.innerHTML=`🧹 섬 깨끗함 ${trClean()}%${resV.length?` · 🆘 도움이 필요한 친구 ${resV.length}마리 (❗)`:''} · 📷 사진 ${WD.animals.filter(o=>PH[o.id]).length}/${WD.animals.length}`;L.appendChild(d)}}
+/* ---- 날리는 잎·꽃잎과 바람 ---- */
+const amb={p:[],w:[],seas:-1};
+function ambCols(se){const R=REGION;if(R==='po')return['#ffffff','#eaf4ff'];if(R==='sa')return['#e8c890','#d8b070'];if(['am','bo','cr','mg'].includes(R))return['#f07aa0','#ffd040','#7ac860','#ff8a50'];if(R==='af'||R==='mn')return['#e8d890','#c8b870','#ffffff'];
+  return [['#f8c4d4','#ffe0ea','#ffffff'],['#9ad870','#ffffff','#c8e8a0'],['#f08a3a','#e8b030','#c8502a','#a87040'],['#ffffff','#eef6ff']][se]}
+function ambBuild(se){for(const p of amb.p)p.m.parent&&p.m.parent.remove(p.m);amb.p.length=0;amb.seas=se;const C=ambCols(se);const n=REGION==='sa'?20:34;
+  for(let i=0;i<n;i++){const col=C[i%C.length];const m=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),FX.P.mat(col));m.scale.set(.09,.018,.06);m.castShadow=false;W.add(m);amb.p.push({m,x:0,y:-99,z:0,ph:Math.random()*6,sp:.4+Math.random()*.5,rs:Math.random()*3})}}
+function ambTick(dt,t,v){if(amb.seas!==v.season)ambBuild(v.season);const P=W.player.p;const hide=uwOn||dnOn||v.rain;const wx=Math.sin(t*.13)*.9+.6,wz=Math.cos(t*.09)*.5;
+  for(const p of amb.p){p.m.visible=!hide;if(hide)continue;if(p.y<H(p.x,p.z)-.2||Math.hypot(p.x-P.x,p.z-P.z)>14){p.x=P.x+(Math.random()-.5)*22-wx*3;p.z=P.z+(Math.random()-.5)*22-wz*3;p.y=H(p.x,p.z)+3+Math.random()*5}
+    p.y-=p.sp*dt*(REGION==='sa'?.2:1);p.x+=(wx+Math.sin(t*1.3+p.ph)*.6)*dt;p.z+=(wz+Math.cos(t*1.1+p.ph)*.4)*dt;p.m.position.set(p.x,p.y,p.z);p.m.rotation.set(t*p.rs+p.ph,t*.7+p.ph,Math.sin(t*2+p.ph))}
+  /* 바람 줄기 */
+  if(!hide&&Math.random()<dt*.35&&amb.w.length<3){const a=Math.random()*6.28;const cx=P.x+Math.cos(a)*7,cz=P.z+Math.sin(a)*7,cy=H(cx,cz)+2.5+Math.random()*2.5;const pts=[];for(let k=0;k<12;k++){const u=k/11;pts.push(new THREE.Vector3(cx+(u-.5)*6*Math.cos(wx*.3),cy+Math.sin(u*6.28*1.2)*.35+u*.4,cz+(u-.5)*6*Math.sin(wx*.3)+Math.sin(u*9)*.2))}
+    const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.025,4,false);const mt=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false});mt.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nmvPosition.y-=mvPosition.z*mvPosition.z*0.0042;gl_Position=projectionMatrix*mvPosition;')};const m=new THREE.Mesh(geo,mt);W.add(m);amb.w.push({m,t:0,dx:Math.cos(wx*.3)*2.4,dz:Math.sin(wx*.3)*2.4})}
+  for(let i=amb.w.length-1;i>=0;i--){const w=amb.w[i];w.t+=dt;const k=w.t/2.2;w.m.material.opacity=Math.sin(Math.min(1,k)*Math.PI)*.7;w.m.position.x+=w.dx*dt;w.m.position.z+=w.dz*dt;if(k>=1){w.m.parent&&w.m.parent.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();amb.w.splice(i,1)}}}
+/* 매 프레임 */
+{const _wt=wildTick;wildTick=function(dt,t){_wt(dt,t);const v=SM.env(S);if(trDay!==S.day&&!sleepOn)trBuild();if(resDay!==S.day&&!sleepOn&&wildV.length)resBuild();const P=W.player.p;
+  for(const tr of trV){const dd=Math.hypot(tr.x-P.x,tr.z-P.z);tr.g.visible=dd<48&&!uwOn&&!dnOn;if(dd<1.1&&!sleepOn&&!photoOn)trPick(tr)}
+  for(const r of resV){const it=r.it;it.hold=Math.max(it.hold,5);r.mk.visible=it.g.visible;r.mk.position.set(it.x,it.y+2.2+(it.o.sz||1)*.4+Math.sin(t*4)*.18,it.z);r.mk.rotation.y=t*2;if(Math.random()<dt*.6){it.dir+=Math.sin(t*9)*.5;it.g.rotation.y=it.dir}}
+  for(const it of wildV)if(it.g.visible)W.outlineVis(it.g,Math.hypot(it.x-P.x,it.z-P.z)<26);
+  ambTick(dt,t,v)}}
+
+window.__eco={photoEnter,photoShoot,photoExit,trV,resV,resStart,PH:()=>PH,colV,VPS,campPlace,sleepStart,trailSpawn,trail:()=>trail,camp:()=>camp,wildV,floraV,dexCard,spawnGuest,guestFound,guest:()=>guest,uwV:()=>uwV,uwObserve:v=>uwObserve(v),S,SM,W,act,observeEnt,placeInfo,views,pickAt,setSpeed:v=>speed=v};
 })();
 </script>
 </body>
