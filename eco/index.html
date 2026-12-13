@@ -180,7 +180,7 @@ function describe(e,v){const sp=e.sp;const st=SM.SPEC[sp].stages[e.st].n;
   if(sp==='dragon'&&e.st===3)return v.night?'물풀 위에서 자요':'연못 위를 순찰해요';
   return st+' 모습으로 자라고 있어요'}
 function entState(e,v){const vw=views.get(e.id);return Object.assign({},vw&&vw.st||{},{walk:false})}
-function observeEnt(e){const v=SM.env(S);const r=SM.observe(S,e,v);S.cnt['obs_'+e.sp]=(S.cnt['obs_'+e.sp]||0)+1;if(r.fact)addXP(20);const sp=SM.SPEC[e.sp];const B=$('#cardB');B.innerHTML='';
+function observeEnt(e){const v=SM.env(S);const r=SM.observe(S,e,v);S.cnt['obs_'+e.sp]=(S.cnt['obs_'+e.sp]||0)+1;if(r.fact){addXP(20);W.cheer(3)}const sp=SM.SPEC[e.sp];const B=$('#cardB');B.innerHTML='';
   const st=sp.stages[e.st];const h=document.createElement('div');h.innerHTML=`<h2>${sp.name}</h2><div class="sub">${st.n} · ${describe(e,v)}</div>`;B.appendChild(h);
   const mv=document.createElement('div');mv.className='mini';B.appendChild(mv);W.Mini.show(mv,mkey(e),entState(e,v));
   if(r.fact){const f=document.createElement('div');f.className='fact new';f.textContent=r.fact.t;B.appendChild(f);const sp2=document.createElement('div');sp2.className='stamp';sp2.innerHTML='관찰<br>완료';B.appendChild(sp2);
