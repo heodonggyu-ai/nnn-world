@@ -140,7 +140,14 @@ const ANIMALS={
  cat:{n:'삵',fur:'#d39c5c',light:'#f6e8d0',d:'우리나라 야생 고양이! 몸에 점무늬가 있고 이마에 줄무늬가 있어요.'}};
 W.ANIMALS=ANIMALS;
 function animalHead(head,sp,hood,body){const A=ANIMALS[sp];const F=A.fur,Lt=A.light;
-  head.add(S(F,0,0,0,.42,.39,.4));
+  const HR={bear:[.46,.36,.4],deer:[.32,.38,.36],otter:[.45,.31,.38],raccoon:[.38,.36,.37],rabbit:[.35,.37,.35],cat:[.4,.33,.37]}[sp];head.userData.hr=HR;
+  head.add(S(F,0,0,0,HR[0],HR[1],HR[2]));
+  if(sp==='bear'){for(const sd of[-1,1])head.add(S(F,sd*.22,-.13,.1,.21,.17,.22))}
+  if(sp==='deer'){head.add(S(F,0,.12,-.04,.28,.24,.3))}
+  if(sp==='otter'){for(const sd of[-1,1])head.add(S(Lt,sd*.17,-.1,.24,.14,.1,.1))}
+  if(sp==='raccoon'){for(const sd of[-1,1]){const r=S(F,sd*.34,-.12,.06,.16,.08,.11);r.rotation.z=-sd*.3;head.add(r);const r2=S('#d8cbb0',sd*.45,-.17,.07,.07,.045,.06);r2.rotation.z=-sd*.4;head.add(r2)}}
+  if(sp==='rabbit'){for(const sd of[-1,1])head.add(S(F,sd*.15,-.15,.08,.2,.19,.21))}
+  if(sp==='cat'){for(const sd of[-1,1]){const r=S(F,sd*.32,-.16,.07,.14,.065,.1);r.rotation.z=-sd*.55;head.add(r);const r2=S(Lt,sd*.4,-.22,.09,.06,.04,.05);r2.rotation.z=-sd*.6;head.add(r2)}head.add(S(F,0,.14,-.02,.36,.2,.32))}
   const ears=G();head.add(ears);
   if(sp==='bear'){for(const sd of[-1,1]){ears.add(S(F,sd*.3,.3,-.04,.13,.13,.07));ears.add(S('#7a6050',sd*.3,.3,.0,.075,.075,.03))}head.add(S(Lt,0,-.12,.33,.19,.14,.16));head.add(S('#1a1410',0,-.03,.48,.07,.05,.045));head.userData.mz=.48;
     head.add(S('#f4f0e6',-.07,-.4,.2,.08,.022,.03).rotateZ(.55));head.add(S('#f4f0e6',.07,-.4,.2,.08,.022,.03).rotateZ(-.55));body.add(S(F,0,.47,-.17,.07))}
@@ -157,23 +164,23 @@ function animalHead(head,sp,hood,body){const A=ANIMALS[sp];const F=A.fur,Lt=A.li
   ears.visible=!hood;return A}
 W.look={sp:'rabbit',cloth:0,hat:'safari'};
 const PROP={
- bear:{sc:1.22,head:[1.14,1.0,1.05],legL:.8,bodyW:1.4,bodyH:1.05,neck:-.04,eye:.72,ex:.19,ey:.05,eyeRot:0,blush:.29},
- deer:{sc:1.12,head:[.8,.92,.88],legL:1.5,bodyW:.8,bodyH:1.15,neck:.12,eye:1.28,ex:.15,ey:.07,eyeRot:0,blush:.24},
- otter:{sc:.92,head:[1.12,.84,1.0],legL:.65,bodyW:1.05,bodyH:1.22,neck:-.06,eye:.8,ex:.11,ey:.06,eyeRot:0,blush:.27},
+ bear:{sc:1.25,head:[1.05,1.0,1.02],legL:.78,bodyW:1.8,bodyH:1.2,neck:-.02,eye:.72,ex:.19,ey:.05,eyeRot:0,blush:.3,arm:1.5},
+ deer:{sc:1.12,head:[.82,.82,.82],legL:1.5,bodyW:.8,bodyH:1.15,neck:.12,eye:1.28,ex:.15,ey:.07,eyeRot:0,blush:.24},
+ otter:{sc:.92,head:[1.05,.95,1.0],legL:.65,bodyW:1.05,bodyH:1.22,neck:-.06,eye:.8,ex:.12,ey:.05,eyeRot:0,blush:.27},
  raccoon:{sc:.86,head:[1.12,.98,1.0],legL:.72,bodyW:1.28,bodyH:.95,neck:-.02,eye:.95,ex:.15,ey:.0,eyeRot:0,blush:.27},
  rabbit:{sc:.76,head:[1.04,1.04,1.0],legL:.85,bodyW:.9,bodyH:.88,neck:0,eye:1.3,ex:.16,ey:-.02,eyeRot:0,blush:.25},
  cat:{sc:.86,head:[.96,.92,.96],legL:1.0,bodyW:.85,bodyH:1.02,neck:.02,eye:1.1,ex:.16,ey:.03,eyeRot:.32,blush:.25}};
 W.PROP=PROP;
 BUILD.player=()=>{const L=Object.assign({sp:'rabbit',cloth:0,hat:'safari'},W.look||{});if(!ANIMALS[L.sp])L.sp='rabbit';const AN=ANIMALS[L.sp],P=PROP[L.sp];const SK=AN.fur,OV=LOOK.cloth[L.cloth],TEE='#fff6e0',BOOT='#f6c62e';
   const ovD=new T.Color(OV).multiplyScalar(.8).getStyle();const g=G();const all=G();g.add(all);const legs=[],arms=[];
-  for(const sd of[-1,1]){const p=G();p.position.set(sd*.1*P.bodyW,.42,0);p.add(Cy(SK,.055,.05,.2,0,-.1,0));const ft=G(S(BOOT,0,-.27,.02,.085,.1,.1),S('#d8a218',0,-.36,.035,.09,.025,.12));p.add(ft);p.scale.y=P.legL;ft.scale.y=1/P.legL;ft.position.y=-.27*(1-1/P.legL)*0;all.add(p);legs.push(p)}
+  for(const sd of[-1,1]){const p=G();p.position.set(sd*.1*P.bodyW,.42,0);p.add(Cy(SK,.055*(P.arm||1),.05*(P.arm||1),.2,0,-.1,0));const ft=G(S(BOOT,0,-.27,.02,.085,.1,.1),S('#d8a218',0,-.36,.035,.09,.025,.12));p.add(ft);p.scale.y=P.legL;ft.scale.y=1/P.legL;ft.position.y=-.27*(1-1/P.legL)*0;all.add(p);legs.push(p)}
   all.position.y=.38*(P.legL-1);
   const tor=G();tor.position.y=.42;tor.scale.set(P.bodyW,P.bodyH,P.bodyW);all.add(tor);const ty=-.42;
   const add=m=>{m.position.y+=ty;tor.add(m);return m};
   add(S(OV,0,.47,0,.19,.12,.16));add(S(TEE,0,.64,0,.19,.19,.155));add(S(OV,0,.62,.085,.14,.14,.08));add(S(ovD,0,.6,.16,.06,.04,.01));add(S('#ffd23a',.075,.7,.155,.025,.025,.01));
   for(const sd of[-1,1])add(seg(OV,[sd*.09,.72,.1],[sd*.12,.81,0],.022));
   const ker=Co('#e8503a',.13,.15,0,.79,.11,{},3);ker.rotation.set(Math.PI,0,0);ker.scale.z=.35;add(ker);add(S('#e8503a',0,.83,.06,.05,.035,.035));
-  for(const sd of[-1,1]){const p=G();p.position.set(sd*.21,.76+ty,0);p.add(S(TEE,0,-.03,0,.065,.075,.065));p.add(Cy(SK,.042,.042,.17,0,-.14,0));p.add(S(SK,0,-.24,0,.055));p.scale.set(1/P.bodyW,1/P.bodyH,1/P.bodyW);tor.add(p);arms.push(p)}
+  for(const sd of[-1,1]){const p=G();p.position.set(sd*.21,.76+ty,0);p.add(S(TEE,0,-.03,0,.065,.075,.065));p.add(Cy(SK,.042,.042,.17,0,-.14,0));p.add(S(SK,0,-.24,0,.055));p.scale.set((P.arm||1)/P.bodyW,1/P.bodyH,(P.arm||1)/P.bodyW);tor.add(p);arms.push(p)}
   const mag=G();mag.add(Cy('#7a4a2a',.018,.018,.18,0,-.06,0));const ring=new T.Mesh(geo('mg',()=>new T.TorusGeometry(.08,.016,8,20)),mat('#c8a050'));ring.position.y=.1;mag.add(ring);const lens=new T.Mesh(geo('ml',()=>new T.CircleGeometry(.075,18)),mat('#c8eaff',{op:.5,side:1}));lens.position.y=.1;mag.add(lens);mag.position.set(.0,-.3,.06);mag.visible=false;arms[1].add(mag);
   const bag=G(S('#d8783a',0,.68,-.19,.16,.18,.1),S('#b85e2a',0,.78,-.25,.145,.07,.05),S('#6cc04a',0,.66,-.29,.045,.035,.012),S('#ffd23a',.0,.73,-.29,.02,.02,.01));bag.position.y=ty;bag.scale.set(1/P.bodyW,1,1/P.bodyW);bag.position.z=-.19*(1/P.bodyW-1)*-1;tor.add(bag);
   bag.add(seg('#9a6a3a',[.1,.6,-.22],[.24,1.45,-.32],.015));const nr=new T.Mesh(geo('nr',()=>new T.TorusGeometry(.13,.012,6,18)),mat('#9a6a3a'));nr.position.set(.26,1.57,-.33);nr.rotation.y=.4;bag.add(nr);bag.add(S('#ffffff',.26,1.52,-.33,.12,.12,.06,{op:.35,noShadow:1}));
@@ -181,8 +188,8 @@ BUILD.player=()=>{const L=Object.assign({sp:'rabbit',cloth:0,hat:'safari'},W.loo
   const head=G();const hy=.42+(1.16-.42)*P.bodyH+P.neck;head.position.y=hy;all.add(head);const hs=G();hs.scale.set(...P.head);head.add(hs);
   const hood=['frog','squirrel','ladybug','beetle','owl'].includes(L.hat);animalHead(hs,L.sp,hood,tailG);
   const E=[];for(const sd of[-1,1]){const k=P.eye;const e=G(S('#1a120c',0,0,0,.062*k,.085*k*(P.eyeRot?.8:1),.03),S('#ffffff',.02*sd*k,.03*k,.025,.024*k,.03*k,.01,{noShadow:1}),S('#ffffff',-.018*sd*k,-.035*k,.025,.012*k,.014*k,.008,{noShadow:1}));
-    const ex=P.ex,ey=P.ey;const z=Math.sqrt(Math.max(.01,1-(ex/.42)**2-(ey/.39)**2))*.4-.025;e.position.set(sd*ex,ey,z);e.rotation.y=sd*Math.asin(Math.min(.9,ex/.42))*.9;e.rotation.z=-sd*P.eyeRot;hs.add(e);E.push(e);
-    hs.add(S('#f6a0a0',sd*P.blush,-.1,.3,.065,.035,.02,{op:.7,noShadow:1}));if(L.sp==='deer'||L.sp==='rabbit'){for(let q=0;q<2;q++){const ls=seg('#1a120c',[sd*(ex+.03*P.eye)+0,ey+.06*P.eye,z],[sd*(ex+.075*P.eye),ey+(.1-q*.03)*P.eye,z-.01],.006);hs.add(ls)}}}
+    const ex=P.ex,ey=P.ey;const hr=hs.userData.hr||[.42,.39,.4];const z=Math.sqrt(Math.max(.01,1-(ex/hr[0])**2-(ey/hr[1])**2))*hr[2]-.02;e.position.set(sd*ex,ey,z);e.rotation.y=sd*Math.asin(Math.min(.9,ex/hr[0]))*.9;e.rotation.z=-sd*P.eyeRot;hs.add(e);E.push(e);
+    {const bz=Math.sqrt(Math.max(.01,1-(P.blush/hr[0])**2-(.1/hr[1])**2))*hr[2];hs.add(S('#f6a0a0',sd*P.blush,-.1,Math.max(bz,.2),.065,.035,.02,{op:.7,noShadow:1}))}if(L.sp==='deer'||L.sp==='rabbit'){for(let q=0;q<2;q++){const ls=seg('#1a120c',[sd*(ex+.03*P.eye)+0,ey+.06*P.eye,z],[sd*(ex+.075*P.eye),ey+(.1-q*.03)*P.eye,z-.01],.006);hs.add(ls)}}}
   const mo=torusArc('#5a2a1a',.03,.008,Math.PI);mo.rotation.z=Math.PI;mo.position.set(0,-.17,(hs.userData.mz||.465)-.06);hs.add(mo);
   const hat=HATS[L.hat]&&HATS[L.hat]();if(hat){hs.add(hat);if(!hood&&L.hat==='safari')hat.position.y=.06}
   g.scale.setScalar(P.sc);g.userData.P=P;
