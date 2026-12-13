@@ -509,9 +509,9 @@ function cheer(sec){player.cheerT=sec||2}
 function inspect(sec){player.inspectT=sec||1.2}
 function rake(sec){player.rakeT=sec||1}
 let t0=0;function tick(dt,t,st){if(DN.on){player.cheerT=(player.cheerT||0)-dt;dnTick(dt,t);return}if(UW.on){player.cheerT=(player.cheerT||0)-dt;uwTick(dt,t,st);return}if(!player.g){player.g=model('player');SC.add(player.g)}stepPlayer(dt);player.inspectT-=dt;player.rakeT-=dt;player.cheerT=(player.cheerT||0)-dt;player.g.userData.anim(t,{walk:player.walk,inspect:player.inspectT>0,rake:player.rakeT>0,happy:player.cheerT>0},dt);
-  camS.tx+=(player.p.x-camS.tx)*Math.min(1,dt*4);camS.tz+=(player.p.z-camS.tz)*Math.min(1,dt*4);camS.dist+=(camS.tdist-camS.dist)*Math.min(1,dt*5);
+  const FO=camS.focus,fx=FO?FO[0]:player.p.x,fz=FO?FO[2]:player.p.z,fy=FO?FO[1]:player.p.y,fk=FO?2.2:4;camS.fy=(camS.fy==null?fy:camS.fy)+(fy-(camS.fy==null?fy:camS.fy))*Math.min(1,dt*fk);camS.tx+=(fx-camS.tx)*Math.min(1,dt*fk);camS.tz+=(fz-camS.tz)*Math.min(1,dt*fk);camS.dist+=((FO&&FO[3]?FO[3]:camS.tdist)-camS.dist)*Math.min(1,dt*(FO?2:5));
   camS.yaw+=(camS.tyaw-camS.yaw)*Math.min(1,dt*6);camS.pitch+=(camS.tpitch-camS.pitch)*Math.min(1,dt*6);const hd=camS.dist*Math.cos(camS.pitch),sy=Math.sin(camS.yaw),cy=Math.cos(camS.yaw);
-  cam.position.set(camS.tx+sy*hd,player.p.y+camS.dist*Math.sin(camS.pitch),camS.tz+cy*hd);cam.lookAt(camS.tx-sy*.5,player.p.y+.9,camS.tz-cy*.5);cam.updateMatrixWorld();
+  cam.position.set(camS.tx+sy*hd,camS.fy+camS.dist*Math.sin(camS.pitch),camS.tz+cy*hd);cam.lookAt(camS.tx-sy*.5,camS.fy+.9,camS.tz-cy*.5);cam.updateMatrixWorld();
   sun.position.set(camS.tx-8,22,camS.tz+10);sun.target.position.set(camS.tx,0,camS.tz-3);
   clouds.forEach((c,i)=>{c.position.x+=dt*(.5+i*.1);if(c.position.x>60)c.position.x=-60});
   if(rain.visible){const p=rain.geometry.attributes.position.array;for(let i=0;i<600;i++){let y=p[i*6+1]-dt*22;if(y<0){y=12;p[i*6]=camS.tx+Math.random()*40-20;p[i*6+2]=camS.tz+Math.random()*30-22}p[i*6+1]=y;p[i*6+3]=p[i*6]+.05;p[i*6+4]=y+.55;p[i*6+5]=p[i*6+2]}rain.geometry.attributes.position.needsUpdate=true}
@@ -530,7 +530,8 @@ function add(o){SC.add(o);return o}function remove(o){SC.remove(o);GLOWS.delete(
 function setHabitat(s){plantG.forEach((g,i)=>g.visible=!!s.plants[i]);flowerG.forEach((g,i)=>g.visible=!!s.flowers[i]&&s.season!==3);logG.visible=!!s.log;
   if(AUf())return;const lv=s.leaf;pileIM.count=Math.max(8,Math.floor(110*Math.min(1,lv/80)));pileIM.visible=s.season!==3||lv>5}
 function marks(tool,s){plantMarks.forEach((m,i)=>m.visible=tool==='reed'&&!s.plants[i]);flowerMarks.forEach((m,i)=>m.visible=tool==='flower'&&!s.flowers[i]);logMark.visible=tool==='log'&&!s.log;const t=performance.now()/1000;[...plantMarks,...flowerMarks,logMark].forEach(m=>{if(m.visible){m.position.y=m.userData.y+Math.abs(Math.sin(t*3))*.12;m.rotation.y=t*.5}})}
-Object.assign(W,{rotate,tilt,setPitch,cheer,setLook,marker,init,setEnv,tick,zoom,screenOf,groundAt,walkTo,inspect,rake,glow,add,remove,setHabitat,marks,get cam(){return cam},get R(){return R},get SC(){return SC},camS});
+function focus(p){camS.focus=p?[p[0],p[1],p[2],p[3]]:null}
+Object.assign(W,{focus,rotate,tilt,setPitch,cheer,setLook,marker,init,setEnv,tick,zoom,screenOf,groundAt,walkTo,inspect,rake,glow,add,remove,setHabitat,marks,get cam(){return cam},get R(){return R},get SC(){return SC},camS});
 /* ================= 물속 탐험 ================= */
 /* 물속 생물 모델 */
 function fish(body,belly,fin,len,deep,stripes){const g=G();const b=G();g.add(b);b.add(S(body,0,0,0,len*.32,deep*.5,len*.5));b.add(S(belly,0,-deep*.18,len*.05,len*.26,deep*.3,len*.4));
