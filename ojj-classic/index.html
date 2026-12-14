@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F3F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오잘찍">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="../namchin/manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="p/app.css?v=20261214c">
+<link rel="stylesheet" href="p/gudo.css?v=20261214c">
+<link rel="stylesheet" href="ddong.css?v=20261214c">
+<title>(예전 화면) 오잘찍 — 여자친구·아내 사진 잘 찍는 법</title>
+</head>
+<body>
+<script>(function(){var k=new URLSearchParams(location.search).get('skin');if(k)document.body.classList.add('skin','s'+k)})()</script>
+<script src="p/kit.js?v=20261214c"></script>
+<script src="p/styles.js?v=20261214c"></script>
+<script src="p/styles2.js?v=20261214c"></script>
+<script src="p/styles3.js?v=20261214c"></script>
+<script src="p/photos.js?v=20261214c"></script>
+<script src="p/looks.js?v=20261214c"></script>
+<script src="p/looks2.js?v=20261214c"></script>
+<script src="p/core.js?v=20261214c"></script>
+<script>
+(function(){
+const K=KIT,O=K.ops,GF={col:'#f3e6ea',pants:'#5a6b8c',hair:'#3a2418',long:1,smile:1};
+/* ---------- 사진 (Unsplash 라이선스, 앱에서는 함께 묶인 파일을 씀) ---------- */
+const PH=(pid,w=480,h=640)=>window.DDONG_NATIVE?`img/${pid}.jpg`:`https://images.unsplash.com/${pid}?w=${w}&h=${h}&fit=crop&q=72&auto=format`;
+
+/* ---------- 남친 사진학원: 잘못 찍은 사진 ↔ 고친 사진 ---------- */
+const street=(c,w,h)=>O.wall(c,w,h,'#ece4d8',.8,'#b3a592'),soft=(c,w,h)=>O.studio(c,w,h,'#f3dfe6'),
+  travel=(c,w,h)=>{O.sky(c,w,h,{t:'day',to:1/3});O.peak(c,w,h,.62,.12,.35,'#6b7e96');O.sea(c,w,h,1/3,.6);O.ground(c,w,h,.6,'grass')},sun=(c,w,h)=>{O.sky(c,w,h,{t:'golden',sun:[.5,.4,.6,.14]})};
+const fig=(c,w,h,x,fy,hh,o)=>K.person(c,w*x,h*fy,h*hh,Object.assign({},GF,o||{}));
+const squash=(c,w,h,f)=>{c.save();c.translate(w*.5,h*.98);c.scale(1.12,.74);c.translate(-w*.5,-h*.98);f();c.restore()};
+const widen=(c,w,h,f)=>{c.save();c.translate(w*.5,h*.4);c.scale(1.28,1);c.translate(-w*.5,-h*.4);f();c.restore()};
+const NG=[
+ {t:'위에서 내려찍기',p:'남자 눈높이에서 찍으면 머리는 크고 다리는 짧아져요. 폰을 무릎 높이로 내리세요.',
+  bad:(c,w,h)=>{street(c,w,h);squash(c,w,h,()=>fig(c,w,h,.5,.98,.92))},bl:'서서 위에서: 다리가 짧아 보여요',
+  good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,.97,.9)},gl:'무릎 높이에서: 다리가 길어 보여요'},
+ {t:'발 잘라먹기',p:'전신은 발끝까지가 기본이에요. 발목이 잘리면 키가 작아 보여요.',
+  bad:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,1.1,.95)},bl:'발목에서 잘렸어요',good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,.95,.86)},gl:'발끝을 화면 아래에 붙이기'},
+ {t:'머리 위가 휑해요',p:'얼굴을 화면 가운데 두면 머리 위가 텅 비어요. 눈은 위쪽 1/3 선에 맞추세요.',
+  bad:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.55,1.0)},bl:'얼굴이 아래로 처졌어요',good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'눈은 위쪽 1/3 선에'},
+ {t:'관절에서 자르기',p:'무릎·허리·발목에서 자르면 몸이 잘린 느낌이 나요. 허벅지 중간에서 자르세요.',
+  bad:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,1.25,1.05)},bl:'무릎에서 딱 잘렸어요',good:(c,w,h)=>{street(c,w,h);fig(c,w,h,.5,1.45,1.35)},gl:'허벅지 중간에서 자르기'},
+ {t:'여행지에서 정가운데 크게',p:'사람을 크게 가운데 두면 어디 갔는지 모르는 사진이 돼요. 1/3 선에 작게, 배경은 크게.',
+  bad:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,1.02,.88)},bl:'배경을 다 가렸어요',good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,1/3,.9,.36)},gl:'1/3 선에 작게, 배경 살리기'},
+ {t:'기울어진 수평선',p:'바다·건물이 기울면 아무리 예뻐도 어색해요. 수평계가 초록색일 때 찍으세요.',
+  bad:(c,w,h)=>{c.save();c.translate(w/2,h/2);c.rotate(.12);c.scale(1.22,1.22);c.translate(-w/2,-h/2);travel(c,w,h);fig(c,w,h,1/3,.9,.36);c.restore()},bl:'수평이 기울었어요',
+  good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,1/3,.9,.36)},gl:'수평 맞추기'},
+ {t:'역광에 얼굴이 새까매요',p:'해를 등지면 얼굴이 어두워져요. 화면에서 얼굴을 탭해 밝기를 올리거나, 그녀가 빛을 보게 돌려 세우세요.',
+  bad:(c,w,h)=>{sun(c,w,h);fig(c,w,h,.5,1.42,1.25,{sil:'#2a2024'})},bl:'얼굴이 안 보여요',good:(c,w,h)=>{sun(c,w,h);K.rect(c,0,0,w,h,'rgba(255,255,255,.2)');fig(c,w,h,.5,1.42,1.25)},gl:'얼굴 탭해서 밝기 올리기'},
+ {t:'1x로 바짝 다가가기',p:'기본 렌즈(1x)로 가까이 가면 얼굴이 넓적하고 코가 커 보여요. 두 걸음 물러나서 2x로 찍으세요.',
+  bad:(c,w,h)=>{soft(c,w,h);widen(c,w,h,()=>fig(c,w,h,.5,1.5,1.32))},bl:'얼굴이 넓적해졌어요',good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'물러나서 2x 줌'},
+ {t:'머리에서 전봇대가 솟아요',p:'머리 바로 뒤에 기둥·나무·간판이 있으면 머리에 뭔가 꽂힌 것처럼 보여요. 한 걸음 옆으로 옮기세요.',
+  bad:(c,w,h)=>{street(c,w,h);K.rect(c,w*.47,0,w*.06,h,'#6f6658');fig(c,w,h,.5,.97,.9)},bl:'머리 위로 기둥이 솟았어요',
+  good:(c,w,h)=>{street(c,w,h);K.rect(c,w*.84,0,w*.06,h,'#6f6658');fig(c,w,h,.42,.97,.9)},gl:'한 걸음 옆으로, 기둥은 비켜서'},
+ {t:'수평선이 목을 지나가요',p:'바다·지평선이 목이나 머리를 가로지르면 목이 잘린 것처럼 보여요. 수평선은 허리 아래나 머리 위로.',
+  bad:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,1.18,.98)},bl:'수평선이 목을 지나가요',good:(c,w,h)=>{travel(c,w,h);fig(c,w,h,.5,.97,.56)},gl:'수평선은 머리 위로'},
+ {t:'배경이 너무 어수선해요',p:'뒤에 사람·간판·물건이 많으면 그녀가 안 보여요. 단색 벽이나 하늘 쪽으로 방향을 바꾸세요.',
+  bad:(c,w,h)=>{street(c,w,h);[['#d65a5a',.05,.1,.22,.18],['#4d7fc4',.7,.05,.26,.22],['#e3b23c',.08,.5,.18,.3],['#6aa86a',.74,.42,.2,.35],['#9b6bbf',.3,.02,.14,.12]].forEach(([col,x,y,ww,hh])=>K.rect(c,w*x,h*y,w*ww,h*hh,col));fig(c,w,h,.5,.97,.88)},bl:'눈이 어디로 갈지 몰라요',
+  good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,.97,.88)},gl:'깔끔한 배경 앞에서'},
+ {t:'밤에 정면 플래시',p:'정면 플래시는 얼굴은 하얗게 날리고 배경은 시커멓게 만들어요. 플래시는 끄고 간판·가로등 불빛을 얼굴 쪽에 두세요.',
+  bad:(c,w,h)=>{K.rect(c,0,0,w,h,'#121218');fig(c,w,h,.5,1.42,1.25);K.rect(c,w*.22,h*.08,w*.56,h*.92,'rgba(255,255,255,.34)')},bl:'얼굴은 하얗고 배경은 까매요',
+  good:(c,w,h)=>{K.rect(c,0,0,w,h,'#2a2238');K.rect(c,0,0,w*.5,h,'rgba(255,160,90,.22)');fig(c,w,h,.5,1.42,1.25)},gl:'플래시 끄고 불빛 쪽으로'},
+ {t:'셀카를 아래에서',p:'폰을 턱 아래에서 들면 턱과 콧구멍이 커 보여요. 폰을 눈보다 살짝 위에 두고 턱은 살짝 당기세요.',
+  bad:(c,w,h)=>{soft(c,w,h);c.save();c.translate(w*.5,h*.2);c.scale(1.12,.86);c.translate(-w*.5,-h*.2);fig(c,w,h,.5,1.5,1.3);c.restore()},bl:'아래에서: 턱이 커 보여요',
+  good:(c,w,h)=>{soft(c,w,h);fig(c,w,h,.5,1.42,1.25)},gl:'눈보다 살짝 위에서'},
+];
+const CK=[['렌즈 닦기','옷에 한 번 쓱. 뿌연 사진은 대부분 지문 때문이에요.'],['격자 켜기','이 앱 카메라는 기본으로 켜져 있어요. 기본 카메라도 설정 → 카메라 → 격자.'],['2x 줌으로 찍기','1x로 가까이 가면 얼굴이 넓어져요. 한두 걸음 물러나서 2x로.'],
+ ['폰 높이 정하기','전신은 무릎, 상반신은 가슴, 얼굴은 눈높이. 내 눈높이에서 내려찍지 않기.'],['얼굴 탭해서 초점·밝기','화면에서 그녀 얼굴을 탭해 초점을 맞추고 밝기를 살짝 올리기.'],['한 장만 찍지 않기','최소 20장. 연사로 찍고 고르세요. 좋은 표정은 찍는 사이사이에 나와요.'],
+ ['말 걸면서 찍기','"하나 둘 셋" 대신 대화하면서. 웃긴 얘기 하나 준비하기.'],['찍고 바로 보여주기','"어떤 게 제일 맘에 들어?" 하고 고르게 하면 다음 사진도 협조적이에요.']];
+
+/* ---------- 장소 16곳 ---------- */
+const SC=[
+ {id:'cafe',ph:['photo-1559076294-ad5d97e1e7c4','Krisztina Papp'],cover:'st_window_outside',icon:'cafe',name:'카페',sub:'창가 자리 일상',g:['off','close','half','st_laugh_cover','st_coffee_walk','st_window_outside','st_detail_hands','st_cafe45'],auto:1,
+  m:['창밖 한번 봐줘','컵 두 손으로 잡고 나 봐줘','빨대 물고 딴 데 봐','턱 괴고 살짝 웃어봐'],t:['창가 자리가 최고의 조명이에요. 그녀가 창을 바라보게 앉히세요','테이블 위 컵·디저트를 화면 아래에 살짝 걸치기','다른 손님이 얼굴 뒤에 겹치지 않게 한 걸음 옆으로']},
+ {id:'ootd',ph:['photo-1548094775-c38d9f9c7da9','Yoab Anderson'],cover:'st_low_long',icon:'shirt',name:'전신 OOTD',sub:'다리 길게',g:['full','half','st_low_long','st_wall_lean','st_coat_walk','st_crouch_street','st_mirror_selfie','st_wide_hip','st_hair_flip'],auto:1,
+  m:['나 쪽으로 천천히 걸어와봐','한 발 앞으로 내밀어줘','한쪽 다리에 체중 실어봐','가방 끈 잡고 아래 봐줘'],t:['폰을 무릎 높이로! 쪼그려 앉아서 찍으면 다리가 길어 보여요','발끝은 화면 맨 아래에, 머리 위는 조금만','걷는 장면은 연사로 찍어요. 다리가 벌어진 순간이 예뻐요']},
+ {id:'travel',ph:['photo-1534430224470-f52e596ced9f','Juliana Malta'],cover:'st_follow_me',icon:'plane',name:'여행 명소',sub:'배경도 그녀도',g:['travel','st_landmark_split','st_back_view_vista','st_back_walk','st_look_back','st_follow_me','st_alley_life','st_tower_tiny'],
+  m:['저 멀리 천천히 걸어가봐','뒤돌아보면서 웃어줘','난간에 기대서 풍경 봐줘','두 팔 벌리고 하늘 봐!'],t:['사람은 가운데 말고 1/3 선에 두고 배경을 살리세요','수평선은 1/3 선에, 꼭 수평으로','명소는 그녀 반대쪽 1/3에']},
+ {id:'walk',ph:['photo-1530738046683-a69d4f269d9c','Juan Manuel Núñez Méndez'],cover:'st_back_walk',icon:'walk',name:'산책·뒷모습',sub:'걷는 순간',g:['full','st_back_walk','st_look_back','st_follow_me','st_coat_walk','st_wave_walk','st_bike_walk'],auto:1,
+  m:['저기까지 천천히 걸어가봐','걷다가 이름 부르면 돌아봐','손 잡고 끌고 가줘'],t:['길이 화면 가운데로 뻗게 하면 시선이 그녀에게 가요','걷는 장면은 연사로, 다리가 벌어진 순간','뒷모습은 머리 위 여백을 넉넉히']},
+ {id:'sunset',ph:['photo-1576630961453-2ee8d36db033','Tim Mossholder'],cover:'st_golden_backlight',icon:'sun',name:'노을·역광',sub:'얼굴까지 살리기',g:['profile','st_golden_backlight','st_couple_sunset_sil','st_window_sil','st_hair_flip','st_spielberg_sil'],
+  m:['해 쪽으로 옆모습 보여줘','머리카락 바람에 날리게 해봐','눈 감고 바람 느껴봐'],t:['얼굴이 어두우면 화면에서 얼굴을 탭하고 밝기 올리기','노을에선 까만 실루엣도 예뻐요. 옆모습으로','해를 그녀 머리 뒤에 숨기면 머리카락이 빛나요']},
+ {id:'beach',ph:['photo-1605910959675-2e28d06cc321','Joshua Wilson'],cover:'st_beach_shore',icon:'wave',name:'바닷가',sub:'수평선 조심',g:['full','travel','st_beach_shore','st_wave_walk','st_hammock','st_back_view_vista','st_jump_sky'],
+  m:['파도 쪽으로 걸어가봐','물 차는 척 해봐','모자 잡고 바다 봐줘'],t:['수평선은 허리 아래나 머리 위로. 목을 지나가지 않게','한낮엔 모자 그늘로 눈 밑 그림자 줄이기','물가를 따라 걷게 하면 자연스러워요']},
+ {id:'flower',ph:['photo-1653649625724-6fe2558bd84a','Christiana Kamprogianni'],cover:'st_blossom_tunnel',icon:'flower',name:'꽃·벚꽃',sub:'꽃이 감싸게',g:['close','st_bouquet_hold','st_twirl_dress','st_blossom_tunnel','st_tulip_low','st_sunflower_field','st_flower_face'],
+  m:['꽃 냄새 맡는 척 해줘','꽃가지를 얼굴 옆으로','꽃잎 날리는 거 올려다봐'],t:['렌즈 바로 앞에 꽃을 걸쳐 흐린 테두리 만들기','인물 모드를 켜면 뒤쪽 꽃이 부드럽게 흐려져요']},
+ {id:'food',ph:['photo-1762829105165-4e736bc13cbf','Rafael Sales'],cover:'st_drink_sky',icon:'fork',name:'맛집·디저트',sub:'먹는 순간 귀엽게',g:['close','off','st_bite_hold','st_drink_sky','st_hand_landmark','st_cafe45','st_bakery_window'],
+  m:['한입 먹는 척 하면서 웃어','포크 들고 나 봐줘','잔 들어서 건배!'],t:['맞은편에 앉아 눈높이로','음식은 화면 아래 1/3에 걸치기','머리 위 조명이면 얼굴에 그림자가 져요. 창가 쪽으로']},
+ {id:'night',ph:['photo-1760768323070-51db3c50b775','Brandi Alexandra'],cover:'st_wkw_neon',icon:'moon',name:'야경',sub:'흔들림 없이',g:['off','st_night_lights','st_neon_sign','st_wkw_neon','st_rooftop_city','st_night_neon_portrait'],
+  m:['불빛 쪽 봐줘','3초만 가만히 있어줘!','웃으면서 멈춰!'],t:['플래시 끄고, 숨 참고, 팔꿈치를 몸에 붙이기','가로등·간판 불빛을 얼굴 쪽에 두기']},
+ {id:'rain',ph:['photo-1609130059772-3f0a7de9d08c','Colby Winfield'],cover:'st_clear_umbrella',icon:'umbrella',name:'비 오는 날',sub:'우산이 소품',g:['half','close','st_umbrella_rain','st_clear_umbrella','st_through_fg','st_puddle_reflect','st_rain_window'],
+  m:['우산 살짝 기울여서 나 봐','손 내밀어서 빗방울 받아봐','웅덩이 피해서 폴짝!'],t:['투명 우산이면 얼굴이 밝게 나와요','물웅덩이에 비친 모습도 노려보기','젖은 바닥은 불빛을 반사해서 분위기가 살아요']},
+ {id:'snow',ph:['photo-1634848742654-bff320130b54','Vlad Rudkov'],cover:'st_snow_village',icon:'snow',name:'눈 오는 날',sub:'하얗게 밝게',g:['full','close','st_snow_village','st_snow_footprints','st_back_walk','st_look_back'],
+  m:['눈 손으로 받아봐','하늘 보면서 입김 불어봐','눈 위로 천천히 걸어가봐'],t:['눈이 많으면 사진이 어둡게 나와요. 화면을 탭하고 밝기 올리기','내리는 눈은 어두운 배경 앞에서 잘 보여요','눈 위 발자국을 길잡이 선으로 쓰기']},
+ {id:'palace',ph:['photo-1757549250047-2deba67f9c70','Harrison Lin'],cover:'st_hanok_eaves',icon:'gate',name:'고궁·한옥',sub:'한복이면 더 예쁘게',g:['full','travel','st_hanok_eaves','st_temple_stairs','st_frame_arch','st_back_walk','st_look_back'],
+  m:['처마 밑에서 하늘 한번 봐줘','치맛자락 살짝 잡고 걸어와','문 사이로 고개만 빼꼼'],t:['문·담장 사이를 액자처럼 써서 그녀를 가운데에','기와 지붕선이 기울지 않게 수평 맞추기','한복은 전신이 예뻐요. 폰을 허리 높이로']},
+ {id:'picnic',ph:['photo-1741118889856-6bd867a8a61e','Amrit Das'],cover:'st_picnic_top',icon:'tree',name:'공원·피크닉',sub:'돗자리 위에서',g:['off','close','half','st_picnic_top','st_lie_grass','st_bench_view','st_candid_laugh'],
+  m:['돗자리에 누워서 나 봐','과일 하나 입에 물어봐','책 읽는 척 해줘'],t:['위에서 내려다보는 탑뷰로 돗자리와 음식까지 담기','나무 그늘의 부드러운 빛이 얼굴에 제일 예뻐요','누워 있을 땐 폰을 얼굴 위 정면에']},
+ {id:'museum',ph:['photo-1639677740980-fe64bcd5c488','Lucrezia Carnelos'],cover:'st_env_portrait',icon:'frame',name:'전시·미술관',sub:'작품과 함께',g:['full','off','st_env_portrait','st_frame_arch','st_symmetry_pastel','st_back_view_vista'],
+  m:['작품 앞에서 가만히 감상해줘','뒷짐 지고 천천히 걸어봐','작품 쪽으로 고개만 살짝'],t:['작품 정면에서, 그녀는 1/3 선에','작품 크기가 보이게 한 걸음 물러나기','플래시 금지. 벽 조명을 얼굴 쪽에']},
+ {id:'fun',ph:['photo-1603557276515-71aae61b2d7c','Robert | Visual Diary'],cover:'st_night_ferris',icon:'ferris',name:'놀이공원',sub:'신나는 표정',g:['half','close','st_balloons','st_night_ferris','st_candid_laugh','st_jump_sky'],
+  m:['풍선 들고 빙글 돌아봐','머리띠 만지면서 웃어','관람차 쪽 가리켜봐'],t:['관람차·회전목마는 그녀 뒤 1/3에','머리띠·간식 같은 소품을 얼굴 옆에','밤에는 조명 쪽으로 얼굴을 돌리게']},
+ {id:'couple',ph:['photo-1647913097114-5975d965a1ff','Richard Sagredo'],cover:'st_forehead_touch',icon:'couple',name:'커플샷',sub:'둘 다 잘 나오게',g:['two','selfie','st_forehead_touch','st_cheek_kiss','st_walk_back_couple','st_hands_close','st_couple_shadow','st_piggyback'],
+  m:['볼 맞대자','이마 맞대고 웃기','너는 카메라, 나는 너 볼게'],t:['셀카는 폰을 눈보다 살짝 위로, 턱은 살짝 당기기','둘이 다 나오려면 타이머와 연사','그녀 얼굴을 렌즈에서 조금 더 멀리 두면 얼굴이 작게 나와요']},
+];
+
+/* ---------- 손 등급·미션 ---------- */
+const DK='ddong:prog';
+const ld=()=>{try{return Object.assign({les:{},ck:0,shots:0,saved:0,mis:{},seen:0},JSON.parse(localStorage.getItem(DK)||'{}'))}catch(e){return{les:{},ck:0,shots:0,saved:0,mis:{},seen:0}}};
+const sv=d=>{try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}};
+const LV=[[0,'똥손','이제 시작이에요'],[60,'노력하는 손','감 잡는 중'],[150,'쓸만한 손','그녀가 가끔 칭찬해요'],[280,'은손','친구들이 부탁해요'],[450,'금손','인생샷 전담']];
+const misDone=d=>Object.values(d.mis).reduce((a,v)=>a+v.length,0);
+const xpOf=d=>Object.keys(d.les).length*15+(d.ck?30:0)+Math.min(d.shots,40)*3+misDone(d)*20+Math.min(d.saved,15)*2;
+const lvOf=x=>{let i=0;LV.forEach((l,k)=>{if(x>=l[0])i=k});return i};
+const MIS=[
+ {id:'m_knee',t:'무릎 높이에서 전신 한 장',s:'ootd',ids:['full','st_low_long']},{id:'m_window',t:'창가에서 옆모습',s:'cafe',ids:['profile','st_window_light']},
+ {id:'m_look',t:'걷다가 뒤돌아보기',s:'walk',ids:['st_look_back']},{id:'m_back',t:'역광인데 얼굴 밝게',s:'sunset',ids:['st_golden_backlight']},
+ {id:'m_zoom',t:'2x 줌으로 상반신',s:'cafe',ids:['half','off']},{id:'m_third',t:'1/3 선에 작게, 배경 크게',s:'travel',ids:['travel','st_back_view_vista']},
+ {id:'m_hand',t:'손만 나오는 디테일 컷',s:'food',ids:['st_detail_hands','st_bite_hold']},{id:'m_hair',t:'머리 넘기는 순간 연사',s:'ootd',ids:['st_hair_flip']},
+ {id:'m_selfie',t:'둘이 같이 셀카',s:'couple',ids:['selfie','two']},{id:'m_laugh',t:'웃긴 얘기하면서 찍기',s:'picnic',ids:['st_candid_laugh','st_laugh_cover']},
+ {id:'m_horizon',t:'수평선 반듯하게',s:'beach',ids:['travel','st_beach_shore']},{id:'m_frame',t:'문·창을 액자로 쓰기',s:'palace',ids:['st_frame_arch','st_window_outside']},
+];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const todayMis=()=>{const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=[];for(let k=0;r.length<3;k++){const m=MIS[(n*5+k*7)%MIS.length];if(!r.includes(m))r.push(m)}return r};
+let A=null;
+
+function lvCard(){const d=ld(),x=xpOf(d),i=lvOf(x),nx=LV[i+1],cur=LV[i][0],pct=nx?Math.round((x-cur)/(nx[0]-cur)*100):100;
+  return `<div class="lv-top"><span class="lv-n">${i+1}단계</span><b>${LV[i][1]}</b><small>${LV[i][2]}</small></div>
+  <div class="lv-bar"><i style="width:${pct}%"></i></div>
+  <div class="lv-steps">${LV.map((l,k)=>`<span class="${k<=i?'on':''}">${l[1].replace(' 손','')}</span>`).join('')}</div>
+  <p class="lv-next">${nx?`<b>${LV[i+1][1]}</b>까지 ${nx[0]-x}점 남았어요`:'금손 달성! 이제 그녀의 전담 사진사예요'}</p>
+  <div class="lv-st"><span><b>${Object.keys(d.les).length}<i>/${NG.length}</i></b><small>수업</small></span><span><b>${d.shots}</b><small>촬영</small></span><span><b>${misDone(d)}</b><small>미션</small></span><span><b>${x}</b><small>점수</small></span></div>`}
+function paintHome(){const d=ld(),done=d.mis[today()]||[];const el=document.getElementById('lvc');if(el)el.innerHTML=lvCard();
+  const ms=document.getElementById('mis');if(ms)ms.innerHTML=todayMis().map(m=>{const s=SC.find(x=>x.id===m.s),ok=done.includes(m.id);return`<button class="mi${ok?' ok':''}" data-m="${m.id}"><span class="mi-ph"><img src="${PH(s.ph[0],160,200)}" alt="" loading="lazy"></span><span class="mi-tx"><b>${m.t}</b><small>${s.name} · ${ok?'완료':'+20점'}</small></span><span class="mi-ck">${A.I(ok?'check':'camera')}</span></button>`}).join('');
+  const hb=document.getElementById('hLv');if(hb){const i=lvOf(xpOf(d));hb.textContent=LV[i][1]}}
+function bump(f){const d=ld(),b=lvOf(xpOf(d));f(d);sv(d);const a=lvOf(xpOf(d));paintHome();paintSchool();if(a>b)setTimeout(()=>levelUp(a),400)}
+function levelUp(i){A.openSheet('등급이 올랐어요',`<div class="lvup"><div class="lvup-b">${A.I('trophy')}</div><p class="lvup-from">${LV[i-1][1]} →</p><h3>${LV[i][1]}</h3><p>${LV[i][2]}. 지금처럼만 찍어도 그녀가 알아봐요.</p></div>`,`<button class="btn pri wide" id="lvOk">좋아요</button>`);document.getElementById('lvOk').onclick=A.closeSheet}
+
+/* ---------- 수업 탭 ---------- */
+function paintSchool(){const d=ld(),el=document.getElementById('les');if(!el)return;
+  el.querySelectorAll('[data-done]').forEach(b=>{const i=+b.dataset.done,ok=!!d.les[i];b.classList.toggle('ok',ok);b.innerHTML=ok?A.I('check')+'배웠어요':'알겠어요 +15점'});
+  const n=Object.keys(d.les).length,p=document.getElementById('lesP');if(p)p.textContent=`${n} / ${NG.length} 완료`;
+  const ck=document.getElementById('ckD');if(ck)ck.textContent=d.ck?'준비 완료 (+30점 받았어요)':''}
+function buildSchool(){const el=document.getElementById('les');
+  el.innerHTML=NG.map((n,i)=>`<article class="ng"><div class="ng-h"><span class="ng-i">${String(i+1).padStart(2,'0')}</span><h4>${n.t}</h4></div><p>${n.p}</p><div class="pair"><figure class="bad"><canvas width="300" height="400" data-ng="${i}b"></canvas><figcaption>${A.I('close')}${n.bl}</figcaption></figure><figure class="good"><canvas width="300" height="400" data-ng="${i}g"></canvas><figcaption>${A.I('check')}${n.gl}</figcaption></figure></div><button class="ng-ok" data-done="${i}"></button></article>`).join('');
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const cv=e.target;io2.unobserve(cv);const k=cv.dataset.ng,i=parseInt(k),c=cv.getContext('2d');try{(k.endsWith('b')?NG[i].bad:NG[i].good)(c,300,400);K.post(c,300,400)}catch(er){}}),{rootMargin:'400px'});
+  el.querySelectorAll('canvas[data-ng]').forEach(c=>io2.observe(c));
+  el.onclick=e=>{const b=e.target.closest('[data-done]');if(!b)return;const i=+b.dataset.done;bump(d=>{if(d.les[i])delete d.les[i];else d.les[i]=1})};
+  const st=ld();const ckEl=document.getElementById('ck');let cs=[];try{cs=JSON.parse(localStorage.getItem('ddong:ck')||'[]')}catch(e){}
+  ckEl.innerHTML=CK.map(([t,s],i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${cs[i]?'checked':''}><div><b>${t}</b><small>${s}</small></div></label>`).join('');
+  ckEl.onchange=()=>{const v=[...ckEl.querySelectorAll('input')].map(x=>x.checked);try{localStorage.setItem('ddong:ck',JSON.stringify(v))}catch(e){}if(v.every(Boolean)&&!ld().ck){bump(d=>{d.ck=1});A.toast('체크리스트 완료! +30점')}};
+  const mt=document.getElementById('ments');mt.innerHTML=SC.map(s=>`<div class="mt"><b>${A.I(s.icon)}${s.name}</b><div>${s.m.map(m=>`<span>“${m}”</span>`).join('')}</div></div>`).join('');
+  paintSchool()}
+
+/* ---------- E. 따라찍기 피드 ---------- */
+const DIFF=['쉬움','보통','어려움'];
+const SCD={cafe:0,ootd:0,travel:0,walk:0,sunset:1,beach:0,flower:0,food:0,night:2,rain:1,snow:1,palace:1,picnic:0,museum:1,fun:1,couple:1};
+const TAG={cafe:'date',ootd:'body',travel:'trip',walk:'date',sunset:'trip',beach:'trip',flower:'season',food:'date',night:'night',rain:'season',snow:'season',palace:'trip',picnic:'date',museum:'date',fun:'date',couple:'couple'};
+/* 실사 예시 레퍼런스 (Unsplash 라이선스): [사진, 작가, 장소, 따라 할 구도, 이름] — 같은 구도 가이드에 다른 사진을 붙인다 */
+const REFX=[["photo-1624338618005-0a93e308abae","Jamar Crable","ootd","full","컬러 벽 앞 전신"],["photo-1598211664451-1458e4a3e279","Mike Von","ootd","full","흰 벽 미니멀 전신"],["photo-1582164256364-b0eccb922bff","Mike Von","ootd","st_crouch_street","앉아서 찍는 캐주얼"],["photo-1588117260148-b47818741c74","Mike Von","ootd","half","벤치에 걸터앉아"],["photo-1508216310976-c518daae0cdc","Oladimeji Odunsi","ootd","half","후드티 반신"],["photo-1783853828898-57540a1f0d6f","Zulfugar Karimov","ootd","full","계단 위 모자 룩"],["photo-1606525380696-c2bfe72f7b8d","Alexandra Tran","ootd","full","체크 스커트 전신"],["photo-1582220876602-9b12ee97659b","Sam Chang","ootd","full","파란 펜스 앞 원피스"],["photo-1694347220878-aa07ad0d8203","Branislav Rodman","ootd","full","셔터 앞 워킹"],["photo-1488784164249-bb76178f197a","Bethany Stephens","ootd","st_wall_lean","벽 뒤에서 옆 보기"],["photo-1786905015085-c5e23084c14a","Helena Lopes","ootd","full","타일 길 위 데님"],["photo-1665418003715-74a11c497999","Blake Cheek","ootd","half","검은 코트 반신"],["photo-1624821558130-b325d7946fc8","Katie Drazdauskaite","travel","st_back_view_vista","절벽 위 여행샷"],["photo-1622589222105-3e8af12b48ef","BeQa shavidze","travel","travel","카메라 든 여행자"],["photo-1622589222071-ab9792b5c903","BeQa shavidze","travel","travel","강가 바위에 앉아"],["photo-1530344011865-db9a29fe253d","Jakob Owens","travel","st_back_view_vista","테라스 뒷모습"],["photo-1626964799839-aadc2fc1e738","Thiago Rocha","travel","travel","호숫가 바위 위"],["photo-1520466809213-7b9a56adcd45","Guilherme Stecanella","travel","full","도로 한가운데 서기"],["photo-1532675432006-329c6fed7045","Iurii Melentsov","travel","full","트렁크 들고 출발"],["photo-1752650143544-81a9f60fbe5c","Vitaly Gariev","travel","two","지도 보며 구경"],["photo-1786152532472-caec53399382","Baruk Granda","travel","st_back_view_vista","도시 전망 뒷모습"],["photo-1762337672542-5c36d606549b","Zulfugar Karimov","travel","st_back_view_vista","빌딩 숲 바라보기"],["photo-1502307100811-6bdc0981a85b","Adam Birkett","travel","st_back_view_vista","계곡 내려다보기"],["photo-1527973750241-88d016dd9631","Jeremy Goldberg","travel","st_back_view_vista","구름 하늘 아래"],["photo-1543644870-f586cd6a083a","Hasnain Babar","travel","off","난간에 앉아 쉬기"],["photo-1608023117539-6bea0ec28478","Danny Chen","sunset","st_golden_backlight","해변 노을 뒷모습"],["photo-1780609889205-3bac8cfe6641","Ernesto Samaniego","sunset","st_window_sil","발코니 노을"],["photo-1759893576665-c59922b5b003","Ryunosuke Kikuno","sunset","st_window_sil","창가 노을 실루엣"],["photo-1788094667041-66a08cbfd47c","Tony Chen","sunset","half","핑크빛 하늘 배경"],["photo-1723710243505-073578a97953","YMA","beach","st_beach_shore","노란 원피스 바닷가"],["photo-1533810019453-7351dbd31aee","Ross Sneddon","beach","st_back_view_vista","물가 바라보기"],["photo-1619216313415-65f955e29f0b","Krzysztof Hepner","walk","full","도로 위 걷기"],["photo-1527495726983-4fbb078d7594","Raychan","walk","st_back_walk","아스팔트 길 산책"],["photo-1478118903267-73d6cc9a2ce0","Brooke Cagle","walk","st_coat_walk","걸으며 옆 보기"],["photo-1560741282-a3ff4a507b4f","Jeffrey Grospe","walk","st_back_walk","풀밭 오솔길"],["photo-1694377162243-3b9951e6a11a","Demid Druz","walk","full","흰 담장 따라 걷기"],["photo-1700070220976-1f167b2a92f7","Ummano Dias","walk","st_back_walk","빨간 원피스 산책길"],["photo-1713713724691-d420498b7652","Ionela Mat","walk","st_back_walk","흰 원피스 오솔길"],["photo-1653556267389-cd2581c01247","Elric Pxl","walk","full","길 한가운데 걷기"],["photo-1746155885896-ee78ae9e9dd7","Declan Sun","walk","full","벽돌담 따라 걷기"],["photo-1656041234871-cc0f4d582708","Elric Pxl","walk","full","횡단보도 건너기"],["photo-1592576220873-300e4ca593e1","Ana Nichita","walk","st_coat_walk","니트 모자 산책"],["photo-1760552069935-b1963dccb729","amin naderloei","walk","half","머리 묶는 순간"],["photo-1762331658150-955ac757ccd5","Zulfugar Karimov","walk","profile","바람 맞는 옆모습"],["photo-1505600197096-d97d5f95a438","David Kennedy","walk","profile","하늘 올려다보기"],["photo-1583124252515-5bda43518acd","Haydn Golden","cafe","two","카페 데이트 투샷"],["photo-1559433804-f883aa33026a","René Porter","cafe","st_window_outside","유리창 너머로"],["photo-1512052841874-42cbf0701904","Toa Heftiba","cafe","st_window_outside","창 앞에 서서"],["photo-1533975197976-d29f912001f4","Jr Korpa","cafe","st_window_sil","창가 분위기 컷"],["photo-1446511437394-36cdff3ae1b3","Tachina Lee","cafe","close","차분한 얼굴 클로즈업"],["photo-1653775545518-3679836a8933","Ronak Valobobhai","palace","st_frame_arch","열린 문 앞에서"],["photo-1478465726282-ddb11650c80b","Clarisse Meyer","picnic","full","꽃무늬 원피스 풀밭"],["photo-1534208167920-d40cea6f69ab","Kane Taylor","picnic","full","잔디밭 위 전신"],["photo-1786915862829-2378f08b7fb7","Helena Lopes","flower","half","초록 정원 반신"],["photo-1786915863108-8223cf9571f9","Helena Lopes","flower","half","정원 속 데님"],["photo-1786908432787-3d7747c0707d","Helena Lopes","flower","full","정원 길 전신"],["photo-1778109303764-8e0ae0f816ab","Noah Page","flower","profile","빨간 머리 옆모습"],["photo-1530651788726-1dbf58eeef1f","CONNOR BOTTS","night","st_night_neon_portrait","형광등 사이에 앉아"],["photo-1507856745667-48442b4e5da9","whereslugo","night","st_night_neon_portrait","네온 배경 인물"],["photo-1530021232320-687d8e3dba54","Max Andrey","night","st_neon_sign","네온에 기대기"],["photo-1512529920731-e8abaea917a5","Joshua Rawson-Harris","night","st_wkw_neon","네온 컬러 포즈"],["photo-1708616748538-bdd66d6a9e25","Tan Kaninthanond","night","st_neon_sign","네온사인 앞 전신"],["photo-1518456798519-f1422366bee6","Richard Jaimes","night","close","어둠 속 머리 넘기기"],["photo-1586670953252-b9d0c0bbead3","Johnny Wang","ootd","st_crouch_street","계단에 걸터앉기"],["photo-1514960919797-5ff58c52e5ba","Janko Ferlič","ootd","half","회색 벽 앞 반신"],["photo-1519692933481-e162a57d6721","Osman Rana","rain","st_umbrella_rain","빗속 우산 걷기"],["photo-1768897342682-a93e6fb93b89","Georgi Kalaydzhiev","rain","full","비 오는 횡단보도"],["photo-1501987808855-ac803c7bb45e","Gabriel","rain","st_umbrella_rain","우산 아래 한 컷"],["photo-1520699697851-3dc68aa3a474","Matteo Catanese","rain","st_umbrella_rain","우산 들고 멈춰 서기"],["photo-1518104593124-ac2e82a5eb9d","Joel Overbeck","rain","two","우산 속 입맞춤"],["photo-1680690913902-111b4607fef2","Shūto Yabuta","rain","st_umbrella_rain","빗속 우산 실루엣"],["photo-1621711112531-4298641df241","Misael Silvera","rain","half","우산 든 반신"],["photo-1594144497858-64c1b1d79f92","Naseem Buras","rain","full","젖은 길 위 원피스"],["photo-1706868934222-b0be7c86fb25","Sohan Shingade","rain","st_back_walk","빗길 뒷모습"],["photo-1484081064812-86e90e107fa8","freestocks","snow","close","눈 후~ 불기"],["photo-1764773965801-72c3935bc229","Hanna Lazar","snow","half","눈 숲에서 웃기"],["photo-1484021377774-82f0a0673843","Ren Duoyun","snow","half","파란 패딩 겨울 반신"],["photo-1768149712752-bf2aa65439e8","Andrey K","snow","close","눈 맞은 모자와 목도리"],["photo-1506682025334-be4f5a5ac8a1","Tony Ross","snow","half","회색 코트 겨울"],["photo-1511479120330-75dc151b216c","Tim Gouw","snow","full","두 팔 벌려 눈 맞기"],["photo-1768470039304-25fbe6691565","Max Ovcharenko","snow","st_back_view_vista","설원 뒷모습"],["photo-1513267135818-1218833da472","Joe Yates","snow","profile","눈 내리는 하늘 보기"],["photo-1485199692108-c3b5069de6a0","freestocks","snow","half","나무에 기대어"],["photo-1484399172022-72a90b12e3c1","freestocks","snow","close","털모자 클로즈업"],["photo-1610358802969-2b20b64947ef","Henry Ravenscroft","snow","full","눈 덮인 숲 전신"],["photo-1611367540722-9825e219be45","Олег Мороз","snow","full","니트 모자 설경"],["photo-1487412720507-e7ab37603c6f","freestocks","snow","half","목도리 미소"],["photo-1611386631747-567f084347aa","Daria Rom","snow","full","흑백 코트 눈길"],["photo-1609683028898-e21fc6a8b666","Laura D Vargas","snow","full","빨간 비니 포인트"],["photo-1483043012503-8a8849b4c949","Ben White","snow","close","눈 감고 겨울 느끼기"],["photo-1704799960305-eb9bc3fb0c63","Doriana Popa","snow","close","빨간 스웨터 핑크 모자"],["photo-1712669085636-7ceb31b23924","Alain Bonnardeaux","flower","full","벚꽃 나무 아래 전신"],["photo-1622285422722-b1b3eb36c728","Amy Tran","couple","two","벚꽃길 커플 산책"],["photo-1745387934856-0c53ee239cd4","Syadza Salsabyla","picnic","off","벚꽃 아래 피크닉"],["photo-1591969851586-adbbd4accf81","Jonathan Borba","sunset","st_couple_sunset_sil","노을 빛 속 포옹"],["photo-1786090746625-ee5f32bb9895","Bin Thieu","beach","st_walk_back_couple","갯바위 반영 커플"],["photo-1506014299253-3725319c0f69","Dương Hữu","couple","st_hands_close","맞잡은 두 손"],["photo-1783359059225-7794089174bc","Max Ovcharenko","beach","two","바닷바람 포옹"],["photo-1615966650071-855b15f29ad1","Vows on the Move","sunset","st_couple_sunset_sil","해변 노을 춤"],["photo-1541089404510-5c9a779841fc","Candice Picard","couple","two","꼭 안아주기"],["photo-1782786661309-9a5dc5a4240a","Alexander Mass","flower","two","들꽃밭 커플"],["photo-1781145861609-4c3dc42a9415","Alexander Mass","sunset","st_couple_sunset_sil","노을 하늘 포옹"],["photo-1781145859017-a68fd26a82a2","Alexander Mass","picnic","st_lie_grass","잔디에 나란히 눕기"],["photo-1617376431454-8195cf1fd668","Alba Rebecca","couple","two","흰 옷 커플 포옹"],["photo-1787839947919-f3651f829c35","First Designs","sunset","st_couple_sunset_sil","부두 위 노을"],["photo-1783816297548-372473ee9392","Alexander Mass","picnic","two","언덕 위 노을 데이트"],["photo-1559435578-231f6137aac5","Ethan Robertson","couple","two","번쩍 안아 올리기"],["photo-1555689070-2d15336749b6","Chermiti Mohamed","picnic","st_piggyback","들판에서 업어주기"],["photo-1764620454428-d97a3b8aaec4","Kyle Nieber","couple","two","가을 커플 미소"],["photo-1777838186978-0904ba1d59bc","Dominic Chasse","couple","two","나무 앞 포옹"],["photo-1571771826307-98d0d0999028","Giorgio Trovato","couple","st_forehead_touch","마주 보기"],["photo-1663579167845-c73285e3805b","lucas Favre","couple","two","함께 웃기"],["photo-1782786398546-03d0be91491f","Alexander Mass","flower","two","꽃밭 노을 포옹"],["photo-1619439822797-e0b6e7022373","Flávia Gava","couple","st_cheek_kiss","볼 뽀뽀"],["photo-1706565029539-a6dd5496ee30","Jonathan Borba","couple","two","나란히 미소"],["photo-1575390130709-7b5fee2919e4","René Ranisch","couple","st_hands_close","손 꼭 잡기"],["photo-1644446770253-5c6b45c38ba8","Good Faces","cafe","two","마주 앉은 테이블"],["photo-1758525225795-834d6b62a323","Vitaly Gariev","cafe","two","야외 카페 커피"],["photo-1604881990409-b9f246db39da","Priscilla Du Preez","cafe","st_hands_close","테이블 위 손깍지"],["photo-1559769732-3a943df124b0","Anastasia Sklyar","sunset","st_couple_sunset_sil","노을 아래 포옹"],["photo-1501472393568-6d98729ac121","ian dooley","couple","st_hands_close","오렌지빛 손잡기"],["photo-1512084747998-038941f49b84","Ayo Ogunseinde","beach","st_hair_flip","머리 휘날리기"],["photo-1503830232159-4b417691001e","Yoann Boyer","beach","half","물가 반신"],["photo-1601658912654-99c1c8ae7ae6","Bethany Beck","travel","close","파란 하늘 배경 얼굴"],["photo-1484342878342-14169ec7e3af","Maxx Miller","travel","half","하얀 건물과 파란 하늘"],["photo-1575287537810-71e87a2a7b59","Diogo Brandao","picnic","half","나무 옆 반신"],["photo-1535927853242-fa2bde74fb7f","Clay Banks","walk","st_look_back","강가에서 뒤돌아보기"],["photo-1501013344374-3cbf63baf107","Jurica Koletić","travel","st_back_view_vista","절벽 끝에 서서"],["photo-1551781186-406a4fc347c5","Camille Brodard","walk","close","긴 머리 클로즈업"],["photo-1592861956120-e524fc739696","Alex Haney","food","st_bite_hold","한입 먹는 순간"],["photo-1533777857889-4be7c70b33f7","Pablo Merchán Montes","food","off","포크 들고 기다리기"],["photo-1782174176617-89a1e0954e36","Anastase Maragos","food","off","바다 보며 저녁"],["photo-1568901839061-11e2837cd2b7","Louis Hansel","food","st_bite_hold","버거 한입"],["photo-1782174176598-2f039323f294","Anastase Maragos","food","half","와인 한 잔"],["photo-1599231091952-5274031ead92","Karsten Winegeart","food","st_bite_hold","웃으며 먹기"],["photo-1600832501609-0ba64370e7ff","Toni Koraza","food","half","식사하는 반신"],["photo-1573568533903-af2a285e9644","Helena Lopes","food","half","케이크 들고 미소"],["photo-1511226616573-0937ad7da1d8","Alexa Suter","picnic","st_picnic_top","과일과 샌드위치"],["photo-1619887806327-251c7a951dfc","pouriya kafaei","flower","st_bouquet_hold","꽃다발 들기"],["photo-1786365425603-6d7ef344b49e","Freddie Addery","flower","st_bouquet_hold","데이지 꽃다발"],["photo-1786365426182-b297d6814e95","Freddie Addery","flower","full","데이지 들판 전신"],["photo-1786365425643-2c0a4957904f","Freddie Addery","flower","half","하얀 데이지 속"],["photo-1606303162942-1f89ec2ba4ef","saeed karimi","flower","st_flower_face","꽃을 얼굴 옆에"],["photo-1690136813254-2834a1aef1a9","Anna Keibalo","flower","off","꽃밭에 앉아"],["photo-1724556295028-d9088ab84d34","Jane Thomson","flower","full","모자 쓰고 꽃밭"],["photo-1728626465371-41eb02435ba9","lo lindo","flower","full","빨간 원피스 꽃밭"],["photo-1554647168-351eb705f29c","Lucky Ali Khan","flower","st_flower_face","빨간 꽃 들고"],["photo-1696363580752-088eccbc68b8","Mehran Biabani","flower","full","노란 꽃밭 전신"],["photo-1640659234623-5448f914f208","Reed Geiger","travel","off","강가에 무릎 꿇고"],["photo-1602479185195-32f5cd203559","jet dela cruz","palace","st_back_walk","한복 입고 회랑 걷기"],["photo-1700580447235-454f48647952","Mos Sukjaroenkraisri","palace","two","한옥 골목 둘이 걷기"],["photo-1718958506421-a686b6ce3a64","Mos Sukjaroenkraisri","palace","st_back_walk","양산 들고 한옥길"],["photo-1540998263728-032f59903a86","Bundo Kim","palace","st_back_view_vista","고궁 안으로 걸어가기"],["photo-1670735411734-c9725326de3f","Roméo A.","palace","st_walk_back_couple","북촌 골목 커플"],["photo-1768295985394-a8ae29d8474b","Álvaro Bernal","palace","st_back_walk","한옥 골목 혼자 걷기"],["photo-1767977005045-94eb8d80b833","Tomasz Brengos","palace","full","한복 전신"],["photo-1703437876552-f054cd8e8b88","William Warby","palace","two","한복 친구 투샷"],["photo-1761500996989-30752a7f35ed","HsinKai Tai","palace","two","한복 입고 옹기종기"],["photo-1785656572930-7e900dd76065","Stefan Szankowski","palace","st_back_walk","궁궐 회랑 한복"],["photo-1785656572916-55e501e58574","Stefan Szankowski","palace","two","고궁 한복 투샷"],["photo-1506480932912-dbbe35e3e516","Johen Redman","palace","half","한복 반신"],["photo-1588676907230-020a495f4cc9","Anna Oliinyk","palace","st_frame_arch","나무 문 앞에서"],["photo-1728734720006-b0c018bfbdef","Paul Bill","palace","full","분홍 한복 거리"],["photo-1750273450611-2915c5dd79f4","Axel Heuillard","palace","full","한복 입고 길 건너기"],["photo-1723823836533-0deb9229c9f1","Sara Darcaj","palace","full","한옥 담장 앞 전신"],["photo-1765135605193-7f272bbf3474","nesrin saçma","museum","st_bench_view","벤치에 앉아 감상"],["photo-1606819717115-9159c900370b","Zalfa Imani","museum","full","그림 앞 전신"],["photo-1563000215-e31a8ddcb2d0","Pauline Loroy","museum","st_back_view_vista","그림 바라보는 뒷모습"],["photo-1779732733972-0dc12841179b","mia rauffer","museum","profile","액자 보는 옆모습"],["photo-1582555172866-f73bb12a2ab3","Klaudia Piaskowska","museum","st_crouch_street","전시장 바닥에 앉아"],["photo-1610045944237-b06313ab8cb7","Diogo Fagundes","museum","full","흰 원피스와 그림"],["photo-1572267148520-11f9b4b5f50a","Khamkéo","museum","st_bench_view","미술관 벤치"],["photo-1780328863518-59a2105192ac","Jimmy Liu","museum","full","오렌지 벽 지나가기"],["photo-1786719245177-939f5dc3da63","Oksana Demenko","cafe","half","유리잔 한 모금"],["photo-1758525225816-8dd1901ef6ec","Vitaly Gariev","cafe","st_laugh_cover","친구랑 깔깔 웃기"],["photo-1475552113915-6fcb52652ba2","Caleb George","cafe","close","컵 들고 한 모금"],["photo-1758525225676-329ddcedf78f","Vitaly Gariev","cafe","two","카페 수다 투샷"],["photo-1512767549576-fec05bcc5305","Parker Johnson","cafe","half","머그컵 두 손으로"],["photo-1536914561643-9e3a7a8d063d","Candice Picard","cafe","close","커피 마시는 순간"],["photo-1620248410823-9060cd5a5dcb","Zoe","cafe","half","니트에 머그컵"],["photo-1542033474370-d28774f3338d","Hunter Newton","cafe","close","안경 쓰고 커피"],["photo-1572443601568-66d5922c4fdd","Roland Hechanova","picnic","st_bench_view","벤치에 앉아 쉬기"],["photo-1650189544515-009faaf3e03a","Peter Heymans","picnic","st_bench_view","공원 벤치"],["photo-1621147101222-06f531a022ed","Chris Yang","picnic","two","친구와 벤치에"],["photo-1785420312934-050e59c20b60","Anjith Paul","sunset","st_bench_view","노을 벤치 둘이서"],["photo-1520404289458-7a859d711173","Adolfo Félix","ootd","st_crouch_street","흰 바닥에 앉아"],["photo-1659462940412-4594698782b1","Quentin Rogeret","walk","st_bench_view","거리 벤치에 앉아"],["photo-1549816381-3e3c889cd0b9","Fey Marin","picnic","st_lie_grass","잔디에 누워"],["photo-1564041545785-5ea88a4ff461","Airam Dato-on","picnic","two","나란히 앉은 친구"],["photo-1613757667693-0a62ae4f5e07","Mauro Lima","beach","full","부두 위 흰 옷"],["photo-1619226866902-91569146b62a","Mauro Lima","ootd","full","보도 위 여름 룩"],["photo-1634821557389-96888e725486","Mauro Lima","ootd","full","버스 정류장 앞"],["photo-1635303839191-e0aaf361778c","János Venczák","travel","half","기차 기다리며"],["photo-1548111396-b81fc028fe88","Junior Moran","travel","half","기차역 플랫폼"],["photo-1559677437-62c20d42dd27","Catalin Pop","fun","st_balloons","풍선 들고"],["photo-1542596594-649edbc13630","Brooke Cagle","fun","close","브이 하며 활짝"],["photo-1535295972055-1c762f4483e5","Ivana Cajina","fun","close","후드티 미소"],["photo-1457131760772-7017c6180f05","Edu Lauton","rain","half","갈색 우산"],["photo-1565271486383-ed5e2aa2f2fe","Anthony Tran","couple","st_cheek_kiss","커플 입맞춤"],["photo-1718122480621-7cb31b4e2fa3","Rydale Clothing","picnic","full","키 큰 풀밭에 서서"],["photo-1565134010705-4b2e03dc80a5","Oleg Ivanov","ootd","full","건물 앞 데님 룩"],["photo-1732706425339-2a84400a43fb","Rydale Clothing","beach","full","부두 위 모자"],["photo-1732706430833-c605baf02917","Rydale Clothing","walk","st_back_walk","모자 쓰고 오솔길"],["photo-1732706436124-bf7563276dbb","Rydale Clothing","travel","full","부두 따라 걷기"],["photo-1535521204257-30abc396f664","Casey Horner","travel","half","하얀 말과 함께"],["photo-1676374024811-40ad089d88c7","Rydale Clothing","travel","off","차 안에서 모자 쓰고"],["photo-1667116234107-1056ccef6319","Dmitry Ganin","picnic","full","흰 원피스 들판"]];
+const RXF=[];(function(){const PC=window.PhotoCore;if(!PC||!PC.addRef)return;REFX.forEach(([p,by,sc,base,t])=>{const id='rx_'+p.slice(6).replace('-','_');PC.addRef({id,base,name:t,rp:[p,by]});if(!PC.byId[id])return;const s=SC.find(x=>x.id===sc);if(s&&!s.g.includes(id))s.g.push(id);RXF.push({k:'r_'+id,id,sc,ph:p,t,tag:TAG[sc],d:SCD[sc]})})})();
+const XTRA=[['st_golden_backlight','sunset','trip',1],['st_walk_back_couple','couple','couple',0],['st_couple_long_shadow','couple','couple',1],['st_tiny_explorer','travel','trip',0],['st_cafe_hand','cafe','date',0],['st_plane_window','travel','trip',0],['st_puddle_reflect','rain','season',2],['st_snow_footprints','snow','season',0]];
+const FCH=[['all','추천'],['date','데이트'],['body','전신'],['trip','여행'],['night','야경'],['couple','커플'],['season','계절']];
+let FEED=[];
+function seasonBadge(sc){const m=new Date().getMonth()+1;if(['snow'].includes(sc)&&(m===12||m<=2))return'❄️ 제철';if(sc==='flower'&&(m===3||m===4))return'🌸 제철';if(sc==='rain'&&(m>=6&&m<=8))return'☔ 제철';if(sc==='sunset'&&(m>=9&&m<=11))return'🍂 제철';return''}
+function buildFeed(){const BY=window.PhotoCore.byId,R=window.REF_PHOTOS||{};
+  FEED=SC.map(s=>({k:'p_'+s.id,id:s.cover,sc:s.id,ph:s.ph[0],t:(BY[s.cover]||{}).name||s.name,tag:TAG[s.id],d:SCD[s.id]}))
+   .concat(XTRA.filter(([id])=>BY[id]&&R[BY[id].sid||id]).map(([id,sc,tag,d])=>({k:'x_'+id,id,sc,ph:R[BY[id].sid||id][0],t:BY[id].name,tag,d})));
+  const o=[0,16,1,17,2,4,18,3,19,5,6,20,7,8,21,9,10,22,11,12,23,13,14,15];FEED=o.filter(i=>FEED[i]).map(i=>FEED[i]).concat(FEED.filter((_,i)=>!o.includes(i)));
+  const G={};RXF.forEach(f=>(G[f.sc]=G[f.sc]||[]).push(f));const K=Object.keys(G);let mix=[];for(let i=0;mix.length<RXF.length;i++)K.forEach(k=>{if(G[k][i])mix.push(G[k][i])});FEED=FEED.concat(mix)}
+let fcat='all',fq='',pick=false,picked=new Set();
+function feedCard(f){const s=SC.find(x=>x.id===f.sc),b=seasonBadge(f.sc),inPlan=planHas(f.id);
+  return`<div class="it${picked.has(f.k)?' sel':''}" data-f="${f.k}"><div class="it-ph"><img src="${PH(f.ph,400,f.k.charCodeAt(2)%3?560:480)}" alt="" loading="lazy" data-fb="${f.id}">${b?`<span class="bd">${b}</span>`:''}
+   ${pick?`<span class="pk">${picked.has(f.k)?A.I('check'):''}</span>`:`<button class="ff" data-go="${f.k}" aria-label="따라 찍기">${A.I('camera')}</button><button class="fa${inPlan?' on':''}" data-add="${f.k}" aria-label="샷리스트에 담기">${A.I(inPlan?'check':'list')}</button>`}</div>
+   <b>${f.t}</b><small>${s?s.name:''} · ${DIFF[f.d]}</small></div>`}
+function paintFeed(){const el=document.getElementById('feed');if(!el)return;const q=fq.trim();
+  const L=FEED.filter(f=>(fcat==='all'||f.tag===fcat)&&(!q||(f.t+(SC.find(x=>x.id===f.sc)||{}).name).includes(q)));
+  el.innerHTML=L.length?L.map(feedCard).join(''):'<p class="empty">찾는 사진이 없어요. 다른 말로 찾아보세요.</p>';
+  el.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});
+  document.getElementById('fch').innerHTML=FCH.map(([k,n])=>`<button class="${fcat===k?'on':''}" data-c="${k}">${n}</button>`).join('');
+  const pb=document.getElementById('pickBar');if(pb){pb.classList.toggle('hidden',!pick);pb.querySelector('b').textContent=`${picked.size}장 골랐어요`}}
+function goShoot(f,extra){const s=SC.find(x=>x.id===f.sc);A.openCam(Object.assign({ids:[f.id,...s.g.filter(i=>i!==f.id)],first:f.id,title:f.t,ments:s.m,tips:s.t,tab:'p_'+s.id},extra||{}))}
+
+/* ---------- F. 데이트 샷리스트 ---------- */
+const PK='ddong:plan';
+const lp=()=>{try{return JSON.parse(localStorage.getItem(PK)||'null')}catch(e){return null}},spn=v=>{try{localStorage.setItem(PK,JSON.stringify(v))}catch(e){}};
+const allShots=p=>p?p.stops.flatMap(s=>s.shots):[];
+function planHas(id){return allShots(lp()).some(x=>x.id===id)}
+function mkStop(scId){const s=SC.find(x=>x.id===scId),BY=window.PhotoCore.byId;return{sc:scId,shots:[s.cover,...s.g.filter(i=>i!==s.cover&&BY[i])].slice(0,3).map(id=>({id,t:BY[id].name}))}}
+function addShot(id,her){let p=lp();if(!p)p={date:today(),stops:[]};if(allShots(p).some(x=>x.id===id))return false;
+  let st=p.stops.find(x=>x.sc==='saved');if(!st){st={sc:'saved',shots:[]};p.stops.push(st)}const BY=window.PhotoCore.byId;st.shots.push({id,t:(BY[id]||{}).name||'',her:her?1:0});spn(p);return true}
+let planSel=[];
+function paintPlan(){const el=document.getElementById('plan');if(!el)return;const p=lp();
+  if(!p||!p.stops.length){el.innerHTML=`<div class="pl-h"><small>${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}</small><h1>오늘 데이트 코스를<br>순서대로 골라 주세요</h1><p>코스마다 꼭 남길 사진 3장씩 준비해 드려요</p></div>
+    <div class="pl-pick">${SC.map(s=>{const n=planSel.indexOf(s.id);return`<button data-ps="${s.id}" class="${n>=0?'on':''}"><img src="${PH(s.ph[0],160,160)}" alt="" data-fb="${s.cover}">${n>=0?`<i>${n+1}</i>`:''}<span>${s.name}</span></button>`}).join('')}</div>
+    <button class="btn pri wide pl-mk" id="plMk" ${planSel.length?'':'disabled'}>${planSel.length?`코스 ${planSel.length}곳으로 샷리스트 만들기`:'장소를 하나 이상 골라 주세요'}</button>
+    <button class="pl-her" id="plHer">${A.I('heart')}그녀에게 찍고 싶은 사진 고르게 하기</button>`;
+    el.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});return}
+  const sh=allShots(p),ok=sh.filter(x=>x.ok).length,T=sh.length,nx=sh.find(x=>!x.ok),R=25,Lc=2*Math.PI*R,hers=sh.filter(x=>x.her).length;
+  el.innerHTML=`<div class="pl-h"><small>${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})} 데이트</small><h1>오늘 꼭 남길<br>사진 ${T}장</h1></div>
+   <div class="pl-prog"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${R}" fill="none" stroke="#3a3344" stroke-width="7"/><circle cx="30" cy="30" r="${R}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Lc}" stroke-dashoffset="${Lc*(1-ok/Math.max(T,1))}" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${ok}/${T}</text></svg><div><b>${ok===T?'오늘 사진 다 찍었어요!':ok?'잘하고 있어요!':'시작해 볼까요?'}</b><p>${nx?'다음: '+nx.t:'그녀에게 보여주고 고르게 하세요'}</p></div></div>
+   ${hers?`<div class="pl-req">${A.I('heart','fill')}<span><b>그녀가 고른 사진 ${hers}장</b>이 들어 있어요</span></div>`:''}
+   ${p.stops.map((st,i)=>{const s=SC.find(x=>x.id===st.sc);return`<div class="pl-st"><div class="pl-sh"><span class="n">${i+1}</span><b>${s?s.name:'담아둔 사진'}</b><small>${st.shots.filter(x=>x.ok).length}/${st.shots.length}</small></div>
+     <div class="pl-shots">${st.shots.map(x=>`<button class="pl-s${x.ok?' ok':''}${x.her?' her':''}" data-shot="${x.id}"><img data-id="${x.id}" data-plain="1" alt=""><span>${x.t}</span><i class="ck" data-tg="${x.id}">${A.I('check')}</i></button>`).join('')}<button class="pl-add" data-goadd="1">${A.I('list')}피드에서<br>더 담기</button></div></div>`}).join('')}
+   <div class="pl-tools"><button id="plHer">${A.I('heart')}그녀에게 고르게 하기</button><button id="plPaste">${A.I('chat')}받은 사진 넣기</button><button id="plNew">${A.I('flip')}새 코스</button></div>
+   <button class="btn pri wide pl-go" id="plGo">${A.I('camera')}${nx?'다음 사진 찍으러 가기':'처음부터 다시 찍기'}</button>`;
+  el.querySelectorAll('img[data-id]').forEach(im=>A.io.observe(im))}
+function sharePick(){const u=location.origin+location.pathname+'?pick=1';const t='우리 데이트 때 찍고 싶은 사진 골라줘! 고르고 보내기 누르면 돼';
+  if(navigator.share)navigator.share({title:'오잘찍',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 그녀에게 보내 주세요')}}
+function takeHer(str){const m=(str||'').match(/her=([\w,.-]+)/);if(!m){A.toast('그녀가 보낸 링크를 붙여 넣어 주세요');return}
+  const ks=m[1].split(','),BY=window.PhotoCore.byId;let n=0;ks.forEach(k=>{const f=FEED.find(x=>x.k===k);const id=f?f.id:k;if(BY[id]&&addShot(id,1))n++});
+  paintPlan();paintFeed();A.showV('plan');A.toast(n?`그녀가 고른 사진 ${n}장을 담았어요`:'이미 다 담겨 있어요')}
+
+window.APP_CONFIG={
+  id:'namchin',name:'오잘찍',filePrefix:'ddongson',burst:6,photoAnalyze:false,tabsHome:true,sceneRec:true,bigView:true,
+  theme:{bg:'#F4F3F6',card:'#FFFFFF',ink:'#1B1622',sub:'#6F6979',line:'#E4E1E8',accent:'#F5B400',accentInk:'#1B1622',cam:'#0E0C12'},
+  logo:'<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fff" stroke="#E5E5EA" stroke-width="2"/><g stroke="#C7C7CC" stroke-width="2.4"><path d="M38 20V80M62 20V80M20 38H80M20 62H80"/></g><g fill="none" stroke="#1C1C1E" stroke-width="5" stroke-linecap="round"><path d="M18 30V18H30M70 18H82V30M82 70V82H70M30 82H18V70"/></g><path d="M0 6 C-1 5 -8 0.5 -8 -4.2 C-8 -7.4 -5.6 -9.5 -3.2 -9.5 C-1.6 -9.5 -0.5 -8.6 0 -7.5 C0.5 -8.6 1.6 -9.5 3.2 -9.5 C5.6 -9.5 8 -7.4 8 -4.2 C8 0.5 1 5 0 6Z" fill="#FF375F" transform="translate(62 38.5) scale(1.35)"/></svg>',
+  cats:['people','couple','travel','portrait','night','film','master','street','food'],
+  filter:it=>!['basic','land','sport','pet'].includes(it.cat),
+  galleryTitle:'구도 전체',searchPH:'카페, 노을, 전신, 커플…',
+  startPool:()=>({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영'}),
+  camTabs:SC.map(s=>({k:'p_'+s.id,n:s.name,ic:s.icon,ids:s.g,img:PH(s.ph[0],120,120)})),
+  todayLooks:['kodak_portra','fuji_cneg','kodak_gold','teal_orange'],
+  tabs:[['home','home','피드'],['plan','list','샷리스트'],['cam','camera',''],['school','book','수업'],['edit','image','보정']],
+  homeHTML:I=>`<div class="fd-h"><p class="dh-k"><span id="hLv">똥손</span>님, 오늘은 어떤 사진?</p>
+   <label class="fd-s">${I('search')}<input id="fq" type="search" placeholder="카페, 노을, 전신, 커플…" autocomplete="off"></label><div class="fd-ch" id="fch"></div></div>
+   <div id="myg" class="mygw"></div>
+   <button class="fd-plan hidden" id="fdPlan"></button>
+   <div class="feed" id="feed"></div>
+   <div class="pickbar hidden" id="pickBar"><b></b><button class="btn pri" id="pkSend">${I('heart')}이 사진들 찍어달라고 보내기</button></div>
+   <p class="foot">사진: Unsplash 작가들의 사진이에요. 설명 그림은 앱에서 직접 그렸어요.</p>`,
+  views:{plan:I=>`<div id="plan"></div>`,
+   school:I=>`<section class="lvc" id="lvc"></section>
+   <div class="sech"><h2 class="sec">오늘의 미션</h2><span class="secsub">하나 찍을 때마다 금손에 가까워져요</span></div><div class="mis" id="mis"></div>
+   <div class="sch-h"><h2 class="sec">남친 사진학원</h2><span class="secsub" id="lesP"></span></div><p class="secsub">왼쪽은 흔히 찍는 사진, 오른쪽은 그녀가 원하는 사진이에요. 다 읽고 ‘알겠어요’를 누르면 점수가 올라가요.</p><div class="les" id="les"></div>
+   <div class="sch-h"><h2 class="sec">찍기 전 체크리스트</h2><span class="secsub" id="ckD"></span></div><p class="secsub">30초면 사진이 달라져요. 다 체크하면 +30점</p><div id="ck"></div>
+   <h2 class="sec">말문 막힐 때 멘트</h2><p class="secsub">카메라에서도 화면 위에 띄워 줘요</p><div class="ments" id="ments"></div>
+   <h2 class="sec">설정</h2><label class="ck"><input type="checkbox" id="optCam"><div><b>앱을 켜면 바로 카메라</b><small>켜자마자 카메라가 열리고, 아래 칩으로 장소를 바꿔요. 끄면 피드부터 보여줘요</small></div></label>`},
+  poseDefault:2,
+  defaultMents:['편하게 나 보고 웃어줘','방금 그 표정 좋았어, 한 번 더!','딴 데 보다가 천천히 돌아봐','하나 둘 셋 말고, 그냥 얘기하면서 찍을게'],
+  reviewTip:'그녀에게 보여주고 고르게 하면 점수가 올라가요.',
+  helpTitle:'오잘찍 사용법',
+  help:'<b>1. 피드</b> — 예쁜 사진을 구경하다가 📸를 누르면 똑같이 따라 찍는 화면이 열려요. 목록 버튼을 누르면 샷리스트에 담겨요.<br><br><b>2. 샷리스트</b> — 데이트 코스를 고르면 코스마다 꼭 남길 사진을 정해 줘요. 찍으면 저절로 체크돼요. 그녀에게 링크를 보내 찍고 싶은 사진을 고르게 할 수도 있어요.<br><br><b>3. 카메라</b> — 아래 장소 칩으로 바로 바꿔요. 선이 초록색이 되면 찍으세요. 한 번에 6장 연사돼요.<br><br><b>4. 수업</b> — 남자들이 자주 하는 실수, 체크리스트, 멘트, 손 등급과 미션.<br><br><b>5. 보정</b> — 색감, 자르기, 지우기, 배경 흐림.',
+  onShot(sess,active){bump(d=>{d.shots++;if(sess&&sess.mission){const t=today();d.mis[t]=d.mis[t]||[];if(!d.mis[t].includes(sess.mission)){d.mis[t].push(sess.mission);setTimeout(()=>A.toast('미션 완료! +20점'),900)}}});
+    const p=lp();if(p){const x=allShots(p).find(s=>s.id===active&&!s.ok);if(x){x.ok=1;spn(p);paintPlan();const sh=allShots(p);setTimeout(()=>A.toast(`샷리스트 체크! ${sh.filter(s=>s.ok).length}/${sh.length}`),1500)}}},
+  onSave(n){bump(d=>{d.saved+=n})},
+  onCamTab(k){if(!k.startsWith('p_'))return;const s=SC.find(x=>'p_'+x.id===k);if(!s)return;A.setMents(s.m);placeSheet(s)},
+  homeInit(api){A=api;buildFeed();const q=new URLSearchParams(location.search);pick=q.get('pick')==='1';if(pick)document.body.classList.add('picking');
+    paintFeed();
+    document.getElementById('fch').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fcat=b.dataset.c;paintFeed()}};
+    document.getElementById('fq').oninput=e=>{fq=e.target.value;paintFeed()};
+    document.getElementById('feed').onclick=e=>{const it=e.target.closest('[data-f]');if(!it)return;const f=FEED.find(x=>x.k===it.dataset.f);
+      if(pick){picked.has(f.k)?picked.delete(f.k):picked.add(f.k);paintFeed();return}
+      if(e.target.closest('[data-add]')){if(planHas(f.id)){A.toast('이미 샷리스트에 있어요');return}addShot(f.id);paintFeed();paintPlan();paintFdPlan();A.toast('샷리스트에 담았어요');return}
+      goShoot(f)};
+    document.getElementById('pkSend').onclick=()=>{if(!picked.size){A.toast('찍고 싶은 사진을 눌러서 골라 주세요');return}const u=location.origin+location.pathname+'?her='+[...picked].join(',');const t=`이 사진들 찍어줘! (${picked.size}장)`;
+      if(navigator.share)navigator.share({title:'오잘찍',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(t+' '+u)}catch(e){}A.toast('링크를 복사했어요. 남자친구에게 보내 주세요')}};
+    if(q.get('her'))setTimeout(()=>takeHer(location.search),600);
+    const plan=document.getElementById('plan');
+    plan.onclick=e=>{const t=e.target;
+      const ps=t.closest('[data-ps]');if(ps){const id=ps.dataset.ps,n=planSel.indexOf(id);n>=0?planSel.splice(n,1):planSel.push(id);paintPlan();return}
+      if(t.closest('#plMk')){const old=lp(),saved=old&&old.stops.find(x=>x.sc==='saved');spn({date:today(),stops:planSel.map(mkStop).concat(saved?[saved]:[])});planSel=[];paintPlan();paintFdPlan();return}
+      if(t.closest('#plHer')){sharePick();return}
+      if(t.closest('#plPaste')){const v=prompt('그녀가 보낸 링크를 붙여 넣어 주세요','');if(v)takeHer(v);return}
+      if(t.closest('#plNew')){if(confirm('지금 샷리스트를 지우고 새 코스를 만들까요?')){spn(null);paintPlan();paintFdPlan()}return}
+      if(t.closest('[data-goadd]')){A.showV('home');return}
+      const tg=t.closest('[data-tg]');if(tg){const p=lp(),x=allShots(p).find(s=>s.id===tg.dataset.tg);x.ok=x.ok?0:1;spn(p);paintPlan();paintFdPlan();return}
+      const sh=t.closest('[data-shot]'),go=t.closest('#plGo');if(sh||go){const p=lp(),L=allShots(p),rest=L.filter(x=>!x.ok).map(x=>x.id),ids=rest.length?rest:L.map(x=>x.id),first=sh?sh.dataset.shot:ids[0];
+        api.openCam({ids:[first,...ids.filter(i=>i!==first)],first,title:'샷리스트',ments:SC[0].m,tab:'rec',plan:1})}};
+    paintPlan();paintFdPlan();document.getElementById('fdPlan').onclick=()=>api.showV('plan');
+    buildSchool();paintHome();
+    let oc=true;try{oc=localStorage.getItem('ddong:cam')!=='0'}catch(e){}const ocEl=document.getElementById('optCam');ocEl.checked=oc;ocEl.onchange=()=>{try{localStorage.setItem('ddong:cam',ocEl.checked?'1':'0')}catch(e){}A.toast(ocEl.checked?'다음부터 켜면 바로 카메라가 열려요':'다음부터 피드부터 보여줘요')};
+    const d=ld();if(pick){setTimeout(()=>api.openSheet('찍고 싶은 사진을 골라 주세요',`<div class="wel"><p>남자친구가 보낸 링크예요 💌</p><ol><li>마음에 드는 사진을 <b>눌러서 골라요</b></li><li>아래 <b>보내기</b>를 누르면 그대로 찍어 줄 거예요</li></ol></div>`,`<button class="btn pri wide" id="welOk">고르러 가기</button>`),400);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=api.closeSheet},600)}
+    else if(!d.seen){d.seen=1;sv(d);setTimeout(()=>api.openSheet('오잘찍에 오신 걸 환영해요',`<div class="wel"><p>여자친구·아내 사진, 이제 혼나지 말아요.</p><ol><li><b>피드</b>에서 찍고 싶은 사진을 고르면 똑같이 따라 찍게 도와줘요</li><li><b>샷리스트</b>로 데이트 코스마다 남길 사진을 미리 정해요</li><li><b>카메라</b> 선이 초록색이 되면 그때 찍기</li></ol></div>`,`<button class="btn pri wide" id="welOk">시작하기</button>`),500);setTimeout(()=>{const b=document.getElementById('welOk');if(b)b.onclick=()=>{api.closeSheet();if(oc)setTimeout(openD,350)}},700)}
+    else if(oc&&!q.get('her'))setTimeout(openD,250)}
+};
+/* 카메라에서 장소를 누르면: 피드처럼 사진으로 골라서 바로 찍기 */
+function placeSheet(s){const BY=window.PhotoCore.byId,ids=[s.cover,...s.g.filter(i=>i!==s.cover)].filter(i=>BY[i]),R=window.REF_PHOTOS||{};
+  const card=(id,i)=>{const it=BY[id],rp=it.rp||R[it.sid||it.id],src=i===0?PH(s.ph[0],400,540):rp?PH(rp[0],400,500):A.thumbURL(id,1);
+    return`<button class="it pc" data-pc="${id}"><div class="it-ph"><img src="${src}" alt="" data-fb="${id}">${i===0?'<span class="bd">대표 사진</span>':''}<span class="ff">${A.I('camera')}</span></div><b>${it.name}</b><small>${(it.phone||'').replace(/\s*\(.*\)/,'')||DIFF[SCD[s.id]||0]}</small></button>`};
+  A.openSheet(s.name+' 구도 '+ids.length+'가지',`<p class="pc-sub">찍고 싶은 사진을 누르면 그 구도로 바로 바뀌어요</p><div class="feed pcf">${ids.map(card).join('')}</div>
+    <div class="say pc-say"><b>이렇게 말해보세요</b>${s.m.map(m=>'“'+m+'”').join('<br>')}</div>`,'',{dark:true});
+  const sb=document.getElementById('shB');sb.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});
+  sb.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;A.closeSheet();setTimeout(()=>A.pickComp(b.dataset.pc),250)}}
+function openD(){const p=lp(),rest=allShots(p).filter(x=>!x.ok);if(rest.length){const ids=rest.map(x=>x.id);A.openCam({ids,first:ids[0],title:'샷리스트',ments:SC[0].m,tab:'rec',plan:1});return}A.openCam({ids:['full','half','off','close','profile','portrait','travel','two'],auto:true,title:'바로 촬영',ments:SC[1].m,tab:'rec'})}
+function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;const p=lp(),sh=allShots(p);if(!sh.length){b.classList.add('hidden');return}const ok=sh.filter(x=>x.ok).length,nx=sh.find(x=>!x.ok);
+  b.classList.remove('hidden');b.innerHTML=`<span class="fp-n">${ok}/${sh.length}</span><span class="fp-t"><b>오늘 샷리스트</b><small>${nx?'다음: '+nx.t:'다 찍었어요!'}</small></span>${A.I('next')}`}
+})();
+</script>
+<script src="p/fill.js?v=20261214c"></script><script src="p/edit.js?v=20261214c"></script>
+<script src="p/outlines.js?v=20261214c"></script><script src="p/myguide.js?v=20261214c"></script>
+<script src="p/app.js?v=20261214c"></script>
+</body>
+</html>
