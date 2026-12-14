@@ -231,6 +231,7 @@ window.APP_CONFIG={
   tabs:[['home','home','피드'],['plan','list','샷리스트'],['cam','camera',''],['school','book','수업'],['edit','image','보정']],
   homeHTML:I=>`<div class="fd-h"><p class="dh-k"><span id="hLv">똥손</span>님, 오늘은 어떤 사진?</p>
    <label class="fd-s">${I('search')}<input id="fq" type="search" placeholder="카페, 노을, 전신, 커플…" autocomplete="off"></label><div class="fd-ch" id="fch"></div></div>
+   <div id="myg" class="mygw"></div>
    <button class="fd-plan hidden" id="fdPlan"></button>
    <div class="feed" id="feed"></div>
    <div class="pickbar hidden" id="pickBar"><b></b><button class="btn pri" id="pkSend">${I('heart')}이 사진들 찍어달라고 보내기</button></div>
@@ -294,7 +295,7 @@ function paintFdPlan(){const b=document.getElementById('fdPlan');if(!b)return;co
 })();
 </script>
 <script src="../photo/fill.js?v=20261214b"></script><script src="../photo/edit.js?v=20261214b"></script>
-<script src="../photo/outlines.js?v=20261214b"></script>
+<script src="../photo/outlines.js?v=20261214b"></script><script src="../photo/myguide.js?v=20261214b"></script>
 <script src="../photo/app.js?v=20261214b"></script>
 </body>
 </html>

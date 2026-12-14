@@ -13,6 +13,7 @@ const P={
  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
  spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
  bolt:'<path d="M13 3L5.5 13.5H12l-1 7.5L18.5 10.5H12z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
  pose:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M8 21l4-8 4 8M6 10l6-1 6 1" stroke-dasharray="2 1.6"/>',
  swap:'<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/>',
  level:'<path d="M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4.5"/>',
@@ -282,7 +283,7 @@ $('#cFlip').onclick=()=>{S.facing=S.facing==='environment'?'user':'environment';
 /* 포즈 가이드: 예시 사진 속 사람 윤곽선(미리 뽑아 둔 outlines.js)을 카메라에 그대로 겹친다.
    poseOn 켜고 끄기 · poseImg 반투명 예시 사진도 같이 보기 */
 let poseOn=LS.get('poseOn',C.poseDefault?true:false),poseImg=LS.get('poseImg',true),poseFlip=false;
-function poseRef(){const it=BY[active];const p=it&&PC.photoOf(it);if(!p)return null;const m=/photo-\d+-[0-9a-f]+/.exec(p.img.src);return{p,pid:m&&m[0],poly:(window.POSE_OUTLINES||{})[m&&m[0]]}}
+function poseRef(){const it=BY[active];const p=it&&PC.photoOf(it);if(!p)return null;if(it.my)return{p,pid:it.id,poly:it.poly};const m=/photo-\d+-[0-9a-f]+/.exec(p.img.src);return{p,pid:m&&m[0],poly:(window.POSE_OUTLINES||{})[m&&m[0]]}}
 function drawPose(c,W,H,col){const r=poseRef();if(!r||!r.p.ok)return false;const im=r.p.img,iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,H/ih),dw=iw*k,dh=ih*k,ox=(W-dw)/2,oy=(H-dh)/2;
   c.save();if(poseFlip){c.translate(W,0);c.scale(-1,1)}
   if(poseImg||!r.poly){c.globalAlpha=r.poly?.28:.42;c.drawImage(im,ox,oy,dw,dh);c.globalAlpha=1}
@@ -299,20 +300,20 @@ $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.cre
 
 /* 가이드 띠 */
 let stab='rec',scn=null,scnN=0,recIds=[];
-function stripIds(){if(!C.sceneRec)return pool;if(stab==='rec')return recIds.length?recIds:pool;if(stab==='fav'){const {f,u}=myCompIds();return[...f,...u]}{const ct=C.camTabs&&C.camTabs.find(t=>t.k===stab);if(ct)return ct.ids.filter(i=>BY[i])}return ITEMS.filter(i=>i.cat===stab).map(i=>i.id)}
-function renderChips(){const el=$('#cchips');if(!el)return;el.innerHTML=[['rec','추천','spark'],['fav','즐겨찾기','heart'],...(C.camTabs?C.camTabs.map(t=>[t.k,t.n,t.ic,t.img]):CATS.map(k=>[k,PC.cats[k],CATI[k]||'grid']))].map(([k,n,ic,img])=>`<button class="cc${img?' ph':''}${stab===k?' on':''}" data-s="${k}">${img?`<img src="${img}" alt="">`:I(ic)}${n}</button>`).join('');
+function stripIds(){if(!C.sceneRec)return pool;if(stab==='rec')return recIds.length?recIds:pool;if(stab==='fav'){const {f,u}=myCompIds();return[...f,...u]}if(stab==='my')return MG?MG.ids().filter(i=>BY[i]):[];{const ct=C.camTabs&&C.camTabs.find(t=>t.k===stab);if(ct)return ct.ids.filter(i=>BY[i])}return ITEMS.filter(i=>i.cat===stab).map(i=>i.id)}
+function renderChips(){const el=$('#cchips');if(!el)return;el.innerHTML=[['rec','추천','spark'],...(MG?[['my','내 가이드','user']]:[]),['fav','즐겨찾기','heart'],...(C.camTabs?C.camTabs.map(t=>[t.k,t.n,t.ic,t.img]):CATS.map(k=>[k,PC.cats[k],CATI[k]||'grid']))].map(([k,n,ic,img])=>`<button class="cc${img?' ph':''}${stab===k?' on':''}" data-s="${k}">${img?`<img src="${img}" alt="">`:I(ic)}${n}</button>`).join('');
   const on=el.querySelector('.on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
 $('#cchips')&&($('#cchips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;if(k==='rec'&&stab==='rec'){turnAuto(true)}stab=k;renderChips();renderStrip();$('#cstrip').scrollLeft=0;navigator.vibrate&&navigator.vibrate(6);try{C.onCamTab&&C.onCamTab(k)}catch(e){console.error(e)}});
 function turnAuto(on){if(!autoPool.length){auto=false;return}auto=on;if(auto&&feat)rankNow(true);renderToggles();renderActive();renderStrip();toast(auto?'장면에 맞는 구도를 자동으로 골라요':'자동 추천을 껐어요')}
-function renderStrip(){const ids=stripIds();const head=C.sceneRec&&stab==='rec'?`<button class="gth auto${auto?' on':''}" data-auto="1"><span class="t">${I('spark')}<small>지금 장면<br><b id="scnL">${scn?scn.label:'읽는 중'}</b></small></span><span>자동 추천</span></button>`:'';
-  $('#cstrip').innerHTML=head+(ids.length?ids.map(id=>`<button class="gth${id===active&&!(auto&&stab==='rec'&&C.sceneRec&&false)?' on':''}" data-g="${id}"><span class="t"><img data-id="${id}" alt="">${BY[id].auto&&C.sceneRec?'':`<i class="ref">${I('image')}</i>`}</span><span>${BY[id].name}</span></button>`).join(''):`<div class="gempty">${stab==='fav'?'♡ 누른 구도가 여기 모여요':'구도가 없어요'}</div>`)+`<button class="gth" data-more="1"><span class="t">${I('grid')}</span><span>전체</span></button>`;
+function renderStrip(){const ids=stripIds();const head=stab==='my'?`<button class="gth" data-addmy="1"><span class="t">${I('plus')}</span><span>사진 추가</span></button>`:C.sceneRec&&stab==='rec'?`<button class="gth auto${auto?' on':''}" data-auto="1"><span class="t">${I('spark')}<small>지금 장면<br><b id="scnL">${scn?scn.label:'읽는 중'}</b></small></span><span>자동 추천</span></button>`:'';
+  $('#cstrip').innerHTML=head+(ids.length?ids.map(id=>`<button class="gth${id===active&&!(auto&&stab==='rec'&&C.sceneRec&&false)?' on':''}" data-g="${id}"><span class="t"><img data-id="${id}" alt="">${BY[id].auto&&C.sceneRec?'':`<i class="ref">${I('image')}</i>`}</span><span>${BY[id].name}</span></button>`).join(''):`<div class="gempty">${stab==='fav'?'♡ 누른 구도가 여기 모여요':stab==='my'?'그녀가 보낸 사진을 넣어 두면 그대로 따라 찍어요':'구도가 없어요'}</div>`)+`<button class="gth" data-more="1"><span class="t">${I('grid')}</span><span>전체</span></button>`;
   $$('#cstrip img[data-id]').forEach(i=>io.observe(i));const on=$('#cstrip .gth.on[data-g]');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
-$('#cstrip').onclick=e=>{if(e.target.closest('[data-more]')){openPicker();return}if(e.target.closest('[data-auto]')){turnAuto(!auto);return}const b=e.target.closest('[data-g]');if(b){setActive(b.dataset.g,true);navigator.vibrate&&navigator.vibrate(6)}};
+$('#cstrip').onclick=e=>{if(e.target.closest('[data-addmy]')){addMy();return}if(e.target.closest('[data-more]')){openPicker();return}if(e.target.closest('[data-auto]')){turnAuto(!auto);return}const b=e.target.closest('[data-g]');if(b){setActive(b.dataset.g,true);navigator.vibrate&&navigator.vibrate(6)}};
 /* 화면 좌우로 밀어 다음 구도 */
 (function(){let x0=null,y0=0;view.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   view.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;
     const ids=stripIds();if(!ids.length)return;let i=ids.indexOf(active);i=i<0?0:(i+(dx<0?1:-1)+ids.length)%ids.length;setActive(ids[i],true);toast(BY[ids[i]].name)},{passive:true})})();
-function setActive(id,manual){if(!BY[id])return;if(!C.sceneRec&&!pool.includes(id)){pool.unshift(id);renderStrip()}if(manual&&auto){auto=false;renderToggles();const a=$('#cstrip [data-auto]');a&&a.classList.remove('on')}active=id;$$('#cstrip .gth[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===id));renderActive();
+function setActive(id,manual){if(!BY[id])return;if(!C.sceneRec&&!pool.includes(id)){pool.unshift(id);renderStrip()}if(manual&&auto){auto=false;renderToggles();const a=$('#cstrip [data-auto]');a&&a.classList.remove('on')}if(BY[id].my&&!poseOn){poseOn=true;LS.set('poseOn',true);renderToggles()}active=id;$$('#cstrip .gth[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===id));renderActive();
   const el=$(`#cstrip [data-g="${id}"]`);el&&el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
 function renderActive(){const it=BY[active];const cf=$('#cFav');if(cf){const on=favs.has(active);cf.innerHTML=I('heart',on?'fill':'');cf.classList.toggle('fav',on)}$('#cName').textContent=it?it.name:'';$('#cAuto').classList.toggle('hidden',!auto);$('#bPhone').innerHTML=I('phone')+(it&&it.phone||'자유');
   const m=(ments&&ments.length?ments:(it&&it.ments&&it.ments.length?it.ments:(C.defaultMents||[])));$('#sayCam').classList.toggle('hidden',!m.length||C.showMents===false);if(m.length)$('#sayT').textContent='“'+m[mi%m.length]+'”'}
@@ -374,10 +375,10 @@ $('#cLast').onclick=()=>{shots.length?showShots():$('#file').click()};
 const NATIVE=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.savePhoto;
 function saveFiles(files){if(NATIVE){Promise.all(files.map(f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}))).then(urls=>{urls.forEach(u=>NATIVE.postMessage(u));toast(files.length>1?`사진첩에 ${files.length}장 저장했어요`:'사진첩에 저장했어요');try{C.onSave&&C.onSave(files.length)}catch(e){}});return}try{C.onSave&&C.onSave(files.length)}catch(e){}try{if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files}).catch(()=>{})}catch(e){}files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});toast('저장했어요')}
 function showShots(){const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-'),files=shots.map((b,i)=>new File([b],`${C.filePrefix||'photo'}-${ts}-${i+1}.jpg`,{type:'image/jpeg'}));
-  openSheet(shots.length>1?`찍은 사진 ${shots.length}장`:'찍은 사진',`<div class="shots">${shots.map((b,i)=>`<figure><img id="sh${i}" alt="찍은 사진 ${i+1}">${LK&&origs[i]?`<button class="lk" data-e="${i}">${I('palette')}편집</button>`:''}<button data-s="${i}">${I('download')}저장</button></figure>`).join('')}</div><p class="note">${NATIVE?'저장을 누르면 사진첩에 바로 들어가요.':'아이폰은 저장을 누른 뒤 아래 메뉴에서 ‘이미지 저장’을 고르면 사진첩에 들어가요. 안드로이드는 갤러리에 바로 저장돼요.'}${C.reviewTip?'<br>'+C.reviewTip:''}</p>`,
+  openSheet(shots.length>1?`찍은 사진 ${shots.length}장`:'찍은 사진',`<div class="shots">${shots.map((b,i)=>`<figure><img id="sh${i}" alt="찍은 사진 ${i+1}">${LK&&origs[i]?`<button class="lk" data-e="${i}">${I('palette')}편집</button>`:''}${MG?`<button class="gd" data-gd="${i}">${I('user')}가이드로</button>`:''}<button data-s="${i}">${I('download')}저장</button></figure>`).join('')}</div><p class="note">${NATIVE?'저장을 누르면 사진첩에 바로 들어가요.':'아이폰은 저장을 누른 뒤 아래 메뉴에서 ‘이미지 저장’을 고르면 사진첩에 들어가요. 안드로이드는 갤러리에 바로 저장돼요.'}${C.reviewTip?'<br>'+C.reviewTip:''}</p>`,
    `<button class="btn pri wide" id="saveAll">${I('download')}${shots.length>1?'전부 사진첩에 저장':'사진첩에 저장'}</button>`,{dark:true});
   shots.forEach((b,i)=>{const fr=new FileReader();fr.onload=()=>{const im=$('#sh'+i);if(im)im.src=fr.result};fr.readAsDataURL(b)});
-  $('#shB').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){openEditor(+ed.dataset.e);return}const b=e.target.closest('[data-s]');if(b)saveFiles([files[+b.dataset.s]])};$('#saveAll').onclick=()=>saveFiles(files)}
+  $('#shB').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){openEditor(+ed.dataset.e);return}const gd=e.target.closest('[data-gd]');if(gd){gd.disabled=true;MG.add([shots[+gd.dataset.gd]]).then(r=>{toast(r.length?'내 가이드에 저장했어요. 카메라 ‘내 가이드’에서 다시 따라 찍을 수 있어요':'저장하지 못했어요');gd.textContent='저장됨'});return}const b=e.target.closest('[data-s]');if(b)saveFiles([files[+b.dataset.s]])};$('#saveAll').onclick=()=>saveFiles(files)}
 
 /* ---------- 색감 ---------- */
 function adjPanel(el,A,onCh){el.innerHTML=LOOKS.ADJ_UI.map(([k,n,mn,mx])=>`<label class="adr"><span>${n}</span><input type="range" min="${mn*100}" max="${mx*100}" value="${Math.round((A[k]||0)*100)}" data-k="${k}"><i>${Math.round((A[k]||0)*100)}</i></label>`).join('')+`<button class="cc adreset" data-reset="1">${I('flip')}초기화</button>`;
@@ -408,6 +409,23 @@ function openEditor(i,tool){const o=origs[i];if(!o)return;if(!window.PhotoEditor
   PhotoEditor.init({I,toast,LOOKS,PC,lookChips,lookThumbs,adjPanel,lookCtx});hideSheetSilently();
   PhotoEditor.open({blob:o.b,look:o.look,str:o.str,adj:o.adj,tool,onCancel:()=>showShots(),onSave:(blob,base,st)=>{shots[i]=blob;origs[i]={b:base,look:st.look,str:st.str,adj:st.adj};toast('편집을 저장했어요');showShots()}})}
 function Renderer2(cv){return new LOOKS.Renderer(cv)}
-window.APP={setMents:m=>{if(!m||!m.length)return;ments=m;mi=0;const t=$('#sayT');t&&(t.textContent=m[0])},pickComp:id=>{if(!BY[id])return;if(!pool.includes(id))pool.unshift(id);setActive(id,true);const b=$(`#cstrip [data-g="${id}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest'})},openSheet,closeSheet,openCam,openDetail,I,toast,BY,showV,thumbURL,io,LS,favs,toggleFav,openEditor:(f,tool)=>{shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)},pickPhoto:tool=>{const inp=$('#file2');inp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)};inp.click()}};
+/* ---------- 내 가이드 ---------- */
+const MG=window.MyGuide||null;
+function pickFiles(){return new Promise(res=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.style.display='none';document.body.appendChild(inp);inp.onchange=()=>{const f=[...inp.files];inp.remove();res(f)};inp.click()})}
+async function addMy(after){if(!MG)return;const f=await pickFiles();if(!f.length)return;toast(f.length>1?`사진 ${f.length}장에서 포즈 윤곽선을 뽑는 중…`:'포즈 윤곽선을 뽑는 중…');
+  const r=await MG.add(f);if(!r.length){toast('사진을 넣지 못했어요. 다시 해 주세요');return}const noLine=r.filter(x=>!x.poly).length;
+  toast(noLine===r.length?'저장했어요. 사람을 찾지 못해 예시 사진만 겹쳐 보여요':noLine?`${r.length}장 저장했어요. ${noLine}장은 사람을 못 찾아 사진만 겹쳐요`:`${r.length}장 저장했어요. 윤곽선에 맞춰 찍어 보세요`);
+  if(after)after(r);else if(!$('#cam').classList.contains('hidden')){stab='my';renderChips();renderStrip();setActive(r[r.length-1].id,true)}}
+function openMy(id){const ids=MG.ids().filter(i=>BY[i]);if(!ids.length)return;openCam({ids,first:id||ids[0],title:'내 가이드',tab:'my'})}
+let myDel=null;
+function renderMyRow(){const el=$('#myg');if(!el||!MG)return;const L=MG.list();
+  el.innerHTML=`<div class="sech"><h2 class="sec">내 가이드</h2><span class="secsub">그녀가 “이렇게 찍어줘” 하고 보낸 사진, 내 인생샷을 넣어 두면 구도·포즈를 그대로 따라 찍어요</span></div>
+   <div class="myg"><button class="mya" data-myadd="1">${I('plus')}<span>사진 추가</span></button>${L.map(r=>`<div class="myi"><button class="myt" data-myo="${r.id}"><img src="${r.url}" alt="${r.name}">${r.poly?'':'<em>사진만</em>'}</button><button class="myx${myDel===r.id?' on':''}" data-myx="${r.id}" aria-label="삭제">${myDel===r.id?'삭제':I('close')}</button></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('#myg [data-myadd],#myg [data-myo],#myg [data-myx]');if(!t)return;
+  if(t.dataset.myadd!=null){addMy(r=>openMy(r[r.length-1].id));return}
+  if(t.dataset.myo){myDel=null;openMy(t.dataset.myo);return}
+  if(t.dataset.myx){const id=t.dataset.myx;if(myDel===id){myDel=null;MG.remove(id).then(()=>toast('가이드를 지웠어요'))}else{myDel=id;renderMyRow()}}});
+if(MG)MG.on(()=>{renderMyRow();if(!$('#cam').classList.contains('hidden')&&stab==='my')renderStrip()});
+window.APP={openMy,addMy,renderMyRow,setMents:m=>{if(!m||!m.length)return;ments=m;mi=0;const t=$('#sayT');t&&(t.textContent=m[0])},pickComp:id=>{if(!BY[id])return;if(!pool.includes(id))pool.unshift(id);setActive(id,true);const b=$(`#cstrip [data-g="${id}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest'})},openSheet,closeSheet,openCam,openDetail,I,toast,BY,showV,thumbURL,io,LS,favs,toggleFav,openEditor:(f,tool)=>{shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)},pickPhoto:tool=>{const inp=$('#file2');inp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)};inp.click()}};
 try{C.homeInit&&C.homeInit(window.APP)}catch(e){console.error(e)}
 })();

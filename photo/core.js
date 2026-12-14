@@ -146,7 +146,7 @@ const CATS=Object.assign({basic:'기본 구도',portrait:'인물 구도'},window
 /* 실사 사진 */
 const RP=window.REF_PHOTOS||{},PIMG={},PWAIT=new Set();let onPhoto=null;
 function photoOf(it){if(!it)return null;const r=it.rp||RP[it.sid||it.id];if(!r)return null;let p=PIMG[r[0]];if(!p){p=PIMG[r[0]]={img:new Image(),ok:false,by:r[1],ids:new Set()};p.img.crossOrigin='anonymous';
-  p.img.onload=()=>{p.ok=true;p.ids.forEach(i=>onPhoto&&onPhoto(i))};p.img.src='https://images.unsplash.com/'+r[0]+'?w=720&h=960&fit=crop&crop=entropy&q=72&auto=format'}p.ids.add(it.id);return p}
+  p.img.onload=()=>{p.ok=true;p.ids.forEach(i=>onPhoto&&onPhoto(i))};p.img.src=it.myUrl||('https://images.unsplash.com/'+r[0]+'?w=720&h=960&fit=crop&crop=entropy&q=72&auto=format')}p.ids.add(it.id);return p}
 function drawThumb(id,c,w,h,opt={}){let it=BY[id];if(!it)return;if(it.base&&(opt.illust||!(photoOf(it)||{}).ok)){id=it.base;it=BY[id];if(!it)return}c.save();
   const ph=opt.illust?null:photoOf(it);if(ph&&ph.ok){const im=ph.img,k=Math.max(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,(w-im.naturalWidth*k)/2,(h-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);c.restore();return}
   if(it.kind==='style'){PHOTO_STYLES.drawScene(it.sid,c,w,h);if(opt.guide!==false)PHOTO_STYLES.drawGuide(it.sid,c,w,h,{lw:2,sample:1,color:opt.color})}
@@ -252,6 +252,7 @@ function recommend(sc,ema,n=12){if(!sc)return[];const out=[],seen=new Set(),push
     let h=0;for(const c of i.id)h=(h*31+c.charCodeAt(0))%997;return[i.id,s+h/997*.8]}).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]);
   st.slice(0,n).forEach(x=>push(x[0]));sc.basic.forEach(push);return out.slice(0,n+3)}
 /* 같은 구도 가이드에 다른 실사 예시를 붙인 레퍼런스: {id,base,name,rp:[사진id,작가]} */
+function removeItem(id){const i=ITEMS.findIndex(x=>x.id===id);if(i>=0)ITEMS.splice(i,1);const it=BY[id];if(it&&it.rp)delete PIMG[it.rp[0]];delete BY[id]}
 function addRef(r){const b=BY[r.base];if(!b||BY[r.id])return;const it=Object.assign({},b,{id:r.id,base:r.base,name:r.name||b.name,rp:r.rp,auto:0});ITEMS.push(it);BY[r.id]=it}
-window.PhotoCore={photoOf,addRef,setOnPhoto:f=>{onPhoto=f},scene,recommend,SCN,items:ITEMS,byId:BY,cats:CATS,drawThumb,drawOverlay,analyze,getCrop,score,hint,follow,pLayout,PT};
+window.PhotoCore={photoOf,addRef,removeItem,setOnPhoto:f=>{onPhoto=f},scene,recommend,SCN,items:ITEMS,byId:BY,cats:CATS,drawThumb,drawOverlay,analyze,getCrop,score,hint,follow,pLayout,PT};
 })();
