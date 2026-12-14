@@ -171,7 +171,7 @@ body.cine #lcol,body.photo #lcol,body.diving #lcol,body.dino #lcol{display:none}
 <script src="sim_x.js"></script>
 <script>
 (function(){
-const REGION=(()=>{try{return localStorage.getItem('nnneco_region')||'kr'}catch(e){return'kr'}})();const AUR=REGION==='au';const XR=['af','am','po','sa','ga','hi','mg','mn','bo','ys','cr'].includes(REGION);const A=Art,W=W3,SM=AUR?SimAU:XR?SimX:Sim;const $=s=>document.querySelector(s);
+const REGION=(()=>{try{return localStorage.getItem('nnneco_region')||'kr'}catch(e){return'kr'}})();const AUR=REGION==='au';const XR=['af','am','po','sa','ga','hi','mg','mn','bo','ys','cr','bd'].includes(REGION);const A=Art,W=W3,SM=AUR?SimAU:XR?SimX:Sim;const $=s=>document.querySelector(s);
 const KEY=REGION==='kr'?'nnneco_save':'nnneco_save_'+REGION;let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==1)S=SM.newState();
 try{const pf=JSON.parse(localStorage.getItem('nnneco_profile')||'null');if(pf)for(const k of['coins','xp','items','look','stamps'])if(pf[k]!=null)S[k]=pf[k]}catch(e){}S.popf=S.popf||{};S.cnt=S.cnt||{};
 let speed=1,muted=false;try{muted=localStorage.getItem('nnneco_mute')==='1'}catch(e){}
@@ -968,7 +968,7 @@ function opening(){const steps=[];if(awayInfo&&SM.ORDER.some(sp=>S.found[sp]))st
 let tickInit=0;function openTick(dt,t){tickInit+=dt;if(!juiceInit&&tickInit>3)juiceInit=1;coinWatch();bornWatch(dt);urgTick(dt);unlTick(dt);guestTick(dt,t)}
 /* ================= 넓은 섬: 섬 친구·식물·낚시·지도·지역 도장 ================= */
 const WD=window.WILD;S.wild=S.wild||{found:{},facts:{}};S.flora=S.flora||{found:{},facts:{}};S.fishd=S.fishd||{found:{},n:0};S.regDone=S.regDone||{};
-Object.assign(TRAVEL,{mtn:[1,-33],flat:[44,8],paddy:[-1.5,29.5],val:[-37,-3],bamboo:[-40,-14]});
+Object.assign(TRAVEL,{mtn:[1,-33],flat:[44,8],paddy:[-1.5,29.5],val:[-37,-3],bamboo:[-40,-14]});if(REGION==='bd')Object.assign(TRAVEL,{mtn:[2.4,-20.6],val:[-24,-13],paddy:[0,30],flat:[30,-6]});
 Object.assign(HABN,{mtn:WD.RN.mtn,flat:WD.RN.flat,paddy:WD.RN.paddy,val:WD.RN.val});
 const REGS=AUR?['home','mtn','val','paddy','flat']:['home','mtn','val','paddy','flat'];
 const REM=WD.REM||{home:'🏕️',mtn:AUR?'🪨':'⛰️',val:'🏞️',paddy:AUR?'🌾':'🌾',flat:AUR?'🌿':'🦀',bamboo:'🎋'};
@@ -1080,7 +1080,7 @@ const LOCS=[['kr','camp','🏕️ 캠프',0],['kr','paddy','🌾 남쪽 논·들
  ['am','camp','🏕️ 캠프',4],['am','paddy','🌳 열대우림',4],['am','mtn','⛰️ 안개 고원',4],['am','val','🛶 아마존 강',4],['am','flat','🌊 강 하구 습지',4],
  ['po','camp','🏕️ 기지',5],['po','mtn','🦊 북극 툰드라',5],['po','paddy','❄️ 설원',5],['po','val','🏔️ 빙하 골짜기',5],['po','flat','🐧 남극 해안',5]];
 const CTRY=[['kr','🇰🇷','대한민국',0],['au','🇦🇺','호주',2],...Object.entries(window.XMETA).map(([c,m])=>[c,m.flag,m.name,m.rank])];
-for(const [c,m] of Object.entries(window.XMETA))if(!LOCS.some(l=>l[0]===c))for(const k of ['camp','paddy','mtn','val','flat'])LOCS.push([c,k,k==='camp'?'🏕️ '+(m.RN.home||'캠프'):m.REM[k]+' '+m.RN[k],m.rank]);
+for(const [c,m] of Object.entries(window.XMETA))if(!LOCS.some(l=>l[0]===c))for(const k of ['camp','paddy','mtn','val','flat'])if(!(c==='bd'&&k==='flat'))LOCS.push([c,k,k==='camp'?'🏕️ '+(m.RN.home||'캠프'):m.REM[k]+' '+m.RN[k],m.rank]);
 const curC=REGION;
 function locMin(c,k){const l=LOCS.find(x=>x[0]===c&&x[1]===k);return l?l[3]:0}
 function locOK(c,k){return rankI()>=locMin(c,k)||(c===curC&&k==='camp')}
@@ -1429,6 +1429,66 @@ function ambTick(dt,t,v){if(amb.seas!==v.season)ambBuild(v.season);const P=W.pla
 
 
 {const lc=document.createElement('div');lc.id='lcol';document.body.appendChild(lc);lc.appendChild($('#alerts'));lc.appendChild($('#owl'))}
+
+/* ==== 백두산 챕터: 도착 → 오르기 → 공부 → 퀴즈 → 복원 → 전설 → 역사 → 도장 ==== */
+if(REGION==='bd'){const BD=W.BD,LC=BD.C;S.bd=S.bd||{};const B0=S.bd;
+ W.camS.tpitch=.58;
+ const near=(x,z,r)=>Math.hypot(W.player.p.x-x,W.player.p.z-z)<r;
+ const MK=[4.2,-19.2],BOMB=BD.bomb||[-3.6,-10.5];
+ /* 복원할 짓밟힌 꽃밭 */
+ const RS=[[-3.5,10],[5,13],[-6,18],[6,21],[1,25]];const rsV=[];
+ function rsBuild(){for(const r of rsV)r.g.parent&&r.g.parent.remove(r.g);rsV.length=0;RS.forEach(([x,z],i)=>{const g=new THREE.Group();const done=(B0.rs||[]).includes(i);
+   if(done){const cols=['#f2d038','#ffffff','#a07ae0','#ec7aa8'];for(let k=0;k<14;k++){const a=k*2.4,r=.3+(k%5)*.22;const f=FX.P.S(cols[k%4],Math.cos(a)*r,.16,Math.sin(a)*r,.11);g.add(f)}g.add(FX.P.S('#5aa84a',0,.03,0,1.3,.04,1.3))}
+   else{g.add(FX.P.S('#8a6a4a',0,.02,0,1.3,.04,1.1));for(let k=0;k<6;k++){const a=k*1.1;const t=FX.P.Cy('#a89a70',.02,.02,.25,Math.cos(a)*.6,.1,Math.sin(a)*.5);t.rotation.z=.9;g.add(t)}const sp=fxSpark();sp.position.y=1;g.add(sp);g.userData.sp=sp}
+   g.position.set(x,H(x,z),z);W.add(g);noShadow(g);rsV.push({i,x,z,g,done})})}
+ /* 전설 단서 */
+ const gx=LC[0]+Math.cos(BD.ga)*(BD.LR+2.2),gz=LC[1]+Math.sin(BD.ga)*(BD.LR+2.2);
+ const CLUE=[{x:gx,z:gz,t:'🌊 이상한 물결',d:'바람도 없는데 천지 물가에 커다란 물결이 밀려와요. 물속에서 무언가 커다란 것이 지나간 걸까요?'},
+   {x:MK[0]-2.2,z:MK[1]-1.2,t:'👣 커다란 자국',d:'눈이 녹은 진흙에 처음 보는 커다란 자국이 남아 있어요. 사람 발자국보다 훨씬 커요!'},
+   {x:LC[0]+Math.cos(-1.15)*(BD.RR-.6),z:LC[1]+Math.sin(-1.15)*(BD.RR-.6),t:'📓 기상대 관측 일지',d:'“새벽에 호수 가운데에서 검은 등이 여러 개 줄지어 떠올랐다가 사라짐.” 기상대 아저씨의 오래된 기록이에요.'}];
+ const clV=[];function clBuild(){for(const c of clV)c.g.parent&&c.g.parent.remove(c.g);clV.length=0;if(!B0.quiz||B0.quiz<3||(B0.rs||[]).length<5)return;CLUE.forEach((c,i)=>{if((B0.cl||[]).includes(i))return;const g=new THREE.Group();const sp=fxSpark();sp.scale.setScalar(1.8);sp.position.y=1.2;g.add(sp);const ring=FX.P.S('#ffd23a',0,.03,0,.9,.02,.9);ring.material=fxMat('#ffd23a',.45);g.add(ring);g.position.set(c.x,H(c.x,c.z),c.z);W.add(g);noShadow(g);clV.push({i,g,sp,...c})})}
+ /* 임무 목록 */
+ const bdA=WD0().animals.map(o=>o.id);const seen=()=>bdA.filter(id=>S.wild.found[id]).length;const q0=QUESTS[0];
+ QUESTS.splice(0,QUESTS.length,q0,
+  {t:'🥾 나무 계단으로 천지까지 오르기',h:'캠프 북쪽 나무 계단을 따라 꼭대기 <b>천지 표지석</b>까지 올라가요',n:1,p:()=>B0.top?1:0,at:()=>[MK[0],H(MK[0],MK[1]),MK[1]+1.2,1.2]},
+  {t:'📖 백두산 친구 5종 관찰하기',h:'호랑이·산양·우는토끼처럼 백두산에 사는 친구를 눌러 관찰해요. 겁 많은 친구는 🔭 멀리서!',n:5,p:seen,at:()=>null},
+  {t:'📝 부엉 박사의 백두산 퀴즈',h:'임무를 누르면 퀴즈가 나와요',n:3,p:()=>B0.quiz||0,at:()=>null,go:()=>bdQuiz()},
+  {t:'🌼 짓밟힌 고산 화원 5곳 살리기',h:'등산로 밖으로 다니면 작은 꽃들이 밟혀 죽어요. 반짝이는 맨땅을 눌러 꽃씨를 심어요',n:5,p:()=>(B0.rs||[]).length,at:()=>{const r=rsV.find(r=>!r.done);return r?[r.x,H(r.x,r.z),r.z,1]:null}},
+  {t:'🧹 등산로 쓰레기 8개 줍기',h:'관광객이 버린 쓰레기를 주워요. 물가와 계곡에 많아요',n:8,p:()=>Math.max(0,(S.trash||0)-(B0.tr0||0)),at:()=>null},
+  {t:'🗝️ 천지 괴물의 단서 3개 찾기',h:'반짝이는 노란 동그라미를 찾아가요. 물가·표지석 옆·기상대에 있어요',n:3,p:()=>(B0.cl||[]).length,at:()=>{const c=clV[0];return c?[c.x,H(c.x,c.z),c.z,1.4]:null}},
+  {t:'📷 천지 괴물 사진 찍기',h:'꼭대기에서 천지를 지켜보다가 물속 검은 그림자가 보이면 <b>📷 사진</b>으로 찍어요',n:1,p:()=>B0.mon?1:0,at:()=>[MK[0],H(MK[0],MK[1]),MK[1]+1.2,1.2]},
+  {t:'🏛️ 946년 대폭발의 흔적 보기',h:'계단 옆 커다란 하얀 바위(화산탄)에 가 봐요',n:1,p:()=>B0.hist?1:0,at:()=>[BOMB[0]+2.4,H(BOMB[0]+2.4,BOMB[1]+1),BOMB[1]+1,1]},
+  {t:'🎖️ 생태 여권에 백두산 도장 받기',h:'임무를 눌러 도장을 받아요',n:1,p:()=>B0.stamp?1:0,at:()=>null,go:()=>bdStamp()});
+ if(S.q.i>=QUESTS.length)S.q.i=QUESTS.length-1;
+ {const _qc=$('#quest').onclick;$('#quest').onclick=ev=>{const q=curQ();if(q.go){SFX.tap();q.go();return}_qc(ev)}}
+ /* 퀴즈 */
+ const QZ=[['천지는 어떻게 생긴 호수일까요?',['화산이 터진 큰 구덩이에 물이 고였어요','사람들이 땅을 파서 만든 저수지예요','바닷물이 산 위로 올라왔어요'],0,'맞아요! 화산이 크게 터지고 무너진 자리(칼데라)에 빗물과 눈 녹은 물이 고여서 천지가 됐어요.'],
+  ['‘백두산’이라는 이름은 무슨 뜻일까요?',['백 개의 봉우리가 있는 산','하얀 머리 산','백 년 된 산'],1,'맞아요! 하얀 돌(부석)과 눈 때문에 꼭대기가 늘 하얗게 보여서 ‘흰 머리 산’이에요.'],
+  ['높은 산의 꽃들은 왜 키가 작고 땅에 붙어 자랄까요?',['물이 싫어서','세찬 바람과 추위를 피하려고','햇빛을 피하려고'],1,'맞아요! 꼭대기는 바람이 아주 세고 추워서, 땅에 바짝 붙어야 살아남을 수 있어요.']];
+ function bdQuiz(){const i=B0.quiz||0;if(i>=3){toast('퀴즈를 모두 맞혔어요! 🎉',2);return}const [q,ops,ans,why]=QZ[i];const B=$('#cardB');
+  B.innerHTML=`<h2>📝 백두산 퀴즈 ${i+1}/3</h2><div class="fact" style="font-size:19px">${q}</div><div id="qzL" style="display:grid;gap:8px"></div>`;const L=B.querySelector('#qzL');
+  ops.forEach((o,k)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='background:#fff8e8;color:var(--ink);box-shadow:0 3px 0 #0002;text-align:left';b.textContent=o;b.onclick=()=>{if(k===ans){B0.quiz=i+1;S.coins+=20;addXP(15);save();SFX.found();B.innerHTML=`<h2>⭕ 정답!</h2><div class="fact">${why}</div><div class="row"><button class="btn">${i<2?'다음 문제':'좋아요'}</button></div>`;B.querySelector('.btn').onclick=()=>{closeModal('#cardM');if(i<2)setTimeout(bdQuiz,250);else clBuild()}}else{tone(220,.15,'triangle',.05);b.style.opacity=.45;b.disabled=true;owlSay('🤔 다시 생각해 봐! 틀려도 괜찮아',3)}};L.appendChild(b)});openModal('#cardM')}
+ function bdStamp(){if(B0.stamp)return;B0.stamp=1;S.stamps=S.stamps||{};S.stamps.bd=1;S.coins+=300;addXP(200);save();const B=$('#cardB');
+  B.innerHTML=`<h2>🎖️ 백두산 탐험 완료!</h2><div style="margin:8px auto;width:150px;height:150px;border-radius:50%;border:6px double #d9343a;color:#d9343a;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);font-family:var(--hand);font-weight:700"><div style="font-size:44px">🌋</div><div style="font-size:22px">백두산</div><div style="font-size:13px">생태 구조대</div></div><div class="fact">천지에 오르고, 고산 화원을 살리고, 전설의 비밀까지 풀었어요! 생태 여권에 첫 도장이 찍혔어요.</div><div class="sub">🍃 +300 · 다음 탐험지가 기다려요</div><div class="row"><button class="btn">야호!</button></div>`;B.querySelector('.btn').onclick=()=>closeModal('#cardM');openModal('#cardM');ding(8)}
+ function card(h,html,btn,cb){const B=$('#cardB');B.innerHTML=`<h2>${h}</h2>${html}<div class="row"><button class="btn">${btn||'좋아요'}</button></div>`;B.querySelector('.btn').onclick=()=>{closeModal('#cardM');cb&&cb()};openModal('#cardM')}
+ /* 사진: 괴물 */
+ {const _ps=photoShoot;photoShoot=function(){const M=W.bdFx&&W.bdFx.mon;const g=M&&M.on?M.g.position:null;_ps();if(g&&!B0.mon&&Math.hypot(W.player.p.x-g.x,W.player.p.z-g.z)<45){B0.mon=1;M.on=0;M.g.visible=false;save();qQueue.push(()=>{closeModal('#cardM');card('📷 찍었다! 천지 괴물의 정체는…','<div class="fact" style="text-align:center;font-size:54px">🐟</div><div class="fact">사진을 크게 보니 검은 등들은 <b>아주 커다란 산천어 무리</b>였어요! 차갑고 맑은 천지에서 오래 살아 몸집이 커진 물고기들이 줄지어 헤엄치면, 멀리서는 커다란 괴물처럼 보였던 거예요.</div><div class="sub">전설은 이렇게 진짜 자연에서 시작되기도 해요 · 🍃 +80</div>','신기해요!',()=>{S.coins+=80;addXP(60)})})}}}
+ /* 첫 도착: 천지 한 바퀴 */
+ let introT=0;function bdIntro(){B0.intro=1;save();document.body.classList.add('cine');const cap=$('#cineCap');if(cap){cap.innerHTML='<b style="font-size:28px">백두산 천지</b><br>한반도에서 가장 높은 산 · 구름보다 높은 호수';cap.style.opacity=1}W.focus([LC[0],BD.LV+4,LC[1],78]);W.camS.tpitch=.62;introT=8;tone(392,.4,'sine',.04);tone(523,.5,'sine',.04,0,.4);tone(784,.8,'sine',.035,0,.9)}
+ rsBuild();clBuild();
+ {const _wt=wildTick;wildTick=function(dt,t){_wt(dt,t);
+   if(!B0.intro&&!document.querySelector('.modal.show')&&openDone&&!cineOn)bdIntro();
+   if(introT>0){introT-=dt;W.camS.tyaw+=dt*.55;if(introT<=0){W.focus(null);W.camS.tpitch=.58;document.body.classList.remove('cine');const cap=$('#cineCap');if(cap){cap.style.opacity=0}}return}
+   const q=curQ();if(document.querySelector('.modal.show'))return;
+   if(!B0.top&&near(MK[0],MK[1]+1,3.2)){B0.top=1;B0.tr0=S.trash||0;save();card('⛰️ 천지에 올랐어요!','<div class="fact">발아래로 짙푸른 <b>천지</b>가 펼쳐져요. 둘레가 14km나 되고, 가장 깊은 곳은 384m나 돼요. 겨울에는 꽁꽁 얼어붙어요.</div><div class="sub">주위를 둘러싼 뾰족한 봉우리들이 화산이 터진 구덩이의 가장자리예요</div>')}
+   for(const r of rsV){if(r.g.userData.sp){r.g.userData.sp.rotation.y+=dt*2}}
+   for(const c of clV){c.sp.rotation.y+=dt*2;c.sp.position.y=1.2+Math.sin(t*3)*.15;if(near(c.x,c.z,2.3)){B0.cl=B0.cl||[];B0.cl.push(c.i);c.g.parent&&c.g.parent.remove(c.g);clV.splice(clV.indexOf(c),1);S.coins+=25;addXP(15);save();ding(4);card('🗝️ 단서 발견! '+c.t,`<div class="fact">${c.d}</div><div class="sub">단서 ${B0.cl.length}/3</div>`,'좋아요',()=>{if(B0.cl.length>=3&&W.bdFx){W.bdFx.mon.on=1;W.bdFx.mon.g.visible=true;owlSay('🐉 천지에 검은 그림자가 나타났대! 꼭대기에서 📷 사진으로 찍어 봐!',8)}});break}}
+   if(B0.cl&&B0.cl.length>=3&&!B0.mon&&W.bdFx&&!W.bdFx.mon.on){W.bdFx.mon.on=1;W.bdFx.mon.g.visible=true}
+   if(!B0.hist&&near(BOMB[0]+1.6,BOMB[1]+.6,3.4)){B0.hist=1;S.coins+=40;addXP(30);save();card('🏛️ 946년 대폭발의 흔적','<div class="fact">이 하얀 바위는 화산이 터질 때 하늘로 솟구쳤다 떨어진 <b>화산탄</b>이에요. 약 1,000년 전(946년) 백두산은 지구 역사에서도 손꼽히는 큰 폭발을 일으켰어요. 그때 날아간 화산재가 바다 건너 일본까지 쌓였대요.</div><div class="sub">구멍이 숭숭 뚫린 하얀 돌 ‘부석’은 물에 뜰 만큼 가벼워요</div>')}
+ }}
+ {const _pick=pickAt;pickAt=function(sx,sy){for(const r of rsV){if(r.done)continue;const p=W.screenOf(r.x,H(r.x,r.z)+.3,r.z);if(p.vis&&Math.hypot(p.x-sx,p.y-sy)<50)return{kind:'bdrs',r}}return _pick(sx,sy)};
+  const _act=act;act=function(h){if(h&&h.kind==='bdrs'){const r=h.r;W.walkTo(r.x,r.z,1.1,()=>{if(r.done)return;W.inspect(1.2);B0.rs=B0.rs||[];B0.rs.push(r.i);S.coins+=20;addXP(12);save();rsBuild();const s2=W.screenOf(r.x,H(r.x,r.z)+.5,r.z);if(s2.vis)hearts(s2.x,s2.y,8,'🌼');SFX.found();toast(`🌼 꽃밭이 살아났어요! (${B0.rs.length}/5)`,2);if(B0.rs.length>=5){clBuild();qQueue.push(()=>card('🌼 고산 화원이 되살아났어요!','<div class="fact">백두산 꼭대기의 꽃들은 여름이 아주 짧아서 한 번 밟히면 다시 자라는 데 몇 년이 걸려요. 그래서 등산로로만 다니는 게 꽃을 지키는 방법이에요!</div>'))}});return}return _act(h)}}
+}
 window.__eco={photoEnter,photoShoot,photoExit,trV,resV,resStart,PH:()=>PH,colV,VPS,campPlace,sleepStart,trailSpawn,trail:()=>trail,camp:()=>camp,wildV,floraV,dexCard,spawnGuest,guestFound,guest:()=>guest,uwV:()=>uwV,uwObserve:v=>uwObserve(v),S,SM,W,act,observeEnt,placeInfo,views,pickAt,setSpeed:v=>speed=v};
 })();
 </script>

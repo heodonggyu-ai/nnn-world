@@ -2,7 +2,7 @@
 (function(){
 const REG=(()=>{try{return localStorage.getItem('nnneco_region')||'kr'}catch(e){return'kr'}})();
 const DAY_SEC=300;
-const SEASONS={af:['건기','건기','우기','우기'],am:['우기','우기','건기','건기'],po:['겨울','겨울','여름','여름'],sa:['서늘한 철','서늘한 철','더운 철','더운 철'],ga:['따뜻한 철','따뜻한 철','서늘한 철','서늘한 철'],hi:['봄','여름','가을','겨울'],mg:['건기','건기','우기','우기'],mn:['봄','여름','가을','겨울'],bo:['우기','우기','건기','건기'],ys:['봄','여름','가을','겨울'],cr:['우기','우기','건기','건기']};
+const SEASONS={bd:['봄','여름','가을','겨울'],af:['건기','건기','우기','우기'],am:['우기','우기','건기','건기'],po:['겨울','겨울','여름','여름'],sa:['서늘한 철','서늘한 철','더운 철','더운 철'],ga:['따뜻한 철','따뜻한 철','서늘한 철','서늘한 철'],hi:['봄','여름','가을','겨울'],mg:['건기','건기','우기','우기'],mn:['봄','여름','가을','겨울'],bo:['우기','우기','건기','건기'],ys:['봄','여름','가을','겨울'],cr:['우기','우기','건기','건기']};
 const SEASON=SEASONS[REG]||['봄','여름','가을','겨울'];
 const FACTS={},SPEC={},ORDER=[];
 function newState(){return{v:1,region:REG,day:6,tod:.1,coins:60,leaf:40,water:60,grass:40,snails:0,plants:[0,0,0,0],flowers:[0,0,0,0,0,0],log:0,ground:0,store:0,ents:[],facts:{},seen:{},found:{},stamps:[],weather:{d:-1,a:-1,b:-1},last:Date.now(),nid:1,intro:1,daily:2,cool:{leaf:0,water:0,grass:0},stats:{obs:0}}}

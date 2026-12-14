@@ -535,10 +535,38 @@ const CRF=[
  {id:'parrotfish',n:'파랑비늘돔',w:'creek',m:fish({col:'#3ab8a8',belly:'#8ad8c8',fin:'#e86aa8',deep:1.2,sz:1.8}),f:'산호를 갉아 먹고 소화한 뒤 하얀 모래를 만들어 내요.'},
  {id:'clownfish',n:'흰동가리',w:'pond',m:fish({col:'#f08a2a',belly:'#f8a040',stripe:'#ffffff',sz:.9}),f:'독이 있는 말미잘 사이에 숨어 살아요. 몸의 점액 덕분에 쏘이지 않아요.'}
 ];
-const XDATA2={
+const BDA=[
+ {id:'bdtiger',n:'백두산호랑이',r:'val',beh:'walk',m:mammalX({fur:'#e8902a',belly:'#f6efe2',face:'#f6efe2',sz:2.6,ll:1,bl:1.35,ear:'round',tail:'long',tailc:'#e8902a',mark:stripes('#241a14',4)}),time:'any',cnt:1,shy:1,f:['세상에서 가장 큰 고양잇과 동물인 시베리아호랑이(한국호랑이)예요.','겨울 털이 아주 두껍고, 눈 위를 하루에 수십 km 걸어 다녀요.','옛날에는 우리나라 산에도 많이 살았지만 지금은 거의 사라져서 소중히 지켜야 해요.']},
+ {id:'bdbear',n:'반달가슴곰',r:'val',beh:'walk',m:mammalX({fur:'#1e1a18',belly:'#2a2420',sz:2.2,ll:.9,bl:1.1,bw:1.2,ear:'round',tail:'short',mark:(b,s,ll)=>{const v=S('#f4f0e6',0,ll+.38*s,.36*s,.2*s,.06*s,.05*s);b.add(v)}}),time:'any',cnt:2,shy:1,f:['가슴에 하얀 반달 무늬가 있어서 반달가슴곰이에요.','도토리와 열매를 좋아하고, 겨울에는 굴에서 겨울잠을 자요.','지리산에서는 사라질 뻔한 반달가슴곰을 다시 풀어 주는 복원 사업을 하고 있어요.']},
+ {id:'bdgoral',n:'산양',r:'mtn',beh:'walk',m:mammalY({fur:'#7a6a5a',sz:1.7,ll:1,bl:.95,el:.8,horn:'#2a2420',tail:'short',shag:'#6a5a4a'}),time:'day',cnt:3,shy:1,f:['가파른 바위 절벽을 염소처럼 자유롭게 오르내려요.','수백만 년 전 모습을 거의 그대로 간직해서 ‘살아 있는 화석’이라고 불려요.','천연기념물이자 멸종위기 야생생물이에요.']},
+ {id:'bdpika',n:'우는토끼',r:'mtn',beh:'walk',m:mammalX({fur:'#9a8468',belly:'#e8dcc8',sz:.7,ll:.5,bl:.8,ear:'round',tail:'short'}),time:'day',cnt:6,shy:1,season:[0,1,2],f:['토끼 친척이지만 귀가 동글동글 짧아요.','‘삐익’ 하고 울어서 우는토끼예요.','겨울을 나려고 여름 내내 풀을 모아 바위 밑에 말려 둬요.']},
+ {id:'bdmarten',n:'노란목도리담비',r:'val',beh:'walk',m:mammal({fur:'#4a3424',belly:'#f2c040',face:'#3a2a1e',sz:1.4,ll:.9,bl:1.5,tail:'long',ear:'round'}),time:'day',cnt:2,shy:1,f:['목에 노란 목도리를 두른 것 같은 털이 있어요.','여럿이 함께 사냥하는 영리한 동물이에요.','호랑이가 사라진 우리 숲에서 가장 센 사냥꾼이에요.']},
+ {id:'bdeagle',n:'검독수리',r:'mtn',beh:'fly',m:bird({body:'#5a4030',belly:'#6a4a36',head:'#c89a5a',wing:'#3a2a20',tail:'#3a2a20',beak:'#f2c040',bl:1.2,sz:2.6,flap:4}),time:'day',cnt:2,shy:0,f:['날개를 펴면 2m가 넘는 커다란 독수리예요.','높은 절벽에 둥지를 지어요.','하늘을 빙빙 돌며 아주 멀리 있는 먹이도 찾아내요.']},
+ {id:'bdgrouse',n:'멧닭',r:'paddy',beh:'hop',m:bird({body:'#1e1e2a',belly:'#2a2a3a',head:'#1e1e2a',cap:'#e8302a',wing:'#2a2a3a',wbar:'#f4f4f4',tail:'#1e1e2a',tl:1.5,sz:1.8}),time:'day',cnt:3,shy:1,f:['수컷은 검은 깃털에 빨간 눈썹이 있어요.','봄이면 수컷들이 모여 춤추듯 겨루기를 해요.','추운 북쪽의 숲과 초원에 살아요.']},
+ {id:'bdmusk',n:'사향노루',r:'val',beh:'walk',m:mammalX({fur:'#6a5444',sz:1.5,ll:1.1,bl:.9,el:1.2,tail:'short',mark:(b,s,ll)=>{for(const sd of[-1,1]){const t=Co('#f4efe2',.012*s,.1*s,sd*.03*s,ll+.2*s,.36*s,{},5);t.rotation.x=Math.PI;b.add(t)}}}),time:'night',cnt:2,shy:1,f:['수컷은 뿔 대신 송곳니가 길게 자라요.','밤에 조용히 움직이는 수줍은 동물이에요.','멸종위기 야생생물이라 꼭 지켜 줘야 해요.']},
+ {id:'bdlynx',n:'스라소니',r:'mtn',beh:'walk',m:mammalX({fur:'#b89a78',belly:'#e8dcc8',sz:1.8,ll:1.1,bl:1,ear:'point',tail:'short',mark:spots('#5a4a3a',18,.025)}),time:'night',cnt:1,shy:1,f:['귀 끝에 까만 털 뭉치가 붓처럼 나 있어요.','발이 커다란 눈신 같아서 눈 위를 잘 걸어요.','백두산 같은 깊은 북쪽 숲에 사는 고양잇과 동물이에요.']},
+ {id:'bdbutterfly',n:'붉은점모시나비',r:'paddy',beh:'fly',insect:1,m:insect({type:'butterfly',col:'#f4f2ea',col2:'#e8e4d8',spot:'#e8402a',sz:2}),time:'day',cnt:3,season:[0,1],shy:0,f:['하얀 날개에 빨간 점이 콕콕 찍힌 나비예요.','추운 곳을 좋아해서 높은 산에 살아요.','멸종위기 야생생물로 지정된 귀한 나비예요.']}
+];
+const BDP=[
+ {id:'bdpoppy',n:'두메양귀비',r:'paddy',m:flower({petal:'#f2d038',center:'#e8a020',pn:4,pr:1.2,pw:1.3,h:.4,n:3}),f:['백두산 고산 화원을 노랗게 물들이는 꽃이에요.','‘두메’는 깊은 산골이라는 뜻이에요.','짧은 여름 동안 서둘러 꽃을 피워요.']},
+ {id:'bdrhodo',n:'노랑만병초',r:'mtn',m:shrubBloom({col:'#f4e070',leaf:'#3a6a3a',n:12,fs:1}),f:['키가 아주 작은 노란 꽃나무예요.','바람이 센 높은 곳이라 땅에 바짝 붙어 자라요.','잎이 두꺼워서 추위와 바람을 견뎌요.']},
+ {id:'bdchrys',n:'바위구절초',r:'mtn',m:flower({petal:'#f8e4ee',center:'#f2c040',pn:12,pr:1,pw:.6,h:.2,n:4,face:1}),f:['바위틈에서 자라는 하얗고 분홍빛 도는 꽃이에요.','가을에 피어 늦게까지 꽃을 볼 수 있어요.','높은 산 바위 지대를 좋아해요.']},
+ {id:'bddryas',n:'담자리꽃나무',r:'mtn',m:flower({petal:'#ffffff',center:'#f2d040',pn:8,pr:1,pw:.8,h:.1,n:5,face:1}),f:['빙하 시대부터 살아온 아주 오래된 식물이에요.','키가 손가락만 하지만 사실은 나무예요.','꽃이 해를 따라 고개를 돌려요.']},
+ {id:'bdblueberry',n:'들쭉나무',r:'paddy',m:bush({col:'#5a9a4a',dot:'#3a3a8a',dn:10,sz:.9}),f:['새콤달콤한 보랏빛 열매가 열려요.','백두산 들쭉 열매로 음료를 만들기도 해요.','곰과 새들이 아주 좋아하는 열매예요.']},
+ {id:'bdlarch',n:'이깔나무',r:'val',m:sapling({leaf:'#8ac060',trunk:'#8a6a4a'}),f:['가을이면 바늘잎이 노랗게 물들고 떨어지는 소나무 친척이에요.','‘잎을 간다’는 뜻에서 이깔나무라는 이름이 생겼어요.','백두산 아래 넓은 숲을 이루어요.']}
+];
+const BDF=[
+ {id:'bdchar',n:'천지 산천어',w:'pond',m:fish({col:'#6a8a9a',belly:'#f0e0d0',spot:'#e8a0a0',sz:1.6}),f:'아주 차갑고 맑은 천지 물속에서 살아요.'},
+ {id:'bdlenok',n:'열목어',w:'creek',m:fish({col:'#8a7a5a',belly:'#e0d0b0',spot:'#3a2a20',sz:1.8}),f:'눈이 빨갛게 보여서 열목어예요. 아주 차가운 계곡물에만 살아요.'},
+ {id:'bdtrout',n:'둑중개',w:'creek',m:fish({col:'#7a6a5a',belly:'#c8b898',deep:.7,sz:1.1}),f:'바닥 돌 밑에 숨어 사는 머리 큰 물고기예요. 물이 깨끗해야만 살아요.'}
+];
+const XDATA2={bd:[BDA,BDP,BDF],
  sa:[SAA,SAP,SAF],ga:[GAA,GAP,GAF],hi:[HIA,HIP,HIF],mg:[MGA,MGP,MGF],mn:[MNA,MNP,MNF],bo:[BOA,BOP,BOF],ys:[YSA,YSP,YSF],cr:[CRA,CRP,CRF]};
 for(const k in XDATA2){const [a,p,f]=XDATA2[k];reg(a,'w_');reg(p,'p_');reg(f,'f_')}
 const XMETA={
+ bd:{flag:'🌋',name:'백두산 천지',rank:1,RN:{home:'백두산 베이스캠프',mtn:'천지 분화구',flat:'구름바다',paddy:'고산 화원',val:'장백폭포 골짜기'},REM:{home:'🏕️',mtn:'🌋',flat:'☁️',paddy:'🌼',val:'💦'},
+  welcome:['🌋 백두산 천지에 왔어요!','🌋🐯☁️','한반도에서 가장 높은 산이에요. 꼭대기에는 화산이 터진 자리에 물이 고인 커다란 호수 ‘천지’가 있어요. 구름보다 높은 곳이라 발아래로 구름바다가 펼쳐져요!'],
+  owl:[['백두산','백두산은 ‘하얀 머리 산’이라는 뜻이야. 하얀 돌(부석)과 눈 때문에 꼭대기가 늘 하얗게 보이거든. 천 년 전쯤 아주 큰 화산 폭발이 있었어.'],['무엇을 하면 돼?','나무 계단을 따라 꼭대기에 올라 천지를 내려다봐. 고산 화원의 꽃, 장백폭포, 절벽 위 산양도 찾아보고!'],['천지 괴물?','천지에 괴물이 산다는 소문이 있어. 정말일까? 호수를 잘 지켜봐!']]},
  af:{flag:'🦁',name:'아프리카 사바나',rank:3},am:{flag:'🌴',name:'아마존 열대우림',rank:4},po:{flag:'🐧',name:'극지방',rank:5},
  mn:{flag:'🐎',name:'몽골 초원',rank:3,RN:{home:'게르 캠프',mtn:'알타이 바위산',flat:'고비 사막',paddy:'끝없는 초원',val:'초원의 강'},REM:{home:'🏕️',mtn:'⛰️',flat:'🐫',paddy:'🐎',val:'🏞️'},
   welcome:['🐎 몽골 초원에 왔어요!','🐎🦅🐫','하늘과 땅이 맞닿은 끝없는 초원이에요. 유목민들은 둥근 집 ‘게르’를 짓고 가축과 함께 옮겨 다녀요. 야생말 타히와 쌍봉낙타를 찾아봐요!'],
