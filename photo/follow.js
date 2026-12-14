@@ -77,13 +77,13 @@ function tick(ref,W,H,grabSmall,now){if(!ref||!ref.p||!ref.p.ok)return S;const k
 
 /* ---------- 그리기 ---------- */
 const MODES=[['edge','윤곽선'],['ghost','반투명'],['split','반반'],['blink','깜빡이'],['off','끔']];
-function draw(c,W,H,ref,o){const im=ref.p.img,f=fit(im,W,H),hit=o.score>=80,dpr=o.dpr||1;
+function draw(c,W,H,ref,o){const im=ref.p.img,f=fit(im,W,H),hit=o.score>=80,dpr=o.dpr||1,lw=o.lw||1;
   const line=hit?'rgba(61,220,132,.98)':'rgba(255,255,255,.96)';c.save();if(o.flip){c.translate(W,0);c.scale(-1,1)}
   if(o.mode==='ghost'||(o.mode==='blink'&&Math.floor(o.now/450)%2===0)){c.globalAlpha=o.mode==='ghost'?o.op:.85;c.drawImage(im,f.ox,f.oy,f.dw,f.dh);c.globalAlpha=1}
   if(o.mode==='split'){const x=o.split*W;c.save();c.beginPath();c.rect(0,0,x,H);c.clip();c.drawImage(im,f.ox,f.oy,f.dw,f.dh);c.restore()}
-  if(o.mode==='edge'||o.mode==='ghost'){c.globalAlpha=o.mode==='edge'?Math.min(1,o.op+.15):.7;c.drawImage(refEdges(ref.pid,im,ref.poly),f.ox,f.oy,f.dw,f.dh);c.globalAlpha=1}
+  if(o.mode==='edge'||o.mode==='ghost'){c.globalAlpha=o.mode==='edge'?Math.min(1,o.op+.15):.7;const ed=refEdges(ref.pid,im,ref.poly),r=Math.round((lw-1)*1.6*dpr);if(r>0){for(const[dx,dy]of[[r,0],[-r,0],[0,r],[0,-r]])c.drawImage(ed,f.ox+dx,f.oy+dy,f.dw,f.dh)}c.drawImage(ed,f.ox,f.oy,f.dw,f.dh);c.globalAlpha=1}
   if(ref.poly&&o.mode!=='split'&&o.mode!=='off'){const p=polyPath(ref.poly,f);c.lineJoin='round';c.lineCap='round';if(o.mode==='edge'){c.fillStyle=hit?'rgba(61,220,132,.10)':'rgba(255,255,255,.07)';c.fill(p)}
-    c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=7*dpr;c.stroke(p);c.strokeStyle=line;c.lineWidth=3.2*dpr;c.stroke(p)}
+    c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=(3.8*lw+3.2)*dpr;c.stroke(p);c.strokeStyle=line;c.lineWidth=3.2*lw*dpr;c.stroke(p)}
   c.restore();
   if(o.mode==='split'){const x=o.split*W;c.fillStyle='#fff';c.fillRect(x-1.5*dpr,0,3*dpr,H);c.beginPath();c.arc(x,H/2,15*dpr,0,7);c.fill();c.fillStyle='#16191d';c.font=`700 ${12*dpr}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText('◀▶',x,H/2)}
   if(o.cellsOn&&o.cells&&o.mode!=='off'&&!hit){const bad=o.cells.map((v,i)=>[v,i]).filter(x=>x[0]<.45).sort((a,b)=>a[0]-b[0]).slice(0,2);

@@ -339,6 +339,7 @@ html.pe-open .toast{bottom:auto!important;top:calc(env(safe-area-inset-top) + 62
 .fm{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}.fm::-webkit-scrollbar{display:none}
 .fm button{flex:none;min-width:56px;height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.72);font:700 15px/1 inherit;font-family:inherit;letter-spacing:-.01em}
 .fm button.on{color:var(--accent);background:rgba(255,255,255,.08)}
+.fops{display:flex;gap:16px;width:min(100%,420px)}.fops .fop{flex:1;width:auto}
 .fop{display:flex;align-items:center;gap:10px;width:min(100%,320px);height:36px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
 .fop input{flex:1;accent-color:var(--accent);height:28px}
 .shot{--m:0}

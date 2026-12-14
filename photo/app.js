@@ -285,7 +285,7 @@ $('#cFlip').onclick=()=>{S.facing=S.facing==='environment'?'user':'environment';
 /* 따라찍기: 예시 사진 속 사람을 그대로 따라 찍는다 (follow.js — '따라찍기 카메라' 앱의 방식)
    fmode: 윤곽선 edge · 반투명 ghost · 반반 split · 깜빡이 blink · 끔 off */
 const FL=window.Follow||null;
-let fmode=LS.get('fmode',C.poseDefault?'edge':'off'),fop=LS.get('fop',.35),fauto=LS.get('fauto',true),fsplit=.5,poseFlip=false,fHold=0;
+let fmode=LS.get('fmode',C.poseDefault?'edge':'off'),fop=LS.get('fop',.35),flw=LS.get('flw',1),fauto=LS.get('fauto',true),fsplit=.5,poseFlip=false,fHold=0;
 if(!FL)fmode='off';
 let poseOn=fmode!=='off';
 function poseRef(){const it=BY[active];const p=it&&PC.photoOf(it);if(!p)return null;if(it.my)return{p,pid:it.id,poly:it.poly};const m=/photo-\d+-[0-9a-f]+/.exec(p.img.src);return{p,pid:m&&m[0],poly:(window.POSE_OUTLINES||{})[m&&m[0]]}}
@@ -293,9 +293,9 @@ function grabSmall(w,h){if(S.mode==='still'){if(!still.naturalWidth)return null}
 function setFmode(m,quiet){fmode=m;poseOn=m!=='off';LS.set('fmode',m);renderFmodes();if(poseOn&&FL)FL.warm();if(quiet)return;const r=poseRef();
   toast(m==='off'?'따라찍기 가이드를 껐어요':!r?'예시 사진이 있는 구도를 고르면 따라찍기 가이드가 나와요':({edge:r.poly?'예시 속 사람 윤곽선 안에 들어오게 맞춰요':'예시의 선이 겹치게 맞춰요',ghost:'예시를 흐리게 깔아요 · 표정·조명까지 비교해요',split:'가운데 선을 끌어서 경계가 이어지는지 봐요',blink:'예시와 번갈아 보여서 다른 곳이 튀어 보여요'})[m])}
 function renderFmodes(){const el=$('#fmodes');if(!el)return;const r=poseRef();el.classList.toggle('hidden',!FL||!r);if(!FL)return;
-  el.innerHTML=`<div class="fm" role="tablist" aria-label="따라찍기 가이드 방식">${FL.MODES.map(([k,n])=>`<button role="tab" aria-selected="${fmode===k}" class="${fmode===k?'on':''}" data-fm="${k}">${n}</button>`).join('')}</div>`+(fmode==='ghost'?`<label class="fop"><span>예시 진하기</span><input type="range" id="fopR" min="15" max="85" value="${Math.round(fop*100)}" aria-label="가이드 진하기"></label>`:'')}
+  el.innerHTML=`<div class="fm" role="tablist" aria-label="따라찍기 가이드 방식">${FL.MODES.map(([k,n])=>`<button role="tab" aria-selected="${fmode===k}" class="${fmode===k?'on':''}" data-fm="${k}">${n}</button>`).join('')}</div>`+(fmode!=='off'&&fmode!=='split'?`<div class="fops"><label class="fop"><span>선 굵기</span><input type="range" id="flwR" min="40" max="300" step="10" value="${Math.round(flw*100)}" aria-label="윤곽선 굵기"></label>${fmode==='ghost'?`<label class="fop"><span>진하기</span><input type="range" id="fopR" min="15" max="85" value="${Math.round(fop*100)}" aria-label="예시 진하기"></label>`:''}</div>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest('#fmodes [data-fm]');if(b)setFmode(b.dataset.fm)});
-document.addEventListener('input',e=>{if(e.target.id==='fopR'){fop=e.target.value/100;LS.set('fop',fop)}});
+document.addEventListener('input',e=>{if(e.target.id==='fopR'){fop=e.target.value/100;LS.set('fop',fop)}if(e.target.id==='flwR'){flw=e.target.value/100;LS.set('flw',flw)}});
 function togglePose(){setFmode(fmode==='off'?'edge':'off')}
 (()=>{let drag=false;const v=$('#view');if(!v)return;const mv=e=>{const r=v.getBoundingClientRect();fsplit=Math.max(.05,Math.min(.95,(e.clientX-r.left)/r.width))};
   v.addEventListener('pointerdown',e=>{if(fmode!=='split'||!poseRef())return;drag=true;mv(e)});addEventListener('pointermove',e=>{if(drag)mv(e)});addEventListener('pointerup',()=>drag=false)})();
@@ -361,7 +361,7 @@ function followUI(st){const sc=$('#fscore'),sh=$('#shutter');if(!sc)return;if(!s
 let autoShot=false,lastShotT=0,shotFollow=null;
 function frame(){const W=ov.width,H=ov.height;oc.clearRect(0,0,W,H);
   if(S.mode!=='idle'&&active){const h=PC.hint(active,feat,S,W,H);aligned=!!h.ok;const col=aligned?'rgba(61,220,132,.95)':'rgba(255,216,77,.92)';
-    let fol=null;if(poseOn&&FL){const r=poseRef();if(r&&r.p.ok){const now=performance.now(),rt=poseFlip&&r.poly?{p:r.p,pid:r.pid+'|f',poly:r.poly.map(a=>a.map((v,i)=>i%2?v:1-v))}:r;fol=FL.tick(rt,W,H,grabSmall,now);FL.draw(oc,W,H,r,{mode:fmode,op:fop,split:fsplit,now,flip:poseFlip,score:fol.score,cells:fol.cells,cellsOn:fmode!=='split',dpr})}}
+    let fol=null;if(poseOn&&FL){const r=poseRef();if(r&&r.p.ok){const now=performance.now(),rt=poseFlip&&r.poly?{p:r.p,pid:r.pid+'|f',poly:r.poly.map(a=>a.map((v,i)=>i%2?v:1-v))}:r;fol=FL.tick(rt,W,H,grabSmall,now);FL.draw(oc,W,H,r,{mode:fmode,op:fop,lw:flw,split:fsplit,now,flip:poseFlip,score:fol.score,cells:fol.cells,cellsOn:fmode!=='split',dpr})}}
     followUI(fol);if(fol){h.t=fol.tip||'예시와 똑같이 맞춰 보세요';h.ok=fol.score>=80;aligned=h.ok;h.src=null}
     else PC.drawOverlay(active,oc,W,H,S,{color:col,target:active==='negative'?h.tgt:undefined});
     if(h.src&&h.tgt){const[sx,sy]=h.src;oc.save();oc.strokeStyle='rgba(140,220,255,.95)';oc.lineWidth=2*dpr;oc.beginPath();oc.arc(sx*W,sy*H,10*dpr,0,7);oc.stroke();

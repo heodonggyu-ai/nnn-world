@@ -146,7 +146,7 @@ const CATS=Object.assign({basic:'기본 구도',portrait:'인물 구도'},window
 /* 실사 사진 */
 const RP=window.REF_PHOTOS||{},PIMG={},PWAIT=new Set();let onPhoto=null;
 function photoOf(it){if(!it)return null;const r=it.rp||RP[it.sid||it.id];if(!r)return null;let p=PIMG[r[0]];if(!p){p=PIMG[r[0]]={img:new Image(),ok:false,by:r[1],ids:new Set()};p.img.crossOrigin='anonymous';
-  p.img.onload=()=>{p.ok=true;p.ids.forEach(i=>onPhoto&&onPhoto(i))};p.img.src=it.myUrl||('https://images.unsplash.com/'+r[0]+'?w=720&h=960&fit=crop&crop=entropy&q=72&auto=format')}p.ids.add(it.id);return p}
+  p.img.onload=()=>{p.ok=true;p.ids.forEach(i=>onPhoto&&onPhoto(i))};const web='https://images.unsplash.com/'+r[0]+'?w=720&h=960&fit=crop&crop=entropy&q=72&auto=format';if(it.myUrl)p.img.src=it.myUrl;else if(window.DDONG_NATIVE){p.img.onerror=()=>{p.img.onerror=null;p.img.src=web};p.img.src='img/'+r[0]+'.jpg'}else p.img.src=web}p.ids.add(it.id);return p}
 function drawThumb(id,c,w,h,opt={}){let it=BY[id];if(!it)return;if(it.base&&(opt.illust||!(photoOf(it)||{}).ok)){id=it.base;it=BY[id];if(!it)return}c.save();
   const ph=opt.illust?null:photoOf(it);if(ph&&ph.ok){const im=ph.img,k=Math.max(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,(w-im.naturalWidth*k)/2,(h-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);c.restore();return}
   if(it.kind==='style'){PHOTO_STYLES.drawScene(it.sid,c,w,h);if(opt.guide!==false)PHOTO_STYLES.drawGuide(it.sid,c,w,h,{lw:2,sample:1,color:opt.color})}
