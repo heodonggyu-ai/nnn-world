@@ -118,6 +118,22 @@ body.cine #quest,body.cine #tools,body.cine #views,body.cine #owl,body.cine #cam
 .att div.on{border:none;background:#e8574a;color:#fff;font-size:18px;transform:rotate(-12deg)}.att div.now{animation:stampIn .5s ease-out}.att div.g{border-color:#f2b134}
 @keyframes stampIn{0%{transform:scale(2.2) rotate(-30deg);opacity:0}70%{transform:scale(.9) rotate(-10deg);opacity:1}100%{transform:scale(1) rotate(-12deg)}}
 #fishB{position:fixed;left:calc(50% - 150px);bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:6;border:none;border-radius:22px;padding:9px 16px;font-family:var(--f);font-size:16px;color:#fff;background:#4a9a5a;box-shadow:0 3px 0 #2a7a3a;display:none}#fishB.bite{background:#e8503a;box-shadow:0 3px 0 #b8301a;animation:pulse .5s infinite}body.cine #fishB,body.diving #fishB,body.dino #fishB{display:none!important}#views #mapB{background:#ffe08a}
+
+/* ==== 집중 화면: 꼭 필요한 것만 ==== */
+#cal span,#cal small{display:none}#cal{padding:4px;cursor:pointer;pointer-events:auto}#cal canvas{width:34px!important;height:34px!important}
+#ffB,#sndB,#camB{display:none!important}
+#quest .qh,#quest .rk,#quest #care{display:none}
+#quest{top:calc(env(safe-area-inset-top) + 8px);left:58px;padding:8px 14px;border-radius:22px;max-width:min(56vw,360px);display:flex;align-items:center;gap:10px}
+#quest .qt{font-size:16px;font-weight:700;line-height:1.3}#quest .qp{font-size:14px;font-weight:700;color:#fff;background:#4a9a5a;border-radius:12px;padding:2px 9px;white-space:nowrap}
+#quest::before{content:'🎯';font-size:20px}
+#views{top:calc(env(safe-area-inset-top) + 62px)}
+#views:not(.open)>button:not(#mapB):not(#photoB):not(#moreB){display:none!important}
+#views button{min-height:44px;font-size:15px;padding:6px 14px}
+#views.open{background:#fff8e8f2;border-radius:18px;padding:8px;box-shadow:0 4px 16px #0003;max-height:calc(100vh - 90px);overflow:auto}
+#views.open #moreB{background:#e8dcc4}
+#moreB{background:#fff8e8}
+#owl canvas{width:58px!important;height:64px!important}
+#bub.hide{display:none}
 </style>
 </head>
 <body>
@@ -127,7 +143,7 @@ body.cine #quest,body.cine #tools,body.cine #views,body.cine #owl,body.cine #cam
   <button class="ib paper" id="ffB" title="빨리 감기">⏩</button><button class="ib paper" id="sndB" title="소리">🔊</button><button class="ib paper" id="exitB" title="나가기">✕</button></div>
 <div id="views"><button data-v="look" id="lookB">👒 꾸미기</button><button data-v="time" id="tmB">⏳ 시간여행</button><button data-v="camp">🏕️ 캠프</button><button data-v="forest">🌳 숲</button><button data-v="pond">💧 연못</button><button data-v="meadow">🌼 꽃밭</button></div>
 <div id="quest" class="paper"></div><div id="qarrow">➤</div>
-<div id="owl"><canvas id="owlC" width="180" height="200"></canvas><div id="bub" class="paper">안녕! 나는 부엉 박사야.</div></div>
+<div id="owl"><canvas id="owlC" width="180" height="200"></canvas><div id="bub" class="paper hide">안녕! 나는 부엉 박사야.</div></div>
 <button id="diveB">🤿 잠수</button><div id="swimUD"><button id="swU">⬆</button><button id="swD">⬇</button></div><button id="timeB">⏳ 현재로 돌아가기</button><div id="camB"><button id="rotL" title="왼쪽으로 돌리기">↺</button><button id="tiltB" title="각도">↕</button><button id="rotR" title="오른쪽으로 돌리기">↻</button></div>
 <div id="tools" class="paper"></div>
 <div id="tags"></div>
@@ -193,7 +209,7 @@ function mkey(e,sp,st){sp=sp||e.sp;st=st==null?e.st:st;return({beetle:['beetleEg
 const owlC=$('#owlC');function paintOwl(bl){const c=owlC.getContext('2d');c.clearRect(0,0,180,200);c.drawImage(A.render(bl?'owlBlink':'owl',2),0,0,180,200)}paintOwl(0);
 let hintI=0,owlMsg=null,owlMsgT=0;
 function hints(){const v=SM.env(S);const L=[];const f=S.found;
-  L.push('🎯 지금 임무: <b>'+curQ().t+'</b> — '+curQ().h);
+  L.push('💡 '+curQ().h);
   if(!f.squirrel)L.push('낮에 <b>숲</b>에 다람쥐가 놀러 올 거야. 숲으로 가 봐요.');
   if(!f.frog)L.push(SM.plantsN(S)?'봄·여름 밤이나 비 오는 날 <b>청개구리</b>가 와요. 물이 맑아야 해!':'<b>물풀</b>을 연못가에 심으면 청개구리가 알을 낳으러 와요.');
   if(!f.beetle)L.push(S.leaf<40?'숲에서 <b>낙엽</b>을 모아 부엽토를 40 넘게 쌓으면 여름밤 <b>장수풍뎅이</b>가 와요.':'여름밤이 되면 큰 참나무에 <b>장수풍뎅이</b>가 찾아와요.');
@@ -596,7 +612,7 @@ if(AUR){
     if(sp==='kangaroo'&&e.st===2)return v.night?'풀밭에서 쉬고 있어요':'깡충깡충 풀을 뜯어요';if(sp==='koala'&&e.st===2)return v.night?'유칼립투스 잎을 먹어요':'나무 위에서 쿨쿨 자요';
     if(sp==='wombat'&&e.st===2)return e.sleep?'굴 속에서 자요':'풀을 뜯어 먹어요';if(sp==='platypus'&&e.st===2)return e.hide?'굴 속에서 쉬어요':'헤엄치며 먹이를 찾아요';
     if(sp==='bat'&&e.st===2)return v.night?'꿀을 찾아 날아다녀요':'거꾸로 매달려 자요';if(sp==='kooka'&&e.st===2)return'나뭇가지에 앉아 먹이를 살펴요';return st+' 모습으로 자라고 있어요'};
-  hints=function(){const L=[];const f=S.found;L.push('🎯 지금 임무: <b>'+curQ().t+'</b> — '+curQ().h);
+  hints=function(){const L=[];const f=S.found;L.push('💡 '+curQ().h);
     {let worst=null,ws=2;for(const sp of SM.ORDER){if(!f[sp])continue;const u=suit(sp);if(u.why&&u.s<ws){ws=u.s;worst=sp}}if(worst&&ws<.6)L.unshift(`${mood(worst)[0]} <b>${SM.SPEC[worst].name}</b>(이)가 ${mood(worst)[1]}: ${suit(worst).why}`)}
     if(!f.kangaroo)L.push((S.grass||0)<30?'<b>풀밭</b>에 풀씨를 뿌리면 낮에 <b>캥거루</b>가 와요.':'낮에 풀밭으로 <b>캥거루</b>가 깡충깡충 올 거야.');
     if(!f.koala)L.push(S.leaf<50?'큰 유칼립투스 나무를 가꿔 잎을 50 넘게 하면 <b>코알라</b>가 와요.':'곧 <b>코알라</b>가 나무에 찾아올 거야.');
@@ -877,7 +893,7 @@ function attendCard(done){const n=S.att.n,k=(n-1)%7;const rw=ATT_R[k];const B=$(
   let row='';for(let i=0;i<7;i++)row+=`<div class="${i<k?'on':i===k?'on now':''} ${i===6?'g':''}">${i<=k?'🐾':i===6?'🎁':(i+1)+'일'}</div>`;
   const cl=S.care.ks.map(x=>{const c=CARE_POOL.find(y=>y.k===x);return`<div class="dest" style="padding:4px 8px"><div class="s">${careProg(x)>=c.n?'✓':'·'}</div><div>${c.t}</div></div>`}).join('');
   B.innerHTML=`<h2>🐾 ${n}일째 출석!</h2><div class="sub">매일 와서 섬을 돌보면 도장이 쌓여요 · 7일째엔 큰 선물</div><div class="att">${row}</div><div class="fact" style="text-align:center;font-size:20px">🍃 잎사귀 +${rw}${k===6?' 🎉':''}</div><div class="lbl">📋 오늘의 돌봄 3가지</div>${cl}<div class="row"><button class="btn">오늘도 시작!</button></div>`;
-  B.querySelector('.btn').onclick=()=>{SFX.tap();closeModal('#cardM');S.coins+=rw;save();setTimeout(done,350)};openModal('#cardM');
+  S.coins+=rw;save();toast(`🐾 ${n}일째 출석! · 🍃 잎사귀 +${rw}${k===6?' 🎉 7일째 큰 선물!':''}`,2.6);setTimeout(done,1400);
   setTimeout(()=>{noise(.08,.12,600);tone(180,.12,'sine',.08);},250)}
 /* ---- 2. 긴급 돌봄 ---- */
 function pickUrgent(){const c=[];for(const sp of SM.ORDER){if(!S.found[sp])continue;const u=suit(sp);if(u.tool&&u.s<.62&&u.go)c.push({sp,why:u.why,tool:u.tool,go:u.go,s0:u.s})}c.sort((a,b)=>a.s0-b.s0);return c[0]||null}
@@ -1388,6 +1404,19 @@ function ambTick(dt,t,v){if(amb.seas!==v.season)ambBuild(v.season);const P=W.pla
   for(const r of resV){const it=r.it;it.hold=Math.max(it.hold,5);r.mk.visible=it.g.visible;r.mk.position.set(it.x,it.y+2.2+(it.o.sz||1)*.4+Math.sin(t*4)*.18,it.z);r.mk.rotation.y=t*2;if(Math.random()<dt*.6){it.dir+=Math.sin(t*9)*.5;it.g.rotation.y=it.dir}}
   for(const it of wildV)if(it.g.visible)W.outlineVis(it.g,Math.hypot(it.x-P.x,it.z-P.z)<26);
   ambTick(dt,t,v)}}
+
+
+/* ==== 집중 화면: 더보기 서랍 ==== */
+{const vw=$('#views');const mb=document.createElement('button');mb.id='moreB';mb.textContent='☰ 더보기';vw.appendChild(mb);
+ const mk=(id,txt,f)=>{const b=document.createElement('button');b.id=id;b.textContent=txt;b.onclick=e=>{e.stopPropagation();f(b)};vw.insertBefore(b,mb);return b};
+ const ffP=mk('ffP','⏩ 빠르게',b=>{$('#ffB').click();setTimeout(()=>b.textContent=speed>1?'▶️ 보통 속도':'⏩ 빠르게',50)});
+ mk('sndP','🔊 소리',b=>{$('#sndB').click();setTimeout(()=>b.textContent=$('#sndB').textContent+' 소리',50)});
+ mk('careP','📋 오늘의 돌봄',()=>{vw.classList.remove('open');careBoard()});
+ mk('rotP','↻ 시점 돌리기',()=>{$('#rotR').click()});
+ mb.onclick=e=>{e.stopPropagation();SFX.tap();vw.classList.toggle('open');mb.textContent=vw.classList.contains('open')?'✕ 닫기':'☰ 더보기'};
+ vw.addEventListener('click',e=>{if(e.target!==mb&&e.target.tagName==='BUTTON'&&!['sndP','ffP','rotP'].includes(e.target.id)){vw.classList.remove('open');mb.textContent='☰ 더보기'}});
+ document.addEventListener('pointerdown',e=>{if(vw.classList.contains('open')&&!vw.contains(e.target)){vw.classList.remove('open');mb.textContent='☰ 더보기'}});
+ $('#cal').onclick=e=>{e.stopPropagation();const v=SM.env(S);toast(`${$('#calT').textContent} · ${$('#calS').textContent}`,2)};}
 
 window.__eco={photoEnter,photoShoot,photoExit,trV,resV,resStart,PH:()=>PH,colV,VPS,campPlace,sleepStart,trailSpawn,trail:()=>trail,camp:()=>camp,wildV,floraV,dexCard,spawnGuest,guestFound,guest:()=>guest,uwV:()=>uwV,uwObserve:v=>uwObserve(v),S,SM,W,act,observeEnt,placeInfo,views,pickAt,setSpeed:v=>speed=v};
 })();
