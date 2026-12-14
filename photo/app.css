@@ -315,3 +315,4 @@ html.pe-open .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 62px);z-inde
 .pe-tabs button[data-tool="ai"].on{color:#ffd34d}
 .pe-tabs button{width:auto;flex:1;font-size:10.5px}
 html.pe-open .toast{bottom:auto!important;top:calc(env(safe-area-inset-top) + 62px)!important;height:auto}
+

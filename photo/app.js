@@ -279,16 +279,18 @@ function setupZoom(){const z=$('#zoom');z.classList.add('hidden');try{const tr=s
   z.innerHTML=o.map(v=>`<button data-z="${v}" class="${v===1?'on':''}">${v}x</button>`).join('');z.classList.remove('hidden');z.onclick=async e=>{const b=e.target.closest('[data-z]');if(!b)return;try{await tr.applyConstraints({advanced:[{zoom:+b.dataset.z}]});z.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}catch(_){}}}catch(e){}}
 $('#mRetry').onclick=startCam;$('#mPhoto').onclick=()=>$('#file').click();
 $('#cFlip').onclick=()=>{S.facing=S.facing==='environment'?'user':'environment';startCam()};
-/* 포즈 가이드: 예시 사진의 사람 윤곽선(미리 뽑아 둔 outlines.js)과 반투명 예시를 카메라에 겹친다
-   pose 0 끔 · 1 윤곽선 · 2 윤곽선+예시 · 3 예시만 */
-let pose=LS.get('pose',C.poseDefault||0),poseFlip=false;const POSE_N=['포즈','윤곽선','윤곽선+예시','예시 겹치기'];
+/* 포즈 가이드: 예시 사진 속 사람 윤곽선(미리 뽑아 둔 outlines.js)을 카메라에 그대로 겹친다.
+   poseOn 켜고 끄기 · poseImg 반투명 예시 사진도 같이 보기 */
+let poseOn=LS.get('poseOn',C.poseDefault?true:false),poseImg=LS.get('poseImg',true),poseFlip=false;
 function poseRef(){const it=BY[active];const p=it&&PC.photoOf(it);if(!p)return null;const m=/photo-\d+-[0-9a-f]+/.exec(p.img.src);return{p,pid:m&&m[0],poly:(window.POSE_OUTLINES||{})[m&&m[0]]}}
 function drawPose(c,W,H,col){const r=poseRef();if(!r||!r.p.ok)return false;const im=r.p.img,iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,H/ih),dw=iw*k,dh=ih*k,ox=(W-dw)/2,oy=(H-dh)/2;
   c.save();if(poseFlip){c.translate(W,0);c.scale(-1,1)}
-  if(pose>=2){c.globalAlpha=pose===3?.45:.3;c.drawImage(im,ox,oy,dw,dh);c.globalAlpha=1}
-  if(pose<=2&&r.poly){c.lineJoin='round';c.lineCap='round';const path=new Path2D();r.poly.forEach(a=>{for(let i=0;i<a.length;i+=2){const x=ox+a[i]*dw,y=oy+a[i+1]*dh;i?path.lineTo(x,y):path.moveTo(x,y)}path.closePath()});
-    c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=7*dpr;c.stroke(path);c.strokeStyle=col;c.lineWidth=3.2*dpr;c.stroke(path)}
+  if(poseImg||!r.poly){c.globalAlpha=r.poly?.28:.42;c.drawImage(im,ox,oy,dw,dh);c.globalAlpha=1}
+  if(r.poly){c.lineJoin='round';c.lineCap='round';const path=new Path2D();r.poly.forEach(a=>{for(let i=0;i<a.length;i+=2){const x=ox+a[i]*dw,y=oy+a[i+1]*dh;i?path.lineTo(x,y):path.moveTo(x,y)}path.closePath()});
+    c.fillStyle='rgba(255,255,255,.10)';c.fill(path);
+    c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=7*dpr;c.stroke(path);c.strokeStyle=col;c.lineWidth=3.2*dpr;c.stroke(path)}
   c.restore();return true}
+function togglePose(){poseOn=!poseOn;LS.set('poseOn',poseOn);const r=poseRef();toast(!poseOn?'포즈 가이드를 껐어요':!r?'예시 사진이 있는 구도를 고르면 윤곽선이 나와요':r.poly?'예시 속 사람 윤곽선 안에 들어오게 세워 보세요':'이 사진은 윤곽선이 없어 예시 사진만 겹쳐요');renderToggles()}
 let wide=LS.get('wide',false);function applyWide(){$('#cam').classList.toggle('wide',wide);const b=$('#cExp');if(b)b.classList.toggle('on',wide);requestAnimationFrame(fit)}
 if($('#cExp')){$('#cExp').onclick=e=>{e.stopPropagation();wide=!wide;LS.set('wide',wide);applyWide();toast(wide?'화면을 넓게 봐요 · 옆으로 밀면 구도가 바뀌어요':'구도 고르는 줄을 다시 보여줘요')};applyWide()}
 $('#cAspect').onclick=()=>{ai=(ai+1)%ASP.length;$('#cAspect').textContent=ASP[ai].join(':');if(S.mode!=='still'){fit();ema={}}};
@@ -325,14 +327,15 @@ function openPicker(){const cats=CATS;let pc=BY[active]?BY[active].cat:cats[0];
 
 /* 토글 */
 function renderToggles(){const T=[];if(autoPool.length&&!C.sceneRec)T.push(`<button class="tg${auto?' on':''}" data-t="auto">${I('spark')}자동 추천</button>`);
-  T.push(`<button class="tg${burst>1?' on':''}" data-t="burst">${I('bolt')}${burst>1?'연사 '+burst:'연사'}</button>`,`<button class="tg${timer?' on':''}" data-t="timer">${I('timer')}${timer?timer+'초':'타이머'}</button>`,`<button class="tg${pose?' on':''}" data-t="pose">${I('pose')}${POSE_N[pose]}</button>`,`<button class="tg" data-t="side">${I('swap')}좌우</button>`,`<button class="tg" data-t="photo">${I('image')}사진 분석</button>`);if(LK)T.splice(0,0,`<button class="tg${hasLook()?' on':''}" data-t="look">${I('palette')}${look==='none'?(LOOKS.adjZero(adj)?'색감':'직접 조정'):LOOKS.byId[look].name+(LOOKS.adjZero(adj)?'':' +')}</button>`);
+  T.push(`<button class="tg${burst>1?' on':''}" data-t="burst">${I('bolt')}${burst>1?'연사 '+burst:'연사'}</button>`,`<button class="tg${timer?' on':''}" data-t="timer">${I('timer')}${timer?timer+'초':'타이머'}</button>`,`<button class="tg${poseOn?' on':''}" data-t="pose">${I('pose')}포즈 ${poseOn?'켬':'끔'}</button>`,...(poseOn?[`<button class="tg${poseImg?' on':''}" data-t="poseimg">${I('image')}예시 ${poseImg?'켬':'끔'}</button>`]:[]),`<button class="tg" data-t="side">${I('swap')}좌우</button>`,`<button class="tg" data-t="photo">${I('image')}사진 분석</button>`);if(LK)T.splice(0,0,`<button class="tg${hasLook()?' on':''}" data-t="look">${I('palette')}${look==='none'?(LOOKS.adjZero(adj)?'색감':'직접 조정'):LOOKS.byId[look].name+(LOOKS.adjZero(adj)?'':' +')}</button>`);
   $('#toggles').innerHTML=T.join('')}
 $('#toggles').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='auto'){auto=!auto;if(auto&&feat)rankNow();renderActive();toast(auto?'장면에 맞는 구도를 자동으로 골라요':'자동 추천을 껐어요')}
   if(t==='burst'){burst=burst===1?3:burst===3?6:1;toast(burst>1?`한 번에 ${burst}장 찍어요`:'한 장씩 찍어요')}
   if(t==='timer'){timer=timer===0?3:timer===3?10:0;toast(timer?`${timer}초 뒤에 찍어요`:'타이머를 껐어요')}
-  if(t==='pose'){const r=poseRef();if(!r){toast('예시 사진이 있는 구도에서 쓸 수 있어요');return}pose=(pose+1)%4;if(pose===1&&!r.poly)pose=2;LS.set('pose',pose);toast(pose===0?'포즈 가이드를 껐어요':pose===1?'예시 속 사람 윤곽선에 맞춰 세워 보세요':pose===2?'윤곽선과 예시 사진을 겹쳐 보여요':'예시 사진을 반투명으로 겹쳐요')}
-  if(t==='side'&&pose&&poseRef()){poseFlip=!poseFlip;toast('포즈를 좌우로 뒤집었어요');renderToggles();return}
+  if(t==='pose'){togglePose();return}
+  if(t==='poseimg'){poseImg=!poseImg;LS.set('poseImg',poseImg);toast(poseImg?'윤곽선 뒤에 예시 사진을 반투명으로 보여요':'윤곽선만 보여요')}
+  if(t==='side'&&poseOn&&poseRef()){poseFlip=!poseFlip;toast('포즈를 좌우로 뒤집었어요');renderToggles();return}
   if(t==='side'){const it=BY[active];if(it&&it.kind==='portrait'){S.pSideManual=true;S.pSide=S.pSide==='L'?'R':'L'}else{S.spiralManual=true;if(S.spiralFlip.x===S.spiralFlip.y)S.spiralFlip.x=!S.spiralFlip.x;else S.spiralFlip.y=!S.spiralFlip.y}toast('가이드를 좌우로 뒤집었어요')}
   if(t==='photo')$('#file').click();if(t==='look'){openLookbar();return}renderToggles()};
 
@@ -347,7 +350,7 @@ setInterval(()=>{if(S.mode==='live'&&vid.videoWidth&&!$('#cam').classList.contai
 /* 그리기 */
 function frame(){const W=ov.width,H=ov.height;oc.clearRect(0,0,W,H);
   if(S.mode!=='idle'&&active){const h=PC.hint(active,feat,S,W,H);aligned=!!h.ok;const col=aligned?'rgba(61,220,132,.95)':'rgba(255,216,77,.92)';
-    if(!(pose&&drawPose(oc,W,H,aligned?'rgba(61,220,132,.95)':'rgba(255,255,255,.95)')))PC.drawOverlay(active,oc,W,H,S,{color:col,target:active==='negative'?h.tgt:undefined});
+    if(!(poseOn&&drawPose(oc,W,H,aligned?'rgba(61,220,132,.95)':'rgba(255,255,255,.95)')))PC.drawOverlay(active,oc,W,H,S,{color:col,target:active==='negative'?h.tgt:undefined});
     if(h.src&&h.tgt){const[sx,sy]=h.src;oc.save();oc.strokeStyle='rgba(140,220,255,.95)';oc.lineWidth=2*dpr;oc.beginPath();oc.arc(sx*W,sy*H,10*dpr,0,7);oc.stroke();
       if(!aligned){oc.setLineDash([5*dpr,5*dpr]);oc.beginPath();oc.moveTo(sx*W,sy*H);oc.lineTo(h.tgt[0]*W,h.tgt[1]*H);oc.stroke();oc.setLineDash([]);const p=(Math.sin(performance.now()/180)+1)/2;oc.strokeStyle=col;oc.beginPath();oc.arc(h.tgt[0]*W,h.tgt[1]*H,(12+p*8)*dpr,0,7);oc.stroke()}oc.restore()}
     const t=h.t||'';if(hintEl.dataset.t!==t){hintEl.dataset.t=t;hintEl.innerHTML=t?(aligned?I('check'):'')+'<span>'+t+'</span>':''}hintEl.classList.toggle('ok',aligned);$('#shutter').classList.toggle('ok',aligned);
