@@ -29,15 +29,22 @@ function polyPath(poly,f){const p=new Path2D();poly.forEach(a=>{for(let i=0;i<a.
 
 /* 레퍼런스 선 그림: '따라찍기 무비'와 같은 방식 — 사진 전체의 밝기 경계를 가는 노란 선으로 (배경·사물·사람 모두) */
 const EDGE={},YEL=[255,207,64];
-function refEdges(key,im,W,H){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,f=fit(im,W,H);
+function refEdges(key,im,W,H,pm){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,f=fit(im,W,H);
   /* 화면 크기(최대 1080)에 맞춰 뽑아야 선이 1픽셀로 가늘게 나온다 */
-  const k=Math.min(1,1080/Math.max(f.dw,f.dh)),w=Math.max(2,Math.round(f.dw*k)),h=Math.max(2,Math.round(f.dh*k)),ck=key+'|'+w+'x'+h;if(EDGE[ck])return EDGE[ck];
+  const k=Math.min(1,1080/Math.max(f.dw,f.dh)),w=Math.max(2,Math.round(f.dw*k)),h=Math.max(2,Math.round(f.dh*k)),ck=key+'|'+w+'x'+h+(pm?'|p':'');if(EDGE[ck])return EDGE[ck];let M=null;if(pm){const m=mk(w,h),mg=m.getContext('2d',{willReadFrequently:true});mg.drawImage(pm,0,0,w,h);M=mg.getImageData(0,0,w,h).data}
   const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data,n=w*h,L=new Float32Array(n);
   for(let i=0;i<n;i++)L[i]=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;
   const out=g.createImageData(w,h),o=out.data,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;const gx=-L[i-w-1]-2*L[i-1]-L[i+w-1]+L[i-w+1]+2*L[i+1]+L[i+w+1],gy=-L[i-w-1]-2*L[i-w]-L[i-w+1]+L[i+w-1]+2*L[i+w]+L[i+w+1];
-    const e=ss(.12,.35,Math.hypot(gx,gy));if(e>0){o[i*4]=YEL[0];o[i*4+1]=YEL[1];o[i*4+2]=YEL[2];o[i*4+3]=Math.round(e*255)}}
-  g.putImageData(out,0,0);for(const kk in EDGE)if(kk.startsWith(key+'|'))delete EDGE[kk];return EDGE[ck]=c}
+    let e=ss(.12,.35,Math.hypot(gx,gy));if(M)e*=M[i*4+3]/255;if(e>0){o[i*4]=YEL[0];o[i*4+1]=YEL[1];o[i*4+2]=YEL[2];o[i*4+3]=Math.round(e*255)}}
+  g.putImageData(out,0,0);for(const kk in EDGE)if(kk.startsWith(key+'|')&&kk!==ck&&kk.endsWith('|p')===!!pm)delete EDGE[kk];return EDGE[ck]=c}
+/* 예시 사진의 사람 영역 (윤곽선이 있으면 그것으로, 없으면 기기 안에서 사람을 분리) — 조금 부풀려서 머리카락·손끝 선도 살림 */
+const PM={};
+function personMask(ref){const k=ref.pid;if(PM[k]!==undefined)return PM[k];const im=ref.p.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=360,h=Math.round(360*ih/iw);
+  if(ref.poly){const c=mk(w,h),g=c.getContext('2d');g.fillStyle='#fff';g.strokeStyle='#fff';g.lineWidth=w*.025;g.lineJoin='round';const p=polyPath(ref.poly,{ox:0,oy:0,dw:w,dh:h});g.fill(p);g.stroke(p);return PM[k]=c}
+  PM[k]=null;const c=mk(256,Math.round(256*ih/iw));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  segReady().then(ss=>new Promise(res=>{ss.onResults(r=>{try{const o=mk(w,h),g=o.getContext('2d');g.filter='blur(2px)';g.drawImage(r.segmentationMask,0,0,w,h);g.filter='none';
+    const d=g.getImageData(0,0,w,h);let rN=0;for(let i=0;i<d.data.length;i+=4)if(d.data[i]>128)rN++;for(let i=0;i<d.data.length;i+=4){const v=rN?d.data[i]:d.data[i+3];d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=v>90?255:v*2}g.putImageData(d,0,0);PM[k]=o}catch(e){}res()});ss.send({image:c}).catch(()=>res())})).catch(()=>{});return null}
 
 /* ---------- 카메라 속 사람 분리 (기기 안에서) ---------- */
 let segP=null,seg=null,segBusy=false,segFail=false;
@@ -83,7 +90,7 @@ function draw(c,W,H,ref,o){const im=ref.p.img,f=fit(im,W,H),hit=o.score>=80,dpr=
   const line=hit?'rgba(61,220,132,.98)':'rgba(255,255,255,.96)';c.save();if(o.flip){c.translate(W,0);c.scale(-1,1)}
   if(o.mode==='ghost'||(o.mode==='blink'&&Math.floor(o.now/450)%2===0)){c.globalAlpha=o.mode==='ghost'?o.op:.85;c.drawImage(im,f.ox,f.oy,f.dw,f.dh);c.globalAlpha=1}
   if(o.mode==='split'){const x=o.split*W;c.save();c.beginPath();c.rect(0,0,x,H);c.clip();c.drawImage(im,f.ox,f.oy,f.dw,f.dh);c.restore()}
-  if(o.mode==='edge'||o.mode==='ghost'){c.globalAlpha=o.mode==='edge'?o.eo:o.eo*.7;c.drawImage(refEdges(ref.pid,im,W,H),f.ox,f.oy,f.dw,f.dh);c.globalAlpha=1}
+  if(o.mode==='edge'||o.mode==='ghost'){c.globalAlpha=o.mode==='edge'?o.eo:o.eo*.7;const pm=o.scope==='person'?personMask(ref):null;c.drawImage(refEdges(ref.pid,im,W,H,pm),f.ox,f.oy,f.dw,f.dh);c.globalAlpha=1}
   if(ref.poly&&lw>0&&o.mode!=='split'&&o.mode!=='off'){const p=polyPath(ref.poly,f);c.lineJoin='round';c.lineCap='round';
     c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=(lw+1.6)*dpr;c.stroke(p);c.strokeStyle=line;c.lineWidth=lw*dpr;c.stroke(p)}
   c.restore();
