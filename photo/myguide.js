@@ -12,13 +12,13 @@ async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{con
 
 /* ---------- 사람 분리 ---------- */
 let segP=null;
-function segReady(){if(segP)return segP;segP=new Promise((res,rej)=>{const go=async()=>{try{const ss=new window.SelfieSegmentation({locateFile:f=>HERE+'vendor/selfie/'+f});ss.setOptions({modelSelection:0,selfieMode:false});await ss.initialize();res(ss)}catch(e){segP=null;rej(e)}};
+function segReady(){if(segP)return segP;segP=new Promise((res,rej)=>{const go=async()=>{try{const ss=new window.SelfieSegmentation({locateFile:f=>HERE+'vendor/selfie/'+f});ss.setOptions({modelSelection:1,selfieMode:false});await ss.initialize();res(ss)}catch(e){segP=null;rej(e)}};
   if(window.SelfieSegmentation)return go();const s=document.createElement('script');s.src=HERE+'vendor/selfie/selfie_segmentation.js';s.onload=go;s.onerror=e=>{segP=null;rej(e)};document.head.appendChild(s)});return segP}
 let segQ=Promise.resolve();
 function maskOf(c){const job=segQ.then(async()=>{const ss=await segReady();const w=Math.min(c.width,512),inp=mkC(w,w*c.height/c.width);inp.getContext('2d').drawImage(c,0,0,inp.width,inp.height);
   return new Promise((res,rej)=>{ss.onResults(r=>{try{const gw=128,gh=Math.round(gw*c.height/c.width),m=mkC(gw,gh),x=m.getContext('2d');x.drawImage(r.segmentationMask,0,0,gw,gh);const d=x.getImageData(0,0,gw,gh).data;
     /* 가면 값이 알파 또는 빨강 채널에 있다 */
-    let aV=0,rV=0;for(let i=0;i<d.length;i+=4){aV+=d[i+3]>5&&d[i+3]<250?1:0;rV+=d[i]>5&&d[i]<250?1:0}const ch=rV>aV?0:3;const g=new Uint8Array(gw*gh);for(let i=0;i<g.length;i++)g[i]=d[i*4+ch]>128?1:0;res({g,w:gw,h:gh})}catch(e){rej(e)}});ss.send({image:inp}).catch(rej)})});segQ=job.catch(()=>{});return job}
+    let rN=0;for(let i=0;i<d.length;i+=4)if(d[i]>128)rN++;const ch=rN?0:3;const g=new Uint8Array(gw*gh);for(let i=0;i<g.length;i++)g[i]=d[i*4+ch]>128?1:0;res({g,w:gw,h:gh})}catch(e){rej(e)}});ss.send({image:inp}).catch(rej)})});segQ=job.catch(()=>{});return job}
 
 /* ---------- 윤곽선: 가장 큰 사람 덩어리의 바깥 경계를 따라가 단순화 ---------- */
 function largest(M){const {g,w,h}=M,lab=new Int32Array(w*h);let best=0,bestN=0,n=0;const st=[];

@@ -16,6 +16,7 @@ const P={
  plus:'<path d="M12 5v14M5 12h14"/>',
  pose:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M8 21l4-8 4 8M6 10l6-1 6 1" stroke-dasharray="2 1.6"/>',
  swap:'<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/>',
+ compare:'<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/>',
  level:'<path d="M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4.5"/>',
  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>',
  share:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13.5V18a2 2 0 002 2h10a2 2 0 002-2v-4.5"/>',
@@ -120,9 +121,10 @@ ${C.dock?`<div class="dock" id="dock"><button class="btn pri" id="dCam">${I('cam
 <section id="cam" class="hidden" aria-label="촬영">
  <div class="ctop"><button class="cbtn" id="cBack" aria-label="홈으로">${I('back')}</button><button class="gpick" id="cPick"><em id="cAuto" class="hidden">자동</em><span id="cName"></span>${I('chev')}</button><button class="cbtn" id="cFav" aria-label="이 구도 즐겨찾기">${I('heart')}</button><button class="cbtn" id="cAspect">3:4</button><button class="cbtn" id="cInfo" aria-label="촬영 방법">${I('info')}</button></div>
  <div class="stage" id="stage"><div class="view" id="view"><video id="vid" playsinline muted autoplay></video><img class="still" id="still" alt=""><canvas id="glv" class="glv"></canvas><canvas id="ov"></canvas>
-  <div class="hint" id="hint"></div>${C.bigView?`<button class="vexp" id="cExp" aria-label="화면 넓게 보기"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:''}<div class="badges"><span class="badge" id="bPhone"></span><span class="badge hidden" id="bLevel"></span></div><div class="zoom hidden" id="zoom"></div>
+  <div class="hint" id="hint"></div><div class="fscore hidden" id="fscore" aria-live="polite"></div>${C.bigView?`<button class="vexp" id="cExp" aria-label="화면 넓게 보기"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:''}<div class="badges"><span class="badge" id="bPhone"></span><span class="badge hidden" id="bLevel"></span></div><div class="zoom hidden" id="zoom"></div>
   <div class="count hidden" id="count"></div><div class="flash" id="flash"></div>
   <div class="msg" id="msg">${I('camera')}<p id="msgT">카메라를 켜는 중…</p><button class="btn pri" id="mRetry">카메라 다시 켜기</button><button class="btn glass" id="mPhoto">${I('image')}찍어둔 사진으로 연습</button></div></div></div>
+ <div class="fmodes hidden" id="fmodes"></div>
  <div class="say-cam hidden" id="sayCam"><div class="tx"><small>이렇게 말해보세요</small><b id="sayT"></b></div><button id="sayN" aria-label="다른 멘트">${I('next')}</button></div>
  ${C.sceneRec?`<div class="cchips" id="cchips"></div>`:''}
  <div class="cstrip" id="cstrip"></div>
@@ -280,18 +282,23 @@ function setupZoom(){const z=$('#zoom');z.classList.add('hidden');try{const tr=s
   z.innerHTML=o.map(v=>`<button data-z="${v}" class="${v===1?'on':''}">${v}x</button>`).join('');z.classList.remove('hidden');z.onclick=async e=>{const b=e.target.closest('[data-z]');if(!b)return;try{await tr.applyConstraints({advanced:[{zoom:+b.dataset.z}]});z.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}catch(_){}}}catch(e){}}
 $('#mRetry').onclick=startCam;$('#mPhoto').onclick=()=>$('#file').click();
 $('#cFlip').onclick=()=>{S.facing=S.facing==='environment'?'user':'environment';startCam()};
-/* 포즈 가이드: 예시 사진 속 사람 윤곽선(미리 뽑아 둔 outlines.js)을 카메라에 그대로 겹친다.
-   poseOn 켜고 끄기 · poseImg 반투명 예시 사진도 같이 보기 */
-let poseOn=LS.get('poseOn',C.poseDefault?true:false),poseImg=LS.get('poseImg',true),poseFlip=false;
+/* 따라찍기: 예시 사진 속 사람을 그대로 따라 찍는다 (follow.js — '따라찍기 카메라' 앱의 방식)
+   fmode: 윤곽선 edge · 반투명 ghost · 반반 split · 깜빡이 blink · 끔 off */
+const FL=window.Follow||null;
+let fmode=LS.get('fmode',C.poseDefault?'edge':'off'),fop=LS.get('fop',.35),fauto=LS.get('fauto',true),fsplit=.5,poseFlip=false,fHold=0;
+if(!FL)fmode='off';
+let poseOn=fmode!=='off';
 function poseRef(){const it=BY[active];const p=it&&PC.photoOf(it);if(!p)return null;if(it.my)return{p,pid:it.id,poly:it.poly};const m=/photo-\d+-[0-9a-f]+/.exec(p.img.src);return{p,pid:m&&m[0],poly:(window.POSE_OUTLINES||{})[m&&m[0]]}}
-function drawPose(c,W,H,col){const r=poseRef();if(!r||!r.p.ok)return false;const im=r.p.img,iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,H/ih),dw=iw*k,dh=ih*k,ox=(W-dw)/2,oy=(H-dh)/2;
-  c.save();if(poseFlip){c.translate(W,0);c.scale(-1,1)}
-  if(poseImg||!r.poly){c.globalAlpha=r.poly?.28:.42;c.drawImage(im,ox,oy,dw,dh);c.globalAlpha=1}
-  if(r.poly){c.lineJoin='round';c.lineCap='round';const path=new Path2D();r.poly.forEach(a=>{for(let i=0;i<a.length;i+=2){const x=ox+a[i]*dw,y=oy+a[i+1]*dh;i?path.lineTo(x,y):path.moveTo(x,y)}path.closePath()});
-    c.fillStyle='rgba(255,255,255,.10)';c.fill(path);
-    c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=7*dpr;c.stroke(path);c.strokeStyle=col;c.lineWidth=3.2*dpr;c.stroke(path)}
-  c.restore();return true}
-function togglePose(){poseOn=!poseOn;LS.set('poseOn',poseOn);const r=poseRef();toast(!poseOn?'포즈 가이드를 껐어요':!r?'예시 사진이 있는 구도를 고르면 윤곽선이 나와요':r.poly?'예시 속 사람 윤곽선 안에 들어오게 세워 보세요':'이 사진은 윤곽선이 없어 예시 사진만 겹쳐요');renderToggles()}
+function grabSmall(w,h){if(S.mode==='still'){if(!still.naturalWidth)return null}else if(!vid.videoWidth)return null;const src=S.mode==='still'?still:vid,sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight,cr=PC.getCrop(sw,sh,curAR()),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(S.mirror&&S.mode!=='still'){x.translate(w,0);x.scale(-1,1)}x.drawImage(src,cr.x,cr.y,cr.w,cr.h,0,0,w,h);return c}
+function setFmode(m,quiet){fmode=m;poseOn=m!=='off';LS.set('fmode',m);renderFmodes();if(poseOn&&FL)FL.warm();if(quiet)return;const r=poseRef();
+  toast(m==='off'?'따라찍기 가이드를 껐어요':!r?'예시 사진이 있는 구도를 고르면 따라찍기 가이드가 나와요':({edge:r.poly?'예시 속 사람 윤곽선 안에 들어오게 맞춰요':'예시의 선이 겹치게 맞춰요',ghost:'예시를 흐리게 깔아요 · 표정·조명까지 비교해요',split:'가운데 선을 끌어서 경계가 이어지는지 봐요',blink:'예시와 번갈아 보여서 다른 곳이 튀어 보여요'})[m])}
+function renderFmodes(){const el=$('#fmodes');if(!el)return;const r=poseRef();el.classList.toggle('hidden',!FL||!r);if(!FL)return;
+  el.innerHTML=`<div class="fm" role="tablist" aria-label="따라찍기 가이드 방식">${FL.MODES.map(([k,n])=>`<button role="tab" aria-selected="${fmode===k}" class="${fmode===k?'on':''}" data-fm="${k}">${n}</button>`).join('')}</div>`+(fmode==='ghost'?`<label class="fop"><span>예시 진하기</span><input type="range" id="fopR" min="15" max="85" value="${Math.round(fop*100)}" aria-label="가이드 진하기"></label>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('#fmodes [data-fm]');if(b)setFmode(b.dataset.fm)});
+document.addEventListener('input',e=>{if(e.target.id==='fopR'){fop=e.target.value/100;LS.set('fop',fop)}});
+function togglePose(){setFmode(fmode==='off'?'edge':'off')}
+(()=>{let drag=false;const v=$('#view');if(!v)return;const mv=e=>{const r=v.getBoundingClientRect();fsplit=Math.max(.05,Math.min(.95,(e.clientX-r.left)/r.width))};
+  v.addEventListener('pointerdown',e=>{if(fmode!=='split'||!poseRef())return;drag=true;mv(e)});addEventListener('pointermove',e=>{if(drag)mv(e)});addEventListener('pointerup',()=>drag=false)})();
 let wide=LS.get('wide',false);function applyWide(){$('#cam').classList.toggle('wide',wide);const b=$('#cExp');if(b)b.classList.toggle('on',wide);requestAnimationFrame(fit)}
 if($('#cExp')){$('#cExp').onclick=e=>{e.stopPropagation();wide=!wide;LS.set('wide',wide);applyWide();toast(wide?'화면을 넓게 봐요 · 옆으로 밀면 구도가 바뀌어요':'구도 고르는 줄을 다시 보여줘요')};applyWide()}
 $('#cAspect').onclick=()=>{ai=(ai+1)%ASP.length;$('#cAspect').textContent=ASP[ai].join(':');if(S.mode!=='still'){fit();ema={}}};
@@ -313,9 +320,9 @@ $('#cstrip').onclick=e=>{if(e.target.closest('[data-addmy]')){addMy();return}if(
 (function(){let x0=null,y0=0;view.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   view.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;
     const ids=stripIds();if(!ids.length)return;let i=ids.indexOf(active);i=i<0?0:(i+(dx<0?1:-1)+ids.length)%ids.length;setActive(ids[i],true);toast(BY[ids[i]].name)},{passive:true})})();
-function setActive(id,manual){if(!BY[id])return;if(!C.sceneRec&&!pool.includes(id)){pool.unshift(id);renderStrip()}if(manual&&auto){auto=false;renderToggles();const a=$('#cstrip [data-auto]');a&&a.classList.remove('on')}if(BY[id].my&&!poseOn){poseOn=true;LS.set('poseOn',true);renderToggles()}active=id;$$('#cstrip .gth[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===id));renderActive();
+function setActive(id,manual){if(!BY[id])return;if(!C.sceneRec&&!pool.includes(id)){pool.unshift(id);renderStrip()}if(manual&&auto){auto=false;renderToggles();const a=$('#cstrip [data-auto]');a&&a.classList.remove('on')}if(BY[id].my&&fmode==='off')setFmode('edge',true);if(FL)FL.reset(null);active=id;$$('#cstrip .gth[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===id));renderActive();
   const el=$(`#cstrip [data-g="${id}"]`);el&&el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
-function renderActive(){const it=BY[active];const cf=$('#cFav');if(cf){const on=favs.has(active);cf.innerHTML=I('heart',on?'fill':'');cf.classList.toggle('fav',on)}$('#cName').textContent=it?it.name:'';$('#cAuto').classList.toggle('hidden',!auto);$('#bPhone').innerHTML=I('phone')+(it&&it.phone||'자유');
+function renderActive(){const it=BY[active];renderFmodes();const cf=$('#cFav');if(cf){const on=favs.has(active);cf.innerHTML=I('heart',on?'fill':'');cf.classList.toggle('fav',on)}$('#cName').textContent=it?it.name:'';$('#cAuto').classList.toggle('hidden',!auto);$('#bPhone').innerHTML=I('phone')+(it&&it.phone||'자유');
   const m=(ments&&ments.length?ments:(it&&it.ments&&it.ments.length?it.ments:(C.defaultMents||[])));$('#sayCam').classList.toggle('hidden',!m.length||C.showMents===false);if(m.length)$('#sayT').textContent='“'+m[mi%m.length]+'”'}
 $('#sayN').onclick=()=>{mi++;renderActive()};
 $('#cPick').onclick=()=>openPicker();
@@ -328,14 +335,14 @@ function openPicker(){const cats=CATS;let pc=BY[active]?BY[active].cat:cats[0];
 
 /* 토글 */
 function renderToggles(){const T=[];if(autoPool.length&&!C.sceneRec)T.push(`<button class="tg${auto?' on':''}" data-t="auto">${I('spark')}자동 추천</button>`);
-  T.push(`<button class="tg${burst>1?' on':''}" data-t="burst">${I('bolt')}${burst>1?'연사 '+burst:'연사'}</button>`,`<button class="tg${timer?' on':''}" data-t="timer">${I('timer')}${timer?timer+'초':'타이머'}</button>`,`<button class="tg${poseOn?' on':''}" data-t="pose">${I('pose')}포즈 ${poseOn?'켬':'끔'}</button>`,...(poseOn?[`<button class="tg${poseImg?' on':''}" data-t="poseimg">${I('image')}예시 ${poseImg?'켬':'끔'}</button>`]:[]),`<button class="tg" data-t="side">${I('swap')}좌우</button>`,`<button class="tg" data-t="photo">${I('image')}사진 분석</button>`);if(LK)T.splice(0,0,`<button class="tg${hasLook()?' on':''}" data-t="look">${I('palette')}${look==='none'?(LOOKS.adjZero(adj)?'색감':'직접 조정'):LOOKS.byId[look].name+(LOOKS.adjZero(adj)?'':' +')}</button>`);
+  T.push(`<button class="tg${burst>1?' on':''}" data-t="burst">${I('bolt')}${burst>1?'연사 '+burst:'연사'}</button>`,`<button class="tg${timer?' on':''}" data-t="timer">${I('timer')}${timer?timer+'초':'타이머'}</button>`,...(FL&&poseOn?[`<button class="tg${fauto?' on':''}" data-t="fauto">${I('spark')}${fauto?'자동 촬영':'자동 끔'}</button>`]:[]),`<button class="tg" data-t="side">${I('swap')}좌우</button>`,`<button class="tg" data-t="photo">${I('image')}사진 분석</button>`);if(LK)T.splice(0,0,`<button class="tg${hasLook()?' on':''}" data-t="look">${I('palette')}${look==='none'?(LOOKS.adjZero(adj)?'색감':'직접 조정'):LOOKS.byId[look].name+(LOOKS.adjZero(adj)?'':' +')}</button>`);
   $('#toggles').innerHTML=T.join('')}
 $('#toggles').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='auto'){auto=!auto;if(auto&&feat)rankNow();renderActive();toast(auto?'장면에 맞는 구도를 자동으로 골라요':'자동 추천을 껐어요')}
   if(t==='burst'){burst=burst===1?3:burst===3?6:1;toast(burst>1?`한 번에 ${burst}장 찍어요`:'한 장씩 찍어요')}
   if(t==='timer'){timer=timer===0?3:timer===3?10:0;toast(timer?`${timer}초 뒤에 찍어요`:'타이머를 껐어요')}
   if(t==='pose'){togglePose();return}
-  if(t==='poseimg'){poseImg=!poseImg;LS.set('poseImg',poseImg);toast(poseImg?'윤곽선 뒤에 예시 사진을 반투명으로 보여요':'윤곽선만 보여요')}
+  if(t==='fauto'){fauto=!fauto;LS.set('fauto',fauto);toast(fauto?'일치도 80%를 넘겨 잠깐 버티면 자동으로 찍어요':'자동 촬영을 껐어요')}
   if(t==='side'&&poseOn&&poseRef()){poseFlip=!poseFlip;toast('포즈를 좌우로 뒤집었어요');renderToggles();return}
   if(t==='side'){const it=BY[active];if(it&&it.kind==='portrait'){S.pSideManual=true;S.pSide=S.pSide==='L'?'R':'L'}else{S.spiralManual=true;if(S.spiralFlip.x===S.spiralFlip.y)S.spiralFlip.x=!S.spiralFlip.x;else S.spiralFlip.y=!S.spiralFlip.y}toast('가이드를 좌우로 뒤집었어요')}
   if(t==='photo')$('#file').click();if(t==='look'){openLookbar();return}renderToggles()};
@@ -349,9 +356,14 @@ function rankNow(force){const best=autoPool.slice().sort((a,b)=>(ema[b]||0)-(ema
 setInterval(()=>{if(S.mode==='live'&&vid.videoWidth&&!$('#cam').classList.contains('hidden')){try{onFeat(PC.analyze(vid,vid.videoWidth,vid.videoHeight,S.mirror,curAR()))}catch(e){}}},380);
 
 /* 그리기 */
+function followUI(st){const sc=$('#fscore'),sh=$('#shutter');if(!sc)return;if(!st){sc.classList.add('hidden');sh.style.removeProperty('--m');fHold=0;return}const v=Math.round(st.score);sc.classList.remove('hidden');sc.classList.toggle('ok',v>=80);sc.classList.toggle('mid',v>=55&&v<80);sc.innerHTML=`<b>${v}</b><small>% 일치</small>`;sh.style.setProperty('--m',v);
+  if(fauto&&v>=80&&S.mode==='live'&&vid.videoWidth&&!busy&&!$('#sheet').classList.contains('on')&&performance.now()-lastShotT>3500){const t=performance.now();if(!fHold)fHold=t;else if(t-fHold>900){fHold=0;autoShot=true;sh.click()}}else if(v<80)fHold=0}
+let autoShot=false,lastShotT=0,shotFollow=null;
 function frame(){const W=ov.width,H=ov.height;oc.clearRect(0,0,W,H);
   if(S.mode!=='idle'&&active){const h=PC.hint(active,feat,S,W,H);aligned=!!h.ok;const col=aligned?'rgba(61,220,132,.95)':'rgba(255,216,77,.92)';
-    if(!(poseOn&&drawPose(oc,W,H,aligned?'rgba(61,220,132,.95)':'rgba(255,255,255,.95)')))PC.drawOverlay(active,oc,W,H,S,{color:col,target:active==='negative'?h.tgt:undefined});
+    let fol=null;if(poseOn&&FL){const r=poseRef();if(r&&r.p.ok){const now=performance.now(),rt=poseFlip&&r.poly?{p:r.p,pid:r.pid+'|f',poly:r.poly.map(a=>a.map((v,i)=>i%2?v:1-v))}:r;fol=FL.tick(rt,W,H,grabSmall,now);FL.draw(oc,W,H,r,{mode:fmode,op:fop,split:fsplit,now,flip:poseFlip,score:fol.score,cells:fol.cells,cellsOn:fmode!=='split',dpr})}}
+    followUI(fol);if(fol){h.t=fol.tip||'예시와 똑같이 맞춰 보세요';h.ok=fol.score>=80;aligned=h.ok;h.src=null}
+    else PC.drawOverlay(active,oc,W,H,S,{color:col,target:active==='negative'?h.tgt:undefined});
     if(h.src&&h.tgt){const[sx,sy]=h.src;oc.save();oc.strokeStyle='rgba(140,220,255,.95)';oc.lineWidth=2*dpr;oc.beginPath();oc.arc(sx*W,sy*H,10*dpr,0,7);oc.stroke();
       if(!aligned){oc.setLineDash([5*dpr,5*dpr]);oc.beginPath();oc.moveTo(sx*W,sy*H);oc.lineTo(h.tgt[0]*W,h.tgt[1]*H);oc.stroke();oc.setLineDash([]);const p=(Math.sin(performance.now()/180)+1)/2;oc.strokeStyle=col;oc.beginPath();oc.arc(h.tgt[0]*W,h.tgt[1]*H,(12+p*8)*dpr,0,7);oc.stroke()}oc.restore()}
     const t=h.t||'';if(hintEl.dataset.t!==t){hintEl.dataset.t=t;hintEl.innerHTML=t?(aligned?I('check'):'')+'<span>'+t+'</span>':''}hintEl.classList.toggle('ok',aligned);$('#shutter').classList.toggle('ok',aligned);
@@ -369,16 +381,16 @@ function grab(){const cr=PC.getCrop(vid.videoWidth,vid.videoHeight,curAR()),c=do
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
 $('#shutter').onclick=async()=>{if(S.mode==='still'){$('#file').click();return}if(S.mode!=='live'||!vid.videoWidth){startCam();return}if(busy)return;busy=true;
   try{if(timer){const ce=$('#count');ce.classList.remove('hidden');for(let n=timer;n>0;n--){ce.textContent=n;await sleep(1000)}ce.classList.add('hidden')}
-    shots=[];origs=[];for(let i=0;i<burst;i++){$('#shotN').textContent=burst>1?i+1:'';$('#flash').animate([{opacity:.55},{opacity:0}],{duration:180});shots.push(await grab());if(i<burst-1)await sleep(240)}$('#shotN').textContent='';
-    USE.c[active]=(USE.c[active]||0)+1;if(look!=='none')USE.l[look]=(USE.l[look]||0)+1;LS.set('use',USE);try{C.onShot&&C.onShot(session,active,shots.length)}catch(e){}const u=URL.createObjectURL(shots[shots.length-1]);$('#cLast').innerHTML=`<img src="${u}" alt="">`;showShots()}finally{busy=false}};
+    shotFollow=poseOn&&FL&&poseRef()&&FL.state.key?{ref:poseRef(),score:FL.state.score,flip:poseFlip}:null;if(autoShot){autoShot=false;toast('일치도 80% · 자동으로 찍었어요')}shots=[];origs=[];for(let i=0;i<burst;i++){$('#shotN').textContent=burst>1?i+1:'';$('#flash').animate([{opacity:.55},{opacity:0}],{duration:180});shots.push(await grab());if(i<burst-1)await sleep(240)}$('#shotN').textContent='';
+    USE.c[active]=(USE.c[active]||0)+1;if(look!=='none')USE.l[look]=(USE.l[look]||0)+1;LS.set('use',USE);try{C.onShot&&C.onShot(session,active,shots.length)}catch(e){}lastShotT=performance.now();const u=URL.createObjectURL(shots[shots.length-1]);$('#cLast').innerHTML=`<img src="${u}" alt="">`;showShots()}finally{busy=false}};
 $('#cLast').onclick=()=>{shots.length?showShots():$('#file').click()};
 const NATIVE=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.savePhoto;
 function saveFiles(files){if(NATIVE){Promise.all(files.map(f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}))).then(urls=>{urls.forEach(u=>NATIVE.postMessage(u));toast(files.length>1?`사진첩에 ${files.length}장 저장했어요`:'사진첩에 저장했어요');try{C.onSave&&C.onSave(files.length)}catch(e){}});return}try{C.onSave&&C.onSave(files.length)}catch(e){}try{if(navigator.canShare&&navigator.canShare({files}))return navigator.share({files}).catch(()=>{})}catch(e){}files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});toast('저장했어요')}
 function showShots(){const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-'),files=shots.map((b,i)=>new File([b],`${C.filePrefix||'photo'}-${ts}-${i+1}.jpg`,{type:'image/jpeg'}));
   openSheet(shots.length>1?`찍은 사진 ${shots.length}장`:'찍은 사진',`<div class="shots">${shots.map((b,i)=>`<figure><img id="sh${i}" alt="찍은 사진 ${i+1}">${LK&&origs[i]?`<button class="lk" data-e="${i}">${I('palette')}편집</button>`:''}${MG?`<button class="gd" data-gd="${i}">${I('user')}가이드로</button>`:''}<button data-s="${i}">${I('download')}저장</button></figure>`).join('')}</div><p class="note">${NATIVE?'저장을 누르면 사진첩에 바로 들어가요.':'아이폰은 저장을 누른 뒤 아래 메뉴에서 ‘이미지 저장’을 고르면 사진첩에 들어가요. 안드로이드는 갤러리에 바로 저장돼요.'}${C.reviewTip?'<br>'+C.reviewTip:''}</p>`,
-   `<button class="btn pri wide" id="saveAll">${I('download')}${shots.length>1?'전부 사진첩에 저장':'사진첩에 저장'}</button>`,{dark:true});
+   `${shotFollow?`<button class="btn glass wide" id="saveCmp">${I('compare')}예시와 나란히 비교컷 저장 · ${Math.round(shotFollow.score)}%</button>`:''}<button class="btn pri wide" id="saveAll">${I('download')}${shots.length>1?'전부 사진첩에 저장':'사진첩에 저장'}</button>`,{dark:true});
   shots.forEach((b,i)=>{const fr=new FileReader();fr.onload=()=>{const im=$('#sh'+i);if(im)im.src=fr.result};fr.readAsDataURL(b)});
-  $('#shB').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){openEditor(+ed.dataset.e);return}const gd=e.target.closest('[data-gd]');if(gd){gd.disabled=true;MG.add([shots[+gd.dataset.gd]]).then(r=>{toast(r.length?'내 가이드에 저장했어요. 카메라 ‘내 가이드’에서 다시 따라 찍을 수 있어요':'저장하지 못했어요');gd.textContent='저장됨'});return}const b=e.target.closest('[data-s]');if(b)saveFiles([files[+b.dataset.s]])};$('#saveAll').onclick=()=>saveFiles(files)}
+  $('#shB').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){openEditor(+ed.dataset.e);return}const gd=e.target.closest('[data-gd]');if(gd){gd.disabled=true;MG.add([shots[+gd.dataset.gd]]).then(r=>{toast(r.length?'내 가이드에 저장했어요. 카메라 ‘내 가이드’에서 다시 따라 찍을 수 있어요':'저장하지 못했어요');gd.textContent='저장됨'});return}const b=e.target.closest('[data-s]');if(b)saveFiles([files[+b.dataset.s]])};$('#saveAll').onclick=()=>saveFiles(files);const sc=$('#saveCmp');if(sc)sc.onclick=async()=>{sc.disabled=true;try{const b=await FL.compareCut(shotFollow.ref,shots[shots.length-1],shotFollow.score,shotFollow.flip);saveFiles([new File([b],`${C.filePrefix||'photo'}-${ts}-compare.jpg`,{type:'image/jpeg'})])}catch(e){toast('비교컷을 만들지 못했어요')}sc.disabled=false}}
 
 /* ---------- 색감 ---------- */
 function adjPanel(el,A,onCh){el.innerHTML=LOOKS.ADJ_UI.map(([k,n,mn,mx])=>`<label class="adr"><span>${n}</span><input type="range" min="${mn*100}" max="${mx*100}" value="${Math.round((A[k]||0)*100)}" data-k="${k}"><i>${Math.round((A[k]||0)*100)}</i></label>`).join('')+`<button class="cc adreset" data-reset="1">${I('flip')}초기화</button>`;

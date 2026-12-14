@@ -329,3 +329,19 @@ html.pe-open .toast{bottom:auto!important;top:calc(env(safe-area-inset-top) + 62
 .myx .ic{width:14px;height:14px}.myx.on{background:#e5484d}
 .shots button.gd{left:8px;right:auto;top:8px;bottom:auto}
 .shots button.gd .ic{width:15px;height:15px}
+
+/* ---------- 따라찍기 (follow.js) ---------- */
+.fscore{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;display:flex;align-items:baseline;gap:2px;padding:7px 14px 7px 16px;border-radius:999px;background:rgba(14,15,18,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;pointer-events:none;font-variant-numeric:tabular-nums;transition:background .2s}
+.fscore b{font-size:22px;font-weight:800;line-height:1;letter-spacing:-.02em}.fscore small{font-size:13px;font-weight:700;opacity:.85}
+.fscore.mid{background:rgba(120,92,0,.78)}.fscore.ok{background:rgba(29,160,90,.92)}
+#cam:has(.fscore:not(.hidden)) .hint{top:auto;bottom:58px}
+.fmodes{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px 0}
+.fm{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}.fm::-webkit-scrollbar{display:none}
+.fm button{flex:none;min-width:56px;height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.72);font:700 15px/1 inherit;font-family:inherit;letter-spacing:-.01em}
+.fm button.on{color:var(--accent);background:rgba(255,255,255,.08)}
+.fop{display:flex;align-items:center;gap:10px;width:min(100%,320px);height:36px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8)}
+.fop input{flex:1;accent-color:var(--accent);height:28px}
+.shot{--m:0}
+.shot::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--m) * 1%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));pointer-events:none;transition:background .2s}
+.btn.wide+.btn.wide{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.fscore,.shot::before{transition:none}}

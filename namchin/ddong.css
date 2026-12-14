@@ -220,3 +220,16 @@ html:has(body.s5){background:#fff}
 .pcf .it:first-child .it-ph img{aspect-ratio:3/4.1!important}
 .pcf .ff{pointer-events:none}
 .pc-say{margin-top:6px}
+
+/* ---------- 새 카메라 화면 (2026-12) — 화면을 최대한 넓게, 도구는 작은 아이콘으로 ---------- */
+#cam .toggles.side{right:18px;top:calc(env(safe-area-inset-top) + 72px);gap:8px}
+#cam .toggles.side .tg{width:44px;height:44px;border-radius:50%;font-size:0;gap:0;background:rgba(14,15,18,.5)}
+#cam .toggles.side .tg .ic{width:21px;height:21px}
+#cam .toggles.side .tg.on{background:#fff;color:#111}
+#cam .say-cam{margin:6px 12px 0;padding:4px 4px 4px 14px;border-radius:14px;min-height:44px}
+#cam .say-cam small{display:none}
+#cam .say-cam b{font-size:14px;font-weight:700}
+#cam .say-cam b::before{content:"말하기 · ";color:rgba(255,255,255,.55);font-weight:600}
+#cam .say-cam button{width:40px;height:40px}
+#cam .view{border-radius:22px}
+#cam .hint{font-size:14px;font-weight:700}
