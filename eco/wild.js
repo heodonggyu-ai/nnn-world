@@ -560,10 +560,117 @@ const BDF=[
  {id:'bdlenok',n:'열목어',w:'creek',m:fish({col:'#8a7a5a',belly:'#e0d0b0',spot:'#3a2a20',sz:1.8}),f:'눈이 빨갛게 보여서 열목어예요. 아주 차가운 계곡물에만 살아요.'},
  {id:'bdtrout',n:'둑중개',w:'creek',m:fish({col:'#7a6a5a',belly:'#c8b898',deep:.7,sz:1.1}),f:'바닥 돌 밑에 숨어 사는 머리 큰 물고기예요. 물이 깨끗해야만 살아요.'}
 ];
-const XDATA2={bd:[BDA,BDP,BDF],
+const HLA=[
+ {id:'hlroe',n:'노루',r:'paddy',beh:'walk',m:mammalX({fur:'#b08a5a',belly:'#e8dcc8',sz:1.7,ll:1.1,bl:.95,el:1.1,ear:'point',tail:'short',mark:(b,s,ll)=>{b.add(S('#ffffff',0,ll+.32*s,-.36*s,.16*s,.14*s,.06*s))}}),time:'any',cnt:4,shy:1,f:['엉덩이에 하얀 털이 있어서 도망칠 때 하얀 엉덩이가 보여요.','한라산에서 가장 쉽게 만날 수 있는 큰 동물이에요.','한때 수가 크게 줄었다가 보호해서 다시 늘었어요.']},
+ {id:'hlbadger',n:'오소리',r:'val',beh:'walk',m:mammalX({fur:'#6a6460',belly:'#2a2624',face:'#f4f0e8',sz:1.3,ll:.6,bl:1.1,bw:1.2,ear:'round',tail:'short',mark:stripes('#2a2624',1)}),time:'night',cnt:2,shy:1,f:['얼굴에 하얀 줄무늬가 있어요.','앞발 발톱이 커서 굴을 잘 파요.','밤에 나와 지렁이와 열매를 먹어요.']},
+ {id:'hlpitta',n:'팔색조',r:'val',beh:'hop',m:bird({body:'#4ab070',belly:'#f2d090',head:'#2a2420',cap:'#c8843a',wing:'#3a8ad8',wbar:'#5ad0e8',tail:'#2a2420',tl:.5,sz:1.4}),time:'day',cnt:2,season:[1],shy:1,f:['여덟 가지 빛깔을 가졌다는 뜻의 이름이에요.','여름에 남쪽 나라에서 날아와 한라산 숲에서 새끼를 길러요.','천연기념물이자 멸종위기 야생생물이에요.']},
+ {id:'hlwoodpk',n:'큰오색딱다구리',r:'val',beh:'perch',m:bird({body:'#2a2420',belly:'#f4f0e8',head:'#f4f0e8',cap:'#e8302a',wing:'#2a2420',wbar:'#ffffff',tail:'#2a2420',sz:1.3}),time:'day',cnt:3,shy:0,f:['나무를 ‘딱딱딱’ 두드려 벌레를 찾아요.','머리 꼭대기가 빨간 쪽이 수컷이에요.','오래된 나무에 구멍을 파서 둥지를 지어요.']},
+ {id:'hlcrow',n:'큰부리까마귀',r:'mtn',beh:'hop',m:bird({body:'#1a1a22',belly:'#1a1a22',head:'#1a1a22',wing:'#14141a',tail:'#14141a',beak:'#1a1a1a',bl:1.4,sz:1.7}),time:'day',cnt:4,shy:0,f:['한라산 꼭대기에서 자주 보이는 커다란 까마귀예요.','아주 똑똑해서 도구를 쓰기도 해요.','등산객이 버린 음식을 먹으면 건강을 해쳐요.']},
+ {id:'hlsala',n:'제주도롱뇽',r:'val',beh:'walk',m:lizard({col:'#5a4a3a',band:'#c8b070',sz:1.1}),time:'night',cnt:3,season:[0,1,2],shy:1,f:['제주에만 사는 우리나라 고유종이에요.','맑은 물이 고인 곳에 알을 낳아요.','피부로도 숨을 쉬어서 깨끗한 물이 꼭 필요해요.']},
+ {id:'hlpony',n:'제주마',r:'paddy',beh:'walk',m:mammalY({fur:'#8a5a3a',sz:2.2,ll:1,bl:1.1,el:.8,tail:'long',tailc:'#3a2a20',shag:'#3a2a20'}),time:'day',cnt:3,shy:0,f:['키가 작고 튼튼한 제주 토종 말이에요.','천연기념물로 지정되어 있어요.','오름 아래 넓은 목장에서 풀을 뜯어요.']},
+ {id:'hlwarbler',n:'휘파람새',r:'paddy',beh:'hop',m:bird({body:'#8a8a5a',belly:'#d8d4b0',head:'#8a8a5a',wing:'#7a7a4a',tail:'#7a7a4a',sz:1}),time:'day',cnt:4,shy:1,f:['‘호오~ 호케쿄’ 하고 휘파람처럼 울어요.','덤불 속에 숨어 있어서 소리로 먼저 알 수 있어요.','봄이 왔다는 걸 알려 주는 새예요.']},
+ {id:'hlweasel',n:'족제비',r:'home',beh:'walk',m:mammal({fur:'#c8843a',belly:'#e8c890',face:'#3a2a20',sz:1,ll:.5,bl:1.5,tail:'long',ear:'round'}),time:'any',cnt:2,shy:1,f:['몸이 길고 날렵해서 좁은 틈도 잘 들어가요.','쥐를 잡아먹어서 농사를 도와줘요.','꼬리털로 붓을 만들기도 했어요.']}
+];
+const HLP=[
+ {id:'hlfir',n:'구상나무',r:'mtn',m:sapling({leaf:'#2a6044',trunk:'#6a5040'}),f:['한라산에만 자라는 우리나라 고유 나무예요. 크리스마스트리로 세계에 퍼졌어요.','날씨가 따뜻해지면서 하얗게 말라 죽는 나무가 늘고 있어요.','열매(솔방울)가 보랏빛이에요.']},
+ {id:'hlazalea',n:'털진달래',r:'mtn',m:shrubBloom({col:'#ec6aa8',leaf:'#4a7a3a',n:14,fs:1.1}),f:['봄이면 한라산 꼭대기를 분홍빛으로 물들여요.','바람을 견디려고 키가 작게 자라요.','꽃잎을 먹을 수 있어서 ‘참꽃’이라고도 불러요.']},
+ {id:'hlcrowberry',n:'시로미',r:'mtn',m:bush({col:'#3a6a3a',dot:'#2a1a2a',dn:12,sz:.6}),f:['땅에 붙어 자라는 작은 나무예요.','까만 열매가 열려요.','추운 북쪽과 높은 산에서만 자라요.']},
+ {id:'hledel',n:'한라솜다리',r:'mtn',m:flower({petal:'#f0eee4',center:'#e8e0a0',pn:8,pr:.9,pw:.8,h:.12,n:4,face:1}),f:['솜털이 보송보송한 한라산의 에델바이스예요.','바위틈에서 자라는 아주 귀한 꽃이에요.','멸종위기 야생생물이라 꺾으면 안 돼요.']},
+ {id:'hlrape',n:'유채꽃',r:'paddy',m:flower({petal:'#f4d020',center:'#e8b010',pn:4,pr:1,pw:1,h:.45,n:5}),f:['봄이면 제주 들판을 노랗게 덮는 꽃이에요.','씨앗으로 기름(카놀라유)을 짜요.','벌들이 아주 좋아하는 꿀꽃이에요.']},
+ {id:'hldwarf',n:'돌매화나무',r:'mtn',m:moss({col:'#f4e8ee'}),f:['키가 2cm 정도로 세계에서 가장 작은 나무 중 하나예요.','한라산 꼭대기 바위에만 자라요.','6월에 작은 하얀 꽃이 펴요.']}
+];
+const HLF=[
+ {id:'hlayu',n:'은어',w:'creek',m:fish({col:'#8a9a7a',belly:'#e8e8d8',sz:1.3}),f:'수박 냄새가 나는 물고기예요. 바다와 계곡을 오가며 살아요.'},
+ {id:'hleel',n:'무태장어',w:'pond',m:fish({col:'#5a5a3a',belly:'#c8c098',spot:'#2a2a1a',deep:.5,sz:2.6}),f:'몸길이가 2m까지 자라는 커다란 뱀장어예요. 천연기념물이에요.'},
+ {id:'hlbream',n:'돌돔',w:'sea',m:fish({col:'#e8e4d8',belly:'#f4f0e8',spot:'#1a1a1a',deep:1.3,sz:1.6}),f:'몸에 검은 줄무늬가 있는 제주 바다 물고기예요.'}
+];
+const DZA=[
+ {id:'dzcrane',n:'두루미',r:'paddy',beh:'wade',m:bird({body:'#f8f8f4',belly:'#f8f8f4',head:'#1a1a1a',cap:'#e8302a',wing:'#f8f8f4',tail:'#1a1a1a',neck:1.6,leg:1.8,sz:2.6}),time:'day',cnt:4,season:[0,2,3],shy:1,f:['머리 꼭대기가 빨간 하얀 새예요. 오래 사는 새라고 여겨졌어요.','겨울이 되면 시베리아에서 날아와 비무장지대 근처에서 겨울을 나요.','사람이 들어가지 않는 땅 덕분에 안전하게 쉴 수 있어요.']},
+ {id:'dzwcrane',n:'재두루미',r:'paddy',beh:'wade',m:bird({body:'#8a9098',belly:'#8a9098',head:'#f4f4f0',cap:'#e8302a',wing:'#7a8088',tail:'#5a6068',neck:1.5,leg:1.7,sz:2.3}),time:'day',cnt:4,season:[0,2,3],shy:1,f:['몸이 잿빛이라 재두루미예요.','추수가 끝난 논에서 떨어진 낟알을 주워 먹어요.','철원 평야는 세계적인 두루미 겨울 쉼터예요.']},
+ {id:'dzgoral',n:'산양',r:'mtn',beh:'walk',m:mammalY({fur:'#7a6a5a',sz:1.7,ll:1,bl:.95,el:.8,horn:'#2a2420',tail:'short',shag:'#6a5a4a'}),time:'day',cnt:3,shy:1,f:['비무장지대의 험한 바위산에 무리 지어 살아요.','멸종위기 야생생물이에요.','망원경으로 멀리서만 볼 수 있어요.']},
+ {id:'dzotter',n:'수달',r:'val',beh:'swim',m:mammalX({fur:'#5a4030',belly:'#8a6a50',sz:1.3,ll:.5,bl:1.4,ear:'round',tail:'long'}),time:'night',cnt:2,shy:1,f:['물갈퀴가 있어 헤엄을 아주 잘 쳐요.','깨끗한 강에만 사는 천연기념물이에요.','임진강처럼 사람 손이 덜 탄 강에서 살아요.']},
+ {id:'dzbear',n:'반달가슴곰',r:'mtn',beh:'walk',m:mammalX({fur:'#1e1a18',belly:'#2a2420',sz:2.2,ll:.9,bl:1.1,bw:1.2,ear:'round',tail:'short',mark:(b,s,ll)=>{b.add(S('#f4f0e6',0,ll+.38*s,.36*s,.2*s,.06*s,.05*s))}}),time:'any',cnt:1,shy:1,f:['비무장지대 숲에서 무인 카메라에 찍혀 사람들을 놀라게 했어요.','사람이 들어가지 않으니 숲이 깊어져 큰 동물이 돌아왔어요.','지리산 말고도 북쪽 숲에 곰이 산다는 증거예요.']},
+ {id:'dzleopardcat',n:'삵',r:'mtn',beh:'walk',m:mammalX({fur:'#b8945a',belly:'#e8dcc8',sz:1.2,ll:.8,bl:1.1,ear:'round',tail:'long',mark:spots('#4a3a2a',20,.025)}),time:'night',cnt:2,shy:1,f:['우리나라에 남은 유일한 야생 고양이예요.','고양이보다 조금 크고 꼬리에 줄무늬가 있어요.','멸종위기 야생생물이에요.']},
+ {id:'dzspoon',n:'저어새',r:'val',beh:'wade',m:bird({body:'#f8f8f4',belly:'#f8f8f4',head:'#f8f8f4',wing:'#f4f4f0',tail:'#f4f4f0',beak:'#2a2a2a',bl:1.8,leg:1.5,neck:1.2,sz:2}),time:'day',cnt:3,season:[0,1,2],shy:1,f:['주걱처럼 생긴 부리를 물속에서 저으며 먹이를 찾아요.','전 세계에 몇천 마리밖에 없어요.','한강 하구와 서해안 갯벌에서 새끼를 길러요.']},
+ {id:'dzdeer',n:'고라니',r:'home',beh:'walk',m:mammalX({fur:'#b8966a',sz:1.5,ll:1,bl:.95,el:1,ear:'round',tail:'short',mark:(b,s,ll)=>{for(const sd of[-1,1]){const t=Co('#f4efe2',.012*s,.1*s,sd*.03*s,ll+.2*s,.36*s,{},5);t.rotation.x=Math.PI;b.add(t)}}}),time:'any',cnt:4,shy:1,f:['뿔 대신 송곳니가 있는 작은 사슴이에요.','전 세계 고라니의 대부분이 한국에 살아요.','외국에서는 멸종위기종이라 아주 귀하게 여겨요.']},
+ {id:'dzeagle',n:'독수리',r:'paddy',beh:'fly',m:bird({body:'#3a2a22',belly:'#3a2a22',head:'#8a8070',wing:'#2a201a',tail:'#2a201a',beak:'#3a3a3a',bl:1.4,sz:2.8,flap:3}),time:'day',cnt:3,season:[0,3],shy:0,f:['날개를 펴면 3m 가까이 되는 아주 큰 새예요.','겨울에 몽골에서 날아와요.','죽은 동물을 먹어서 자연을 깨끗하게 청소해요.']}
+];
+const DZP=[
+ {id:'dzreed',n:'갈대',r:'val',m:tuft({col:'#c8b878',n:8,h:1.4}),f:['강가 습지에 빽빽하게 자라요.','뿌리가 물을 깨끗하게 해 줘요.','새들이 숨어 쉬는 집이 돼요.']},
+ {id:'dzmugwort',n:'쑥부쟁이',r:'home',m:flower({petal:'#b8a0e8',center:'#f2d040',pn:12,pr:.9,pw:.6,h:.35,n:4}),f:['가을에 피는 연보랏빛 들국화예요.','길가와 들판 어디서나 자라요.','어린잎은 나물로 먹어요.']},
+ {id:'dzwillow',n:'버드나무',r:'val',m:sapling({leaf:'#8ac070',trunk:'#7a6a4a'}),f:['물가를 좋아하는 나무예요.','가지가 늘어져서 바람에 흔들려요.','강둑이 무너지지 않게 잡아 줘요.']},
+ {id:'dzthistle',n:'엉겅퀴',r:'paddy',m:flower({petal:'#c840a0',center:'#a83088',pn:16,pr:.6,pw:.4,h:.5,n:3}),f:['가시가 있는 보라색 꽃이에요.','나비와 벌이 아주 좋아해요.','뿌리는 약으로 쓰기도 해요.']},
+ {id:'dzpine',n:'소나무',r:'mtn',m:sapling({leaf:'#2a6a3a',trunk:'#8a4a2a'}),f:['사계절 푸른 우리 산의 대표 나무예요.','비무장지대의 산을 덮고 있어요.','송홧가루가 날리면 봄이 온 거예요.']},
+ {id:'dzlotus',n:'연꽃',r:'home',m:lotus({petal:'#f4a0c0'}),f:['진흙 속에서 피어나도 꽃잎은 깨끗해요.','잎에 물방울이 굴러다녀요.','여름에 피는 커다란 꽃이에요.']}
+];
+const DZF=[
+ {id:'dzsweetfish',n:'황복',w:'creek',m:fish({col:'#b8a050',belly:'#f4f0e0',spot:'#3a3a2a',deep:1.2,sz:1.4}),f:'봄이면 바다에서 임진강으로 올라와 알을 낳아요.'},
+ {id:'dzcatfish',n:'메기',w:'pond',m:fish({col:'#5a5a4a',belly:'#c8c0a8',deep:.7,sz:2}),f:'긴 수염으로 진흙 속 먹이를 찾아요.'},
+ {id:'dzeel',n:'참게',w:'creek',m:fish({col:'#6a5a3a',belly:'#a89a70',deep:1.5,sz:1}),f:'집게발에 털이 난 게예요. 강과 바다를 오가요.'}
+];
+const GCA=[
+ {id:'gccondor',n:'캘리포니아콘도르',r:'mtn',beh:'fly',m:bird({body:'#1a1a1a',belly:'#1a1a1a',head:'#e88a6a',wing:'#1a1a1a',wbar:'#f4f4f4',tail:'#1a1a1a',beak:'#e8d8c0',bl:1.2,sz:3,flap:2}),time:'day',cnt:2,shy:0,f:['날개를 펴면 3m나 되는 북아메리카에서 가장 큰 새예요.','1987년에는 야생에 단 22마리만 남았다가, 사람들이 키워서 다시 풀어 주어 지금은 수백 마리가 됐어요.','그랜드캐니언 절벽에 둥지를 틀어요.']},
+ {id:'gcbighorn',n:'큰뿔양',r:'mtn',beh:'walk',m:mammalY({fur:'#a8865a',sz:2,ll:1,bl:1,el:.9,curlHorn:'#c8b088',tail:'short'}),time:'day',cnt:3,shy:1,f:['수컷은 둥글게 말린 커다란 뿔을 가졌어요.','가파른 협곡 절벽을 자유롭게 오르내려요.','뿔을 부딪치며 힘겨루기를 해요.']},
+ {id:'gcmuledeer',n:'노새사슴',r:'paddy',beh:'walk',m:mammalX({fur:'#8a7a6a',belly:'#e8e0d0',sz:1.9,ll:1.1,bl:1,el:1.5,ear:'point',tail:'short'}),time:'any',cnt:3,shy:1,f:['노새처럼 귀가 커다란 사슴이에요.','협곡 꼭대기 숲에서 자주 보여요.','뛸 때 네 발로 콩콩 튀어 올라요.']},
+ {id:'gccoyote',n:'코요테',r:'paddy',beh:'walk',m:mammalX({fur:'#b8986a',belly:'#e8dcc8',sz:1.5,ll:1,bl:1,el:1.2,ear:'point',tail:'bush'}),time:'night',cnt:2,shy:1,f:['밤에 ‘아우~’ 하고 길게 울어요.','무엇이든 잘 먹는 영리한 동물이에요.','사막부터 숲까지 어디서든 살아요.']},
+ {id:'gcsquirrel',n:'아베르트다람쥐',r:'paddy',beh:'perch',m:mammal({fur:'#4a4a50',belly:'#f4f4f0',sz:.8,ll:.4,bl:1,tail:'bush',ear:'tuft'}),time:'day',cnt:4,shy:0,f:['귀 끝에 긴 털이 뿔처럼 나 있어요.','폰데로사소나무 숲에서만 살아요.','협곡을 사이에 두고 남쪽과 북쪽 다람쥐가 다르게 생겼어요.']},
+ {id:'gcrattle',n:'그랜드캐니언방울뱀',r:'mtn',beh:'walk',m:snake({col:'#d8907a',col2:'#a86a5a',sz:1.2}),time:'day',cnt:2,shy:1,f:['그랜드캐니언에만 사는 분홍빛 방울뱀이에요.','바위 색과 비슷해서 숨기 좋아요.','꼬리를 흔들어 ‘차르르’ 소리로 경고해요. 가까이 가면 안 돼요!']},
+ {id:'gcraven',n:'큰까마귀',r:'home',beh:'hop',m:bird({body:'#14141a',belly:'#14141a',head:'#14141a',wing:'#101014',tail:'#101014',beak:'#1a1a1a',bl:1.3,sz:1.8}),time:'day',cnt:3,shy:0,f:['협곡 위를 빙글빙글 곡예비행해요.','아주 영리해서 가방 지퍼도 열어요.','관광객 음식을 노리지만 주면 안 돼요.']},
+ {id:'gcringtail',n:'링테일',r:'mtn',beh:'walk',m:mammalY({fur:'#c8a878',belly:'#f0e4d0',face:'#f4ece0',sz:.9,ll:.6,bl:1,ear:'round',ringTail:'#3a2a20',tail:'long'}),time:'night',cnt:2,shy:1,f:['줄무늬 꼬리가 몸보다 길어요.','옛날 광부들이 쥐를 잡으라고 키웠대요.','밤에 바위틈을 재빠르게 돌아다녀요.']},
+ {id:'gclizard',n:'처크왈라',r:'mtn',beh:'walk',m:iguana({col:'#5a4a40',crest:0,sz:1.2}),time:'day',cnt:3,shy:1,f:['위험하면 바위틈에 들어가 몸을 부풀려요.','따뜻한 바위 위에서 햇볕을 쬐어요.','꽃과 잎을 먹는 채식 도마뱀이에요.']}
+];
+const GCP=[
+ {id:'gcpine',n:'폰데로사소나무',r:'paddy',m:sapling({leaf:'#3a6a3a',trunk:'#b86a3a'}),f:['나무껍질에서 바닐라 냄새가 나요.','협곡 남쪽 가장자리의 큰 숲을 이뤄요.','두꺼운 껍질 덕분에 산불에도 잘 견뎌요.']},
+ {id:'gcyucca',n:'바나나유카',r:'mtn',m:spiny({col:'#6a8a5a',sz:1}),f:['칼처럼 뾰족한 잎이 둥글게 모여 자라요.','유카나방하고만 꽃가루를 주고받아요.','열매가 바나나처럼 생겼어요.']},
+ {id:'gccactus',n:'비버꼬리선인장',r:'mtn',m:cactusP({col:'#8a9ab0',fl:'#e83a8a'}),f:['납작한 줄기가 비버 꼬리를 닮았어요.','봄에 진분홍 꽃이 펴요.','가시 대신 아주 작은 털가시가 있어요.']},
+ {id:'gcjuniper',n:'유타향나무',r:'paddy',m:bush({col:'#5a7a4a',dot:'#8aa0c0',dn:10,sz:1}),f:['푸르스름한 열매가 열리는 키 작은 나무예요.','건조한 땅에서도 수백 년을 살아요.','새들이 열매를 먹고 씨를 퍼뜨려요.']},
+ {id:'gcmarigold',n:'사막금잔화',r:'home',m:flower({petal:'#f4d020',center:'#e8a010',pn:14,pr:.8,pw:.5,h:.3,n:4}),f:['메마른 땅에서도 노랗게 피는 꽃이에요.','거의 일 년 내내 꽃을 피워요.','잎에 하얀 솜털이 있어 햇볕을 막아요.']},
+ {id:'gcsage',n:'세이지브러시',r:'paddy',m:tuft({col:'#a8b8a0',n:10,h:.6}),f:['비가 오면 상쾌한 냄새가 나요.','은빛 잎으로 햇볕을 반사해요.','사슴과 새들의 겨울 먹이예요.']}
+];
+const GCF=[
+ {id:'gcchub',n:'험프백처브',w:'creek',m:fish({col:'#8a9a8a',belly:'#e0e4d8',deep:.9,sz:1.5}),f:'등에 혹이 있는 콜로라도강의 토종 물고기예요. 멸종위기종이에요.'},
+ {id:'gctrout',n:'무지개송어',w:'creek',m:fish({col:'#8a9a7a',belly:'#f0d8d0',spot:'#e8708a',sz:1.6}),f:'몸 옆에 무지갯빛 줄이 있어요.'},
+ {id:'gcsucker',n:'플래널마우스서커',w:'pond',m:fish({col:'#7a7a6a',belly:'#d8d0b8',deep:.7,sz:1.4}),f:'두툼한 입술로 바위의 이끼를 갉아 먹어요.'}
+];
+const A5A=[
+ {id:'a5tortoise',n:'모하비사막거북',r:'paddy',beh:'walk',m:tortoise({shell:'#8a7a5a',sz:1.4}),time:'day',cnt:3,shy:0,f:['일 년 중 대부분을 땅굴 속에서 보내요.','물을 몸속에 저장해서 1년 동안 안 마셔도 버텨요.','길을 건너다 다치는 일이 많아 보호가 필요해요.']},
+ {id:'a5jackrabbit',n:'잭토끼',r:'home',beh:'walk',m:mammalX({fur:'#b8a07a',belly:'#e8dcc8',sz:1.1,ll:.9,bl:.9,el:2.2,ear:'point',tail:'short'}),time:'night',cnt:4,shy:1,f:['커다란 귀로 몸의 열을 식혀요.','시속 60km로 지그재그로 달려요.','사실은 토끼보다 산토끼 친척이에요.']},
+ {id:'a5kangaroorat',n:'캥거루쥐',r:'paddy',beh:'hop',m:mammal({fur:'#d8b888',belly:'#f4f0e8',sz:.6,ll:.5,bl:.9,tail:'long',ear:'round'}),time:'night',cnt:4,shy:1,f:['캥거루처럼 뒷다리로 깡충 뛰어요.','평생 물을 거의 마시지 않고 씨앗에서 물을 얻어요.','볼주머니에 씨앗을 가득 담아 날라요.']},
+ {id:'a5roadrunner',n:'로드러너',r:'home',beh:'hop',m:bird({body:'#8a7a5a',belly:'#e8dcc0',head:'#6a5a40',crest:'#4a3a2a',wing:'#6a5a40',tail:'#4a3a2a',tl:1.8,bl:1.3,sz:1.5}),time:'day',cnt:2,shy:0,f:['날기보다 달리기를 잘하는 새예요. 시속 30km!','도마뱀과 뱀도 잡아먹어요.','만화 속 ‘삑삑’ 새의 주인공이에요.']},
+ {id:'a5kitfox',n:'키트여우',r:'paddy',beh:'walk',m:mammalX({fur:'#c8b08a',belly:'#f0e8d8',sz:1,ll:.7,bl:.9,el:1.8,ear:'point',tail:'bush',tailc:'#3a2a20'}),time:'night',cnt:2,shy:1,f:['몸에 비해 귀가 아주 큰 작은 여우예요.','낮에는 굴에서 자고 밤에 사냥해요.','꼬리 끝이 까매요.']},
+ {id:'a5horned',n:'사막뿔도마뱀',r:'mtn',beh:'walk',m:iguana({col:'#c8a878',crest:0,sz:1}),time:'day',cnt:3,shy:1,f:['머리에 작은 뿔들이 왕관처럼 나 있어요.','개미를 아주 좋아해요.','몸 색이 모래와 똑같아서 숨기 선수예요.']},
+ {id:'a5sidewinder',n:'사이드와인더',r:'paddy',beh:'walk',m:snake({col:'#d8c098',col2:'#a88a6a',sz:1}),time:'night',cnt:2,shy:1,f:['몸을 옆으로 굴리듯 움직여서 뜨거운 모래에 덜 닿아요.','눈 위에 작은 뿔이 있어요.','밤에 사냥하는 방울뱀이에요. 가까이 가면 안 돼요!']},
+ {id:'a5vulture',n:'칠면조독수리',r:'mtn',beh:'fly',m:bird({body:'#2a2420',belly:'#2a2420',head:'#c8302a',wing:'#2a2420',wbar:'#8a8a8a',tail:'#2a2420',beak:'#f4f0e8',sz:2.6,flap:2}),time:'day',cnt:3,shy:0,f:['머리가 빨갛고 털이 없어요.','냄새로 아주 먼 곳의 먹이도 찾아요.','날개를 V자로 들고 빙빙 돌며 날아요.']}
+];
+const A5P=[
+ {id:'a5joshua',n:'여호수아나무',r:'paddy',m:spiny({col:'#4a6a3a',sz:1.2}),f:['사실은 나무가 아니라 커다란 유카예요.','팔을 든 사람처럼 생겨서 이런 이름이 붙었어요.','모하비 사막에서만 자라요.']},
+ {id:'a5creosote',n:'크레오소트덤불',r:'home',m:bush({col:'#6a8a4a',dot:'#f2d040',dn:8,sz:.8}),f:['비가 오면 사막 전체에 상큼한 냄새가 퍼져요.','한 덤불이 만 년 넘게 산 기록도 있어요.','주변에 다른 식물이 못 자라게 해요.']},
+ {id:'a5beaver',n:'비버꼬리선인장',r:'mtn',m:cactusP({col:'#8a9ab0',fl:'#e83a8a'}),f:['납작한 줄기가 비버 꼬리를 닮았어요.','봄에 진분홍 꽃이 펴요.','몸에 물을 저장해요.']},
+ {id:'a5poppy',n:'사막양귀비',r:'home',m:flower({petal:'#f4a020',center:'#e87010',pn:4,pr:1.2,pw:1.2,h:.35,n:4}),f:['비가 온 다음 사막을 주황빛으로 뒤덮어요.','씨앗은 비가 올 때까지 몇 년이고 기다려요.','캘리포니아의 주 꽃이에요.']},
+ {id:'a5sage',n:'세이지브러시',r:'paddy',m:tuft({col:'#a8b8a0',n:10,h:.6}),f:['은빛 잎으로 햇볕을 반사해요.','비가 오면 상쾌한 냄새가 나요.','네바다의 주 식물이에요.']},
+ {id:'a5barrel',n:'배럴선인장',r:'mtn',m:cactusP({col:'#5a8a4a',fl:'#f2d040'}),f:['통처럼 둥글고 통통한 선인장이에요.','남쪽으로 기울어져 자라서 ‘사막의 나침반’이라고 불려요.','꼭대기에 노란 꽃이 펴요.']}
+];
+const A5F=[
+ {id:'a5pupfish',n:'데빌스홀송사리',w:'pond',m:fish({col:'#3a6ad8',belly:'#a8c8f0',deep:1,sz:.8}),f:'사막 한가운데 작은 샘에만 사는, 세상에서 가장 귀한 물고기 중 하나예요.'},
+ {id:'a5shrimp',n:'투구새우',w:'pond',m:fish({col:'#8a7a5a',belly:'#c8b898',deep:.5,sz:.9}),f:'비가 와서 물웅덩이가 생기면 깨어나는 3억 년 전 모습 그대로의 생물이에요.'},
+ {id:'a5dace',n:'스페클드데이스',w:'pond',m:fish({col:'#7a7a5a',belly:'#d8d0b8',spot:'#3a3a2a',sz:1}),f:'사막의 작은 샘과 시냇물에 사는 물고기예요.'}
+];
+const XDATA2={bd:[BDA,BDP,BDF],hl:[HLA,HLP,HLF],dz:[DZA,DZP,DZF],gc:[GCA,GCP,GCF],a51:[A5A,A5P,A5F],
  sa:[SAA,SAP,SAF],ga:[GAA,GAP,GAF],hi:[HIA,HIP,HIF],mg:[MGA,MGP,MGF],mn:[MNA,MNP,MNF],bo:[BOA,BOP,BOF],ys:[YSA,YSP,YSF],cr:[CRA,CRP,CRF]};
 for(const k in XDATA2){const [a,p,f]=XDATA2[k];reg(a,'w_');reg(p,'p_');reg(f,'f_')}
 const XMETA={
+ hl:{flag:'🌺',name:'한라산 백록담',rank:1,RN:{home:'성판악 탐방로 입구',mtn:'백록담 분화구',flat:'동쪽 바닷가',paddy:'유채꽃 들판',val:'계곡과 곶자왈'},REM:{home:'🏕️',mtn:'🌋',flat:'🌊',paddy:'🌼',val:'🌿'},
+  welcome:['🌺 제주 한라산에 왔어요!','🌋🦌🌼','바다 한가운데 화산이 솟아 만들어진 섬, 제주의 한가운데 산이에요. 꼭대기에는 흰 사슴이 물을 마셨다는 전설의 분화구 호수 ‘백록담’이 있어요!'],
+  owl:[['한라산','한라산은 남한에서 가장 높은 산이야(1,947m). 주변에 작은 화산인 ‘오름’이 360개도 넘게 있지.'],['무엇을 하면 돼?','데크 계단을 따라 백록담까지 올라가 봐. 말라 가는 구상나무 숲도 살펴보고, 전설의 흰 사슴도 찾아보자!']]},
+ dz:{flag:'🕊️',name:'비무장지대(DMZ)',rank:1,RN:{home:'통일 쉼터',mtn:'북쪽 산 (출입 금지)',flat:'동쪽 들판',paddy:'철원 두루미 논',val:'임진강'},REM:{home:'🏕️',mtn:'⛰️',flat:'🌾',paddy:'🦢',val:'🌊'},
+  welcome:['🕊️ 비무장지대에 왔어요!','🕊️🦢🦌','남과 북 사이, 70년 넘게 사람이 들어가지 않은 땅이에요. 사람 발길이 끊기자 숲과 습지가 살아나 멸종위기 동물들의 보금자리가 됐어요. 철책 너머는 망원경으로만 볼 수 있어요!'],
+  owl:[['비무장지대','한국 전쟁이 멈춘 뒤 남과 북이 서로 군대를 두지 않기로 한 땅이야. 길이가 250km쯤 돼.'],['무엇을 하면 돼?','평화 전망대에서 🔭 망원경으로 철책 너머 친구들을 관찰해 봐. 겨울엔 두루미가 논에 내려앉아!']]},
+ gc:{flag:'🏜️',name:'그랜드캐니언',rank:1,RN:{home:'사우스림 캠프',mtn:'협곡 절벽',flat:'노스림',paddy:'사우스림 숲',val:'콜로라도강'},REM:{home:'🏕️',mtn:'🪨',flat:'🌲',paddy:'🌲',val:'🌊'},
+  welcome:['🏜️ 그랜드캐니언에 왔어요!','🏜️🦅🐏','콜로라도강이 수백만 년 동안 땅을 깎아 만든 거대한 협곡이에요. 깊이가 1.8km나 되고, 절벽의 줄무늬 하나하나가 지구의 오랜 시간을 보여 줘요!'],
+  owl:[['그랜드캐니언','절벽의 층은 책장 같아. 아래로 내려갈수록 더 오래된 시간이야. 맨 아래 바위는 20억 년 가까이 됐어!'],['무엇을 하면 돼?','유리 다리 스카이워크에서 협곡을 내려다보고, 지그재그 길로 강까지 내려가 봐. 하늘엔 콘도르가 날아!']]},
+ a51:{flag:'👽',name:'51구역',rank:1,RN:{home:'사막 캠프',mtn:'사막 바위산',flat:'동쪽 사막',paddy:'여호수아나무 숲',val:'마른 개울'},REM:{home:'🏕️',mtn:'⛰️',flat:'🌵',paddy:'🌴',val:'🏜️'},
+  welcome:['👽 51구역에 왔어요!','👽🦎🌵','미국 네바다 사막 한가운데 있는 비밀 기지 근처예요. 하얀 소금 호수 옆 철조망 너머는 들어갈 수 없어요. 밤하늘에 이상한 빛이 보인다는 소문이 있어요!'],
+  owl:[['51구역','여기는 새 비행기를 몰래 시험하던 공군 기지야. 그래서 이상한 빛을 봤다는 이야기가 많아졌지.'],['무엇을 하면 돼?','뜨거운 사막에 사는 친구들을 찾아봐. 밤이 되면 더 많은 친구가 나와. 그리고… 하늘도 잘 봐!']]},
  bd:{flag:'🌋',name:'백두산 천지',rank:1,RN:{home:'백두산 베이스캠프',mtn:'천지 분화구',flat:'구름바다',paddy:'고산 화원',val:'장백폭포 골짜기'},REM:{home:'🏕️',mtn:'🌋',flat:'☁️',paddy:'🌼',val:'💦'},
   welcome:['🌋 백두산 천지에 왔어요!','🌋🐯☁️','한반도에서 가장 높은 산이에요. 꼭대기에는 화산이 터진 자리에 물이 고인 커다란 호수 ‘천지’가 있어요. 구름보다 높은 곳이라 발아래로 구름바다가 펼쳐져요!'],
   owl:[['백두산','백두산은 ‘하얀 머리 산’이라는 뜻이야. 하얀 돌(부석)과 눈 때문에 꼭대기가 늘 하얗게 보이거든. 천 년 전쯤 아주 큰 화산 폭발이 있었어.'],['무엇을 하면 돼?','나무 계단을 따라 꼭대기에 올라 천지를 내려다봐. 고산 화원의 꽃, 장백폭포, 절벽 위 산양도 찾아보고!'],['천지 괴물?','천지에 괴물이 산다는 소문이 있어. 정말일까? 호수를 잘 지켜봐!']]},
