@@ -426,6 +426,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#myg [data-myadd
   if(t.dataset.myo){myDel=null;openMy(t.dataset.myo);return}
   if(t.dataset.myx){const id=t.dataset.myx;if(myDel===id){myDel=null;MG.remove(id).then(()=>toast('가이드를 지웠어요'))}else{myDel=id;renderMyRow()}}});
 if(MG)MG.on(()=>{renderMyRow();if(!$('#cam').classList.contains('hidden')&&stab==='my')renderStrip()});
+if(MG){renderMyRow();MG.ready.then(()=>renderMyRow())}
 window.APP={openMy,addMy,renderMyRow,setMents:m=>{if(!m||!m.length)return;ments=m;mi=0;const t=$('#sayT');t&&(t.textContent=m[0])},pickComp:id=>{if(!BY[id])return;if(!pool.includes(id))pool.unshift(id);setActive(id,true);const b=$(`#cstrip [data-g="${id}"]`);b&&b.scrollIntoView({inline:'center',block:'nearest'})},openSheet,closeSheet,openCam,openDetail,I,toast,BY,showV,thumbURL,io,LS,favs,toggleFav,openEditor:(f,tool)=>{shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)},pickPhoto:tool=>{const inp=$('#file2');inp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;shots=[f];origs=[{b:f,look:'none',str:1}];openEditor(0,tool)};inp.click()}};
 try{C.homeInit&&C.homeInit(window.APP)}catch(e){console.error(e)}
 })();
