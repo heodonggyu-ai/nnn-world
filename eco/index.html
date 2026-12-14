@@ -375,14 +375,14 @@ function pickAt(sx,sy){const v=SM.env(S);let best=null,bd=1e9;
 const cvs=$('#gl');const ptrs=new Map();let tap0=null,pinch0=0,joy=null,mid0=null;
 cvs.addEventListener('pointerdown',e=>{cvs.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});ac();if(ptrs.size===1){tap0={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};joy=null}else{tap0=null;joy=null;W.player.goal=null;const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)}});
 cvs.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===1&&tap0){const dx=e.clientX-tap0.x,dy=e.clientY-tap0.y;if(Math.hypot(dx,dy)>14||performance.now()-tap0.t>350&&Math.hypot(dx,dy)>6){joy={dx,dy}}}else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(pinch0){W.zoom(pinch0/d);pinch0=d}if(mid0){W.rotate(-(mx-mid0.x)*.009);W.tilt((my-mid0.y)*.005)}mid0={x:mx,y:my}}});
+  if(ptrs.size===1&&tap0){const dx=e.clientX-tap0.x,dy=e.clientY-tap0.y;if(Math.hypot(dx,dy)>14||performance.now()-tap0.t>350&&Math.hypot(dx,dy)>6){joy={dx,dy}}}else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const CS=uwOn?W.UW.camS:dnOn?W.DN.camS:null;if(pinch0){if(CS){CS.tdist=Math.max(3,Math.min(18,(CS.tdist||CS.dist)*pinch0/d))}else W.zoom(pinch0/d);pinch0=d}if(mid0){if(CS){CS.tyaw-=(mx-mid0.x)*.009;CS.tpitch=Math.max(-.2,Math.min(1.2,(CS.tpitch??CS.pitch)+(my-mid0.y)*.005));if(uwOn)W.UW.userRot=2.5}else{W.rotate(-(mx-mid0.x)*.009);W.tilt((my-mid0.y)*.005)}}mid0={x:mx,y:my}}});
 function up(e){const was=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(!was)return;if(ptrs.size<2){pinch0=0;mid0=null}
   if(tap0&&!joy&&ptrs.size===0&&performance.now()-tap0.t<500){const hit=pickAt(e.clientX,e.clientY);act(hit)}if(joy){W.player.goal=null;if(uwOn)W.UW.goal=null;if(dnOn)W.DN.goal=null}joy=null;tap0=null}
 cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
-cvs.addEventListener('wheel',e=>{e.preventDefault();W.zoom(e.deltaY>0?1.1:.9)},{passive:false});
+cvs.addEventListener('wheel',e=>{e.preventDefault();const CS=uwOn?W.UW.camS:dnOn?W.DN.camS:null;if(CS)CS.tdist=Math.max(3,Math.min(18,(CS.tdist||CS.dist)*(e.deltaY>0?1.1:.9)));else W.zoom(e.deltaY>0?1.1:.9)},{passive:false});
 const KEYS={};addEventListener('keydown',e=>{KEYS[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=0});
 function steer(){let dx=0,dz=0;if(joy){const l=Math.hypot(joy.dx,joy.dy)||1;dx=joy.dx/l;dz=joy.dy/l}const k=KEYS;if(k.arrowleft||k.a)dx=-1;if(k.arrowright||k.d)dx=1;if(k.arrowup||k.w)dz=-1;if(k.arrowdown||k.s)dz=1;
-  if(KEYS.q)W.rotate(.03);if(KEYS.e)W.rotate(-.03);
+  {const CS=uwOn?W.UW.camS:dnOn?W.DN.camS:null;if(KEYS.q){if(CS){CS.tyaw+=.03;if(uwOn)W.UW.userRot=2.5}else W.rotate(.03)}if(KEYS.e){if(CS){CS.tyaw-=.03;if(uwOn)W.UW.userRot=2.5}else W.rotate(-.03)}}
   if(dnOn){if(dx||dz){const D=W.DN,yw=D.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;const l=Math.hypot(rx,rz);D.goal={x:D.p.x+rx/l*1.5,z:D.p.z+rz/l*1.5,reach:.1}}return}
   if(uwOn){if(dx||dz){const U=W.UW,yw=U.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;const l=Math.hypot(rx,rz);U.goal={x:U.p.x+rx/l*1.5,y:U.p.y,z:U.p.z+rz/l*1.5,reach:.1}}return}
   if(dx||dz){const yw=W.camS.yaw,c=Math.cos(yw),s2=Math.sin(yw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;dx=rx;dz=rz;const l=Math.hypot(dx,dz);const P=W.player.p;W.player.goal={x:P.x+dx/l*1.5,z:P.z+dz/l*1.5,reach:.1}}else if(Object.values(KEYS).some(Boolean)===false&&joy===null){}}
@@ -1489,7 +1489,7 @@ if(REGION==='bd'){const BD=W.BD,LC=BD.C;S.bd=S.bd||{};const B0=S.bd;
  {const _pick=pickAt;pickAt=function(sx,sy){for(const r of rsV){if(r.done)continue;const p=W.screenOf(r.x,H(r.x,r.z)+.3,r.z);if(p.vis&&Math.hypot(p.x-sx,p.y-sy)<50)return{kind:'bdrs',r}}return _pick(sx,sy)};
   const _act=act;act=function(h){if(h&&h.kind==='bdrs'){const r=h.r;W.walkTo(r.x,r.z,1.1,()=>{if(r.done)return;W.inspect(1.2);B0.rs=B0.rs||[];B0.rs.push(r.i);S.coins+=20;addXP(12);save();rsBuild();const s2=W.screenOf(r.x,H(r.x,r.z)+.5,r.z);if(s2.vis)hearts(s2.x,s2.y,8,'🌼');SFX.found();toast(`🌼 꽃밭이 살아났어요! (${B0.rs.length}/5)`,2);if(B0.rs.length>=5){clBuild();qQueue.push(()=>card('🌼 고산 화원이 되살아났어요!','<div class="fact">백두산 꼭대기의 꽃들은 여름이 아주 짧아서 한 번 밟히면 다시 자라는 데 몇 년이 걸려요. 그래서 등산로로만 다니는 게 꽃을 지키는 방법이에요!</div>'))}});return}return _act(h)}}
 }
-window.__eco={photoEnter,photoShoot,photoExit,trV,resV,resStart,PH:()=>PH,colV,VPS,campPlace,sleepStart,trailSpawn,trail:()=>trail,camp:()=>camp,wildV,floraV,dexCard,spawnGuest,guestFound,guest:()=>guest,uwV:()=>uwV,uwObserve:v=>uwObserve(v),S,SM,W,act,observeEnt,placeInfo,views,pickAt,setSpeed:v=>speed=v};
+window.__eco={diveIn,photoEnter,photoShoot,photoExit,trV,resV,resStart,PH:()=>PH,colV,VPS,campPlace,sleepStart,trailSpawn,trail:()=>trail,camp:()=>camp,wildV,floraV,dexCard,spawnGuest,guestFound,guest:()=>guest,uwV:()=>uwV,uwObserve:v=>uwObserve(v),S,SM,W,act,observeEnt,placeInfo,views,pickAt,setSpeed:v=>speed=v};
 })();
 </script>
 </body>
