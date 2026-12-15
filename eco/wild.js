@@ -572,7 +572,7 @@ const HLA=[
  {id:'hlweasel',n:'족제비',r:'home',beh:'walk',m:mammal({fur:'#c8843a',belly:'#e8c890',face:'#3a2a20',sz:1,ll:.5,bl:1.5,tail:'long',ear:'round'}),time:'any',cnt:2,shy:1,f:['몸이 길고 날렵해서 좁은 틈도 잘 들어가요.','쥐를 잡아먹어서 농사를 도와줘요.','꼬리털로 붓을 만들기도 했어요.']}
 ];
 const HLP=[
- {id:'hlfir',n:'구상나무',r:'mtn',m:sapling({leaf:'#2a6044',trunk:'#6a5040'}),f:['한라산에만 자라는 우리나라 고유 나무예요. 크리스마스트리로 세계에 퍼졌어요.','날씨가 따뜻해지면서 하얗게 말라 죽는 나무가 늘고 있어요.','열매(솔방울)가 보랏빛이에요.']},
+ {id:'hlfir',n:'구상나무',r:'mtn',m:sapling({leaf:'#2a6044',trunk:'#6a5040'}),f:['우리나라에만 자라는 고유 나무예요. 가장 큰 숲이 한라산에 있고, 크리스마스트리로 세계에 퍼졌어요.','날씨가 따뜻해지면서 하얗게 말라 죽는 나무가 늘고 있어요.','열매(솔방울)가 보랏빛이에요.']},
  {id:'hlazalea',n:'털진달래',r:'mtn',m:shrubBloom({col:'#ec6aa8',leaf:'#4a7a3a',n:14,fs:1.1}),f:['봄이면 한라산 꼭대기를 분홍빛으로 물들여요.','바람을 견디려고 키가 작게 자라요.','꽃잎을 먹을 수 있어서 ‘참꽃’이라고도 불러요.']},
  {id:'hlcrowberry',n:'시로미',r:'mtn',m:bush({col:'#3a6a3a',dot:'#2a1a2a',dn:12,sz:.6}),f:['땅에 붙어 자라는 작은 나무예요.','까만 열매가 열려요.','추운 북쪽과 높은 산에서만 자라요.']},
  {id:'hledel',n:'한라솜다리',r:'mtn',m:flower({petal:'#f0eee4',center:'#e8e0a0',pn:8,pr:.9,pw:.8,h:.12,n:4,face:1}),f:['솜털이 보송보송한 한라산의 에델바이스예요.','바위틈에서 자라는 아주 귀한 꽃이에요.','멸종위기 야생생물이라 꺾으면 안 돼요.']},
@@ -609,7 +609,7 @@ const DZF=[
  {id:'dzeel',n:'참게',w:'creek',m:fish({col:'#6a5a3a',belly:'#a89a70',deep:1.5,sz:1}),f:'집게발에 털이 난 게예요. 강과 바다를 오가요.'}
 ];
 const GCA=[
- {id:'gccondor',n:'캘리포니아콘도르',r:'mtn',beh:'fly',m:bird({body:'#1a1a1a',belly:'#1a1a1a',head:'#e88a6a',wing:'#1a1a1a',wbar:'#f4f4f4',tail:'#1a1a1a',beak:'#e8d8c0',bl:1.2,sz:3,flap:2}),time:'day',cnt:2,shy:0,f:['날개를 펴면 3m나 되는 북아메리카에서 가장 큰 새예요.','1987년에는 야생에 단 22마리만 남았다가, 사람들이 키워서 다시 풀어 주어 지금은 수백 마리가 됐어요.','그랜드캐니언 절벽에 둥지를 틀어요.']},
+ {id:'gccondor',n:'캘리포니아콘도르',r:'mtn',beh:'fly',m:bird({body:'#1a1a1a',belly:'#1a1a1a',head:'#e88a6a',wing:'#1a1a1a',wbar:'#f4f4f4',tail:'#1a1a1a',beak:'#e8d8c0',bl:1.2,sz:3,flap:2}),time:'day',cnt:2,shy:0,f:['날개를 펴면 3m나 되는 북아메리카에서 가장 큰 새예요.','1982년에는 겨우 22마리만 남았다가, 사람들이 키워서 다시 풀어 주어 지금은 수백 마리가 됐어요.','그랜드캐니언 절벽에 둥지를 틀어요.']},
  {id:'gcbighorn',n:'큰뿔양',r:'mtn',beh:'walk',m:mammalY({fur:'#a8865a',sz:2,ll:1,bl:1,el:.9,curlHorn:'#c8b088',tail:'short'}),time:'day',cnt:3,shy:1,f:['수컷은 둥글게 말린 커다란 뿔을 가졌어요.','가파른 협곡 절벽을 자유롭게 오르내려요.','뿔을 부딪치며 힘겨루기를 해요.']},
  {id:'gcmuledeer',n:'노새사슴',r:'paddy',beh:'walk',m:mammalX({fur:'#8a7a6a',belly:'#e8e0d0',sz:1.9,ll:1.1,bl:1,el:1.5,ear:'point',tail:'short'}),time:'any',cnt:3,shy:1,f:['노새처럼 귀가 커다란 사슴이에요.','협곡 꼭대기 숲에서 자주 보여요.','뛸 때 네 발로 콩콩 튀어 올라요.']},
  {id:'gccoyote',n:'코요테',r:'paddy',beh:'walk',m:mammalX({fur:'#b8986a',belly:'#e8dcc8',sz:1.5,ll:1,bl:1,el:1.2,ear:'point',tail:'bush'}),time:'night',cnt:2,shy:1,f:['밤에 ‘아우~’ 하고 길게 울어요.','무엇이든 잘 먹는 영리한 동물이에요.','사막부터 숲까지 어디서든 살아요.']},
