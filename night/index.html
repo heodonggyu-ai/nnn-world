@@ -66,6 +66,19 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .chip{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .chip .rule{background:rgba(8,15,27,.78);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
 .chip .timer:empty{display:none}
+.langBtn{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:99px;background:var(--brand);color:var(--brandInk);font-size:14px;font-weight:700;white-space:nowrap}
+#game.imm .langBtn{display:none}
+.langList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto}
+.lang{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px solid var(--line);min-height:76px}
+.lang.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.lang .ln{font-size:16px;font-weight:800}
+.lang .ln em{font-style:normal;font-size:12px;background:var(--ok);color:#0B1524;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.lang .ls{font-size:15px;font-weight:600}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.w{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;line-height:1.35}
+.w b{display:block;font-size:13px;color:var(--brand)}
+.w div{font-size:15px;font-weight:700}
+.w span{font-size:13px;color:var(--sub)}
 .chip .timer{background:rgba(8,15,27,.78);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--sub)}
 .actions{padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);z-index:3}
 #toast{position:absolute;left:50%;top:56px;transform:translate(-50%,-8px);background:var(--brand);color:var(--brandInk);font-weight:700;font-size:15px;padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
@@ -200,7 +213,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
     </div>
     <div id="stage">
       <canvas id="cv"></canvas>
-      <div class="chip"><span class="rule" id="rule"></span><span class="timer" id="timer"></span></div>
+      <div class="chip"><span class="rule" id="rule"></span><span class="timer" id="timer"></span><button class="langBtn" id="langBtn"></button></div>
       <div id="toast"></div>
     </div>
     <div class="actions"><button class="btn main" id="doneBtn">다 셌어요</button></div>
@@ -209,6 +222,12 @@ button:disabled{opacity:.45;cursor:default;transform:none}
       <h3 id="askTitle">별이 몇 개였나요?</h3>
       <div class="grid" id="grid"></div>
       <div class="row"><button class="btn ghost" id="moreBtn">더 볼래요</button><button class="btn main" id="submitBtn" disabled>정답 확인</button></div>
+    </div>
+    <div class="sheet" id="langSheet" aria-label="세는 말 고르기">
+      <h3>어느 나라 말로 셀까요?</h3>
+      <div class="sub">정답을 공개할 때 고른 말로 "양 한 마리, 두 마리…"를 읽어 줘요.</div>
+      <div class="langList" id="langList"></div>
+      <button class="btn ghost" id="langClose">닫기</button>
     </div>
     <div class="sheet" id="resSheet" aria-label="결과">
       <div id="resBody" style="display:flex;flex-direction:column;gap:12px;overflow-y:auto"></div>
@@ -246,7 +265,7 @@ const D=Math.PI/180;
 
 /* ---------- 저장 ---------- */
 const KEY='nnn-camp-night-v1';
-let S={score:0,starRound:0,book:{},meadowLv:1,fenceLv:1,sheepMode:'meadow',sleep:0,totalSheep:0,wishes:0,seen:{},sound:true};
+let S={lang:'en',langs:{},score:0,starRound:0,book:{},meadowLv:1,fenceLv:1,sheepMode:'meadow',sleep:0,totalSheep:0,wishes:0,seen:{},sound:true};
 try{const t=JSON.parse(localStorage.getItem(KEY));if(t)S=Object.assign(S,t);}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function addScore(n){S.score+=n;try{const best=+localStorage.getItem('nnnretro_night')||0;if(S.score>best)localStorage.setItem('nnnretro_night',String(S.score));}catch(e){}return n;}
@@ -296,6 +315,46 @@ const CONS=[
 ];
 const COL={w:[255,247,232],b:[205,224,255],y:[255,228,180],r:[255,168,120]};
 
+/* ---------- 나라별 양 세기 ---------- */
+const KO=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두','열세','열네','열다섯','열여섯','열일곱','열여덟','열아홉','스무','스물한','스물두','스물세','스물네','스물다섯','스물여섯','스물일곱','스물여덟','스물아홉','서른'];
+const EN=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const ENK=['','원','투','쓰리','포','파이브','식스','세븐','에잇','나인','텐','일레븐','트웰브','써틴','포틴','피프틴','식스틴','세븐틴','에이틴','나인틴','트웬티'];
+const JAB=['いっぴき','にひき','さんびき','よんひき','ごひき','ろっぴき','ななひき','はっぴき','きゅうひき','じゅっぴき'];
+const JAK=['잇피키','니히키','산비키','욘히키','고히키','롯피키','나나히키','핫피키','큐-히키','쥿피키'];
+const ZHD=['','一','二','三','四','五','六','七','八','九'],ZHK=['','이','얼','싼','쓰','우','리우','치','빠','지우'];
+const ES=['','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuna','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve','treinta'];
+const ESK=['','우나','도스','트레스','콰트로','싱코','세이스','시에테','오초','누에베','디에스','온세','도세','트레세','카토르세','킨세','디에시세이스','디에시시에테','디에시오초','디에시누에베','베인테','베인티우나','베인티도스','베인티트레스','베인티콰트로','베인티싱코','베인티세이스','베인티시에테','베인티오초','베인티누에베','트레인타'];
+const FR=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf','vingt'];
+const FRK=['','앙','되','트루아','카트르','생크','시스','세트','위트','뇌프','디스','옹즈','두즈','트레즈','카토르즈','캥즈','세즈','디세트','디즈위트','디즈뇌프','뱅'];
+const LANGS=[
+ {id:'ko',k1:'양 한 마리',name:'한국어',tts:'ko-KR',word:n=>KO[n]+' 마리',pron:n=>'',say:n=>'양 '+KO[n]+' 마리',
+  fact:'우리말은 셀 때 하나·둘·셋이 한·두·세 마리로 바뀌고, 스물은 \'스무 마리\'가 돼요.'},
+ {id:'en',k1:'원 쉽',name:'영어',tts:'en-US',word:n=>n<=20?EN[n]:n<30?'twenty-'+EN[n-20]:'thirty',pron:n=>n<=20?ENK[n]:n<30?'트웬티'+ENK[n-20]:'써티',say:n=>(n<=20?EN[n]:n<30?'twenty '+EN[n-20]:'thirty')+' sheep',
+  fact:'영어 sheep은 한 마리든 여러 마리든 똑같이 sheep이에요. 잠 안 올 때 양 세는 것을 counting sheep(카운팅 쉽)이라고 해요.'},
+ {id:'ja',k1:'히츠지가 잇피키',name:'일본어',tts:'ja-JP',word:n=>n<=10?JAB[n-1]:n<20?'じゅう'+JAB[n-11]:n===20?'にじゅっぴき':n<30?'にじゅう'+JAB[n-21]:'さんじゅっぴき',
+  pron:n=>n<=10?JAK[n-1]:n<20?'쥬-'+JAK[n-11]:n===20?'니쥿피키':n<30?'니쥬-'+JAK[n-21]:'산쥿피키',say:n=>'ひつじが'+LANGS[2].word(n),
+  fact:'일본어는 작은 동물을 匹(히키)로 세는데, 숫자에 따라 잇피키·산비키·롯피키처럼 소리가 바뀌어요. 양 한 마리는 ひつじが いっぴき(히츠지가 잇피키).'},
+ {id:'zh',k1:'이 즈 양',name:'중국어',tts:'zh-CN',word:n=>zhNum(n)+'只',pron:n=>zhK(n)+' 즈',say:n=>zhNum(n)+'只羊',
+  fact:'중국어는 동물을 只(즈)로 세요. 두 마리는 二(얼)이 아니라 两(량)을 써서 两只羊(량즈양)이라고 해요.'},
+ {id:'es',k1:'우나 오베하',name:'스페인어',tts:'es-ES',word:n=>ES[n],pron:n=>ESK[n],say:n=>ES[n]+(n===1?' oveja':' ovejas'),
+  fact:'양(oveja, 오베하)은 여자 이름처럼 다루는 말이라서 1은 uno가 아니라 una(우나)로 세요.'},
+ {id:'fr',k1:'앙 무통',name:'프랑스어',tts:'fr-FR',word:n=>n<=20?FR[n]:n===21?'vingt et un':n<30?'vingt-'+FR[n-20]:'trente',pron:n=>n<=20?FRK[n]:n===21?'뱅테앙':n<30?'뱅'+FRK[n-20]:'트랑트',say:n=>(n<=20?FR[n]:n===21?'vingt et un':n<30?'vingt-'+FR[n-20]:'trente')+(n===1?' mouton':' moutons'),
+  fact:'프랑스어 21은 vingt et un(뱅테앙)처럼 중간에 \'그리고(et)\'를 넣어 말해요. 양은 mouton(무통)이에요.'}
+];
+function zhNum(n){if(n===2)return'两';if(n<10)return ZHD[n];if(n===10)return'十';if(n<20)return'十'+ZHD[n-10];if(n%10===0)return ZHD[n/10]+'十';return ZHD[Math.floor(n/10)]+'十'+ZHD[n%10];}
+function zhK(n){if(n===2)return'량';if(n<10)return ZHK[n];if(n===10)return'스';if(n<20)return'스'+ZHK[n-10];if(n%10===0)return ZHK[n/10]+'스';return ZHK[Math.floor(n/10)]+'스'+ZHK[n%10];}
+const curLang=()=>LANGS.find(l=>l.id===S.lang)||LANGS[1];
+let VOICES=[];
+function loadVoices(){try{VOICES=window.speechSynthesis?speechSynthesis.getVoices()||[]:[];}catch(e){VOICES=[];}}
+try{loadVoices();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
+function voiceFor(tts){const t=tts.toLowerCase(),p=t.slice(0,2);return VOICES.find(v=>(v.lang||'').replace('_','-').toLowerCase()===t)||VOICES.find(v=>(v.lang||'').toLowerCase().startsWith(p));}
+const canSpeak=L=>!!(S.sound&&window.speechSynthesis&&voiceFor(L.tts));
+function speak(list,L,cancel=true){if(!canSpeak(L))return;try{if(cancel)speechSynthesis.cancel();const v=voiceFor(L.tts);list.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=L.tts;if(v)u.voice=v;u.rate=1.05;speechSynthesis.speak(u);});}catch(e){}}
+function unlockSpeech(){try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
+function stopSpeech(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+function refreshLangBtn(){const L=curLang();$('#langBtn').textContent='세는 말 · '+L.name;}
+function openLang(){const L=curLang();$('#langList').innerHTML=LANGS.map(l=>`<button class="lang${l.id===L.id?' on':''}" data-id="${l.id}"><span class="ln">${l.name}${S.langs[l.id]?' <em>맞힘</em>':''}</span><span class="ls">${l.say(1)}</span><span class="sub">${l.id==='ko'?'우리말로 세기':'읽기: '+l.k1}</span></button>`).join('');sheet('#langSheet',true);}
+
 function projectCons(C,rot){
   const v=C.stars.map(s=>{const a=s[0]*15*D,d=s[1]*D;return[Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)]});
   let c=[0,0,0];v.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2]});let L=Math.hypot(...c);c=c.map(q=>q/L);
@@ -318,7 +377,7 @@ function resize(){const r=$('#stage').getBoundingClientRect();const dpr=Math.min
 window.addEventListener('resize',resize);
 const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function poly(pts,u,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0]*u,p[1]*u):ctx.moveTo(p[0]*u,p[1]*u));ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
-function badge(x,y,txt,bg='#F2B544',fg='#2A1D04'){ctx.font='800 14px Pretendard, system-ui, sans-serif';const w=Math.max(24,ctx.measureText(txt).width+14);ctx.fillStyle=bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y-12,w,24,12);else ctx.rect(x-w/2,y-12,w,24);ctx.fill();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);}
+function badge(x,y,txt,bg='#F2B544',fg='#2A1D04'){ctx.font='800 14px Pretendard, system-ui, sans-serif';const w=Math.max(24,ctx.measureText(txt).width+14);x=clamp(x,w/2+4,W-w/2-4);ctx.fillStyle=bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y-12,w,24,12);else ctx.rect(x-w/2,y-12,w,24);ctx.fill();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+1);}
 
 /* 밤하늘 배경 조각 */
 function nightBg(horizon,extraDark=0){
@@ -405,7 +464,7 @@ function openAsk(title,max){
   $('#submitBtn').disabled=true;$('#submitBtn').textContent='정답 확인';sheet('#askSheet',true);
 }
 $('#moreBtn').onclick=()=>{sheet('#askSheet',false);scene&&scene.resume&&scene.resume();};
-$('#submitBtn').onclick=()=>{if(!pick)return;sheet('#askSheet',false);$('#doneBtn').disabled=true;scene.answer(pick);};
+$('#submitBtn').onclick=()=>{if(!pick)return;if(game==='sheep')unlockSpeech();sheet('#askSheet',false);$('#doneBtn').disabled=true;scene.answer(pick);};
 $('#doneBtn').onclick=()=>{ac();if(scene&&scene.canAsk())scene.ask();};
 
 function showResult(html,main,alt){
@@ -570,7 +629,7 @@ class MeadowScene{
   ask(){this.phase='ask';openAsk('양이 몇 마리였나요?',30);}
   resume(){this.phase='play';}
   answer(v){this.guess=v;this.ok=v===this.truth;this.phase='reveal';this.rt=0;this.last=-1;
-    this.order=this.sheep.filter(s=>s.kind!=='goat').sort((a,b)=>a.x-b.x);}
+    this.order=this.sheep.filter(s=>s.kind!=='goat').sort((a,b)=>a.x-b.x);this.L=curLang();this.talk=canSpeak(this.L);this.iv=this.talk?.95:Math.min(.45,6/this.order.length);}
   tap(){}
   update(dt){
     this.t+=dt;$('#timer').textContent='';
@@ -584,8 +643,8 @@ class MeadowScene{
       }
     }
     if(this.phase==='reveal'){
-      this.rt+=dt;const n=this.order.length,iv=Math.min(.3,4.5/n);const k=Math.floor(this.rt/iv);
-      if(k>this.last&&k<n){this.last=k;sfx.tick(k);if(k===n-1)setTimeout(()=>sfx.baa(1.05),200);}
+      this.rt+=dt;const n=this.order.length,iv=this.iv;const k=Math.floor(this.rt/iv);
+      if(k>this.last&&k<n){this.last=k;if(this.talk)speak([this.L.say(k+1)],this.L);else sfx.tick(k);if(k===n-1)setTimeout(()=>sfx.baa(1.05),this.talk?900:200);}
       if(this.rt>n*iv+1.4){this.phase='done';this.finish();}
     }
   }
@@ -607,8 +666,8 @@ class MeadowScene{
     objs.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
     if(sl>0){ctx.fillStyle=`rgba(6,12,24,${sl*.38})`;ctx.fillRect(0,0,W,H);}
     if(this.phase==='reveal'||this.phase==='done'){
-      const n=this.order.length,iv=Math.min(.3,4.5/n);const shown=this.phase==='done'?n:Math.min(n,Math.floor(this.rt/iv)+1);
-      for(let k=0;k<shown;k++){const s=this.order[k];const u=U*sc(s.y)*(s.kind==='lamb'?.64:1);badge(s.x*W,Y(s.y)-u*1.05,String(k+1));}
+      const n=this.order.length,iv=this.iv,L=this.L;const shown=this.phase==='done'?n:Math.min(n,Math.floor(this.rt/iv)+1);
+      for(let k=0;k<shown;k++){const s=this.order[k];const u=U*sc(s.y)*(s.kind==='lamb'?.64:1);badge(s.x*W,Y(s.y)-u*1.05,L.id==='ko'?L.word(k+1):(k+1)+' '+L.word(k+1));}
       if(this.rt>n*iv||this.phase==='done')this.sheep.filter(s=>s.kind==='goat').forEach(s=>{const u=U*sc(s.y);badge(s.x*W,Y(s.y)-u*1.2,'염소 빼기','#EEF1F3','#3A2A1C');});
     }
   }
@@ -691,12 +750,18 @@ class FenceScene{
 
 function afterSheep(ok,truth,guess,detail,lvKey){
   let gain=0;if(ok){sfx.chime();gain=addScore(truth*10);S[lvKey]++;S.sleep=clamp(S.sleep+20,0,100);}else{sfx.wrong();S.sleep=clamp(S.sleep+6,0,100);}
+  const L=curLang();if(ok)S.langs[L.id]=Math.max(S.langs[L.id]||0,truth);
   S.totalSheep+=truth;nightSheep+=truth;save();updateMeter();
+  const words=Array.from({length:truth},(_,i)=>`<div class="w"><b>${i+1}</b><div>${L.word(i+1)}</div>${L.pron(i+1)?`<span>${L.pron(i+1)}</span>`:''}</div>`).join('');
+  const learn=`<div class="resBox"><div class="sub">${L.name}로 세어 봤어요</div><div class="nm" style="font-size:19px">${L.say(1)}</div>${L.id==='ko'?'':`<div class="sub">읽기: ${L.k1}</div>`}<p>${L.fact}</p><div class="words" style="margin-top:10px">${words}</div>${canSpeak(L)?'<button class="btn ghost" id="replayBtn" style="width:100%;margin-top:10px">처음부터 다시 듣기</button>':`<p class="sub">이 기기에는 ${L.name} 목소리가 없어서 글자로만 보여 줘요.</p>`}</div>`;
   const html=`<div class="resHead"><div class="mark ${ok?'ok':'no'}">${ok?OK_SVG:NO_SVG}</div><div><h3>${ok?'딱 맞았어요! 하품이 나와요':'앗, 양이 헷갈렸어요'}</h3><div class="sub">정답 ${truth}마리 · 내가 센 수 ${guess}마리${gain?` · +${gain}점`:''}</div></div></div>
     <div class="resBox">${detail}</div>
+    ${learn}
     <div class="sub">${ok?'졸음이 20% 올라갔어요.':'그래도 졸음이 조금 올라갔어요.'} 졸음이 100%가 되면 꿀잠에 들어요.</div>`;
   const next=()=>{if(S.sleep>=100){$('#sleepTxt').textContent=`오늘 밤 센 양 ${nightSheep}마리. 좋은 꿈 꿔요.`;$('#sleepModal').classList.add('on');}else newRound();};
-  showResult(html,{label:ok?'다음 단계로':'다시 세어 보기',fn:next},{label:'처음 화면',fn:goHome});
+  showResult(html,{label:ok?'다음 단계로':'다시 세어 보기',fn:()=>{stopSpeech();next();}},{label:'처음 화면',fn:()=>{stopSpeech();goHome();}});
+  const rb=$('#replayBtn');if(rb)rb.onclick=()=>speak(Array.from({length:truth},(_,i)=>L.say(i+1)),L);
+  if(lvKey==='fenceLv')setTimeout(()=>speak(Array.from({length:truth},(_,i)=>L.say(i+1)),L),600);
 }
 
 /* ---------- 라운드·화면 이동 ---------- */
@@ -716,13 +781,16 @@ function newRound(){
     if(S.sheepMode==='meadow'){scene=new MeadowScene();$('#hudSub').textContent=`들판 ${S.meadowLv}단계`;$('#rule').textContent=S.meadowLv>=3?'아기 양도 세고, 염소는 빼요':S.meadowLv>=2?'덤불 뒤 양, 아기 양도 세요':'들판의 양을 모두 세요';}
     else{scene=new FenceScene();$('#hudSub').textContent=`울타리 ${S.fenceLv}단계`;$('#rule').textContent=S.fenceLv>=2?'넘어간 양만 세요 · 돌아간 양, 염소는 빼요':'울타리를 넘어간 양을 세요';db.disabled=true;db.textContent='양이 다 지나가면 대답해요';}
   }
-  $('#timer').textContent='';resize();
+  $('#timer').textContent='';$('#langBtn').style.display=game==='sheep'?'':'none';refreshLangBtn();resize();
 }
 function startGame(kind){game=kind;show('game');resize();newRound();const key=kind==='star'?'star':'sheep';if(!S.seen[key]){showHow();S.seen[key]=1;save();}}
-function goHome(){show('home');scene=null;sheet('#askSheet',false);sheet('#resSheet',false);refreshHome();}
+function goHome(){stopSpeech();sheet('#langSheet',false);show('home');scene=null;sheet('#askSheet',false);sheet('#resSheet',false);refreshHome();}
 $('#goStar').onclick=()=>{ac();startGame('star');};
 $('#goSheep').onclick=()=>{ac();startGame('sheep');};
 $('#backBtn').onclick=goHome;
+$('#langBtn').onclick=()=>{ac();openLang();};
+$('#langClose').onclick=()=>sheet('#langSheet',false);
+$('#langList').onclick=e=>{const b=e.target.closest('.lang');if(!b)return;S.lang=b.dataset.id;save();refreshLangBtn();sheet('#langSheet',false);const L=curLang();unlockSpeech();speak([L.say(1)],L);toast(L.name+'로 셀게요');};
 $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.mode===S.sheepMode)return;S.sheepMode=b.dataset.mode;save();newRound();};
 $('#sleepOk').onclick=()=>{S.sleep=0;nightSheep=0;save();$('#sleepModal').classList.remove('on');updateMeter();newRound();};
 $('#sleepHome').onclick=()=>{S.sleep=0;nightSheep=0;save();$('#sleepModal').classList.remove('on');goHome();};
@@ -740,6 +808,7 @@ const HOW={
   sheep:['양 세기는 이렇게 해요',[
     ['들판의 양을 세요','양들이 돌아다니고, 덤불 뒤에 숨거나 누워서 자기도 해요.','<rect width="76" height="56" fill="#35603F"/><g transform="translate(30 44) scale(22)">'+sheepSvg('sheep')+'</g><path d="M46 46 L52 30 L62 26 L70 46Z" fill="#2F6242"/>'],
     ['아기 양은 세고, 염소는 빼요','갈색 몸에 뿔과 수염이 있으면 염소예요.','<rect width="76" height="56" fill="#35603F"/><g transform="translate(22 46) scale(14)">'+sheepSvg('lamb')+'</g><g transform="translate(54 48) scale(22)">'+sheepSvg('goat')+'</g>'],
+    ['여러 나라 말로 세어요','위쪽 \'세는 말\' 버튼으로 영어·일본어·중국어 등을 골라요. 정답 공개 때 그 말로 읽어 줘요.','<rect width="76" height="56" fill="#132640"/><rect x="8" y="14" width="60" height="28" rx="14" fill="#F2B544"/><text x="38" y="33" text-anchor="middle" fill="#2A1D04" font-size="12" font-weight="800">いっぴき</text>'],
     ['맞히면 졸음이 와요','울타리 넘기도 있어요. 졸음이 다 차면 꿀잠 엔딩!','<rect width="76" height="56" fill="#132640"/><circle cx="38" cy="26" r="13" fill="#F1E6C8"/><circle cx="44" cy="22" r="12" fill="#132640"/><text x="54" y="20" fill="#EEF1F3" font-size="10" font-weight="700">z</text>']]]
 };
 function sheepSvg(kind){const p=PAL[kind];const P=a=>a.map(q=>q.join(',')).join(' ');
@@ -760,7 +829,7 @@ $('#goBook').onclick=openBook;$('#bookBack').onclick=goHome;
 
 function refreshHome(){
   $('#stBook').textContent=`${Object.keys(S.book).length}/${CONS.length}`;$('#stSheep').textContent=S.totalSheep.toLocaleString('ko-KR');$('#stWish').textContent=S.wishes;$('#stScore').textContent=S.score.toLocaleString('ko-KR');
-  $('#starBadge').textContent=`${S.starRound+1}번째 별자리`;$('#sheepBadge').textContent=`들판 ${S.meadowLv}단계 · 울타리 ${S.fenceLv}단계`;
+  $('#starBadge').textContent=`${S.starRound+1}번째 별자리`;$('#sheepBadge').textContent=`들판 ${S.meadowLv}단계 · 세계 말 ${Object.keys(S.langs||{}).length}/${LANGS.length}`;
 }
 $('#homeSheep').innerHTML=`<g transform="translate(-14 0) scale(95)">${sheepSvg('sheep')}</g><text x="30" y="-78" fill="#EEF1F3" font-size="20" font-weight="800" font-family="Pretendard,sans-serif">z</text>`;
 refreshHome();
