@@ -66,6 +66,11 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .chip{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .chip .rule{background:rgba(8,15,27,.78);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
 .chip .timer:empty{display:none}
+.tls{display:flex;flex-wrap:wrap;gap:6px}
+.tl{font-size:14px;font-weight:700;padding:4px 10px;border-radius:99px}
+.tl.s{background:var(--brand);color:var(--brandInk)}
+.tl.x{background:#2A3B55;color:var(--ink)}
+.seg button{font-size:14px}
 .langBtn{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:99px;background:var(--brand);color:var(--brandInk);font-size:14px;font-weight:700;white-space:nowrap}
 #game.imm .langBtn{display:none}
 .langList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto}
@@ -208,6 +213,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
       <div class="seg" id="modeSeg" role="tablist">
         <button data-mode="meadow" role="tab">들판에서 세기</button>
         <button data-mode="fence" role="tab">울타리 넘기</button>
+        <button data-mode="listen" role="tab">눈 감고 듣기</button>
       </div>
       <div class="meter" id="meter"><span>졸음</span><div class="bar"><div class="fill" id="meterFill"></div></div><span id="meterTxt">0%</span></div>
     </div>
@@ -265,7 +271,7 @@ const D=Math.PI/180;
 
 /* ---------- 저장 ---------- */
 const KEY='nnn-camp-night-v1';
-let S={lang:'en',langs:{},score:0,starRound:0,book:{},meadowLv:1,fenceLv:1,sheepMode:'meadow',sleep:0,totalSheep:0,wishes:0,seen:{},sound:true};
+let S={lang:'en',langs:{},score:0,starRound:0,book:{},meadowLv:1,fenceLv:1,listenLv:1,sheepMode:'meadow',sleep:0,totalSheep:0,wishes:0,seen:{},sound:true};
 try{const t=JSON.parse(localStorage.getItem(KEY));if(t)S=Object.assign(S,t);}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function addScore(n){S.score+=n;try{const best=+localStorage.getItem('nnnretro_night')||0;if(S.score>best)localStorage.setItem('nnnretro_night',String(S.score));}catch(e){}return n;}
@@ -276,6 +282,7 @@ let AC=null;
 function ac(){if(!S.sound)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){return null}return AC}
 function tone(f,d,type='sine',v=.07,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05);}
 const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760];
+function outNode(a,pan){try{if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;p.connect(a.destination);return p;}}catch(e){}return a.destination;}
 const sfx={
   tick:i=>tone(PENTA[i%PENTA.length],.5,'sine',.06),
   chime:()=>[523,659,784,1047].forEach((f,i)=>tone(f,1.1,'sine',.07,i*.09)),
@@ -283,10 +290,12 @@ const sfx={
   wish:()=>[1568,1760,2093,2349].forEach((f,i)=>tone(f,.6,'sine',.035,i*.06)),
   hop:()=>tone(240,.14,'triangle',.05),
   tap:()=>tone(700,.08,'sine',.04),
-  baa(p=1){const a=ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(330*p,t);o.frequency.linearRampToValueAtTime(275*p,t+.5);
+  baa(p=1,pan=0,dur=.62){const a=ac();if(!a)return;const t=a.currentTime;const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(330*p,t);o.frequency.linearRampToValueAtTime(275*p,t+dur*.85);
     const lf=a.createOscillator();lf.frequency.value=21;const lg=a.createGain();lg.gain.value=.45;const am=a.createGain();am.gain.value=.55;lf.connect(lg);lg.connect(am.gain);
-    const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;f.Q.value=3;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.05);g.gain.linearRampToValueAtTime(.05,t+.35);g.gain.linearRampToValueAtTime(0,t+.6);
-    o.connect(f);f.connect(am);am.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.65);lf.start(t);lf.stop(t+.65);},
+    const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;f.Q.value=3;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.linearRampToValueAtTime(.06,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(f);f.connect(am);am.connect(g);g.connect(outNode(a,pan));o.start(t);o.stop(t+dur+.05);lf.start(t);lf.stop(t+dur+.05);},
+  owl(pan=0){const a=ac();if(!a)return;const out=outNode(a,pan);[0,.45].forEach((d,i)=>{const t=a.currentTime+d;const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(i?360:400,t);o.frequency.linearRampToValueAtTime(i?315:370,t+.4);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.06);g.gain.linearRampToValueAtTime(0,t+(i?.55:.32));o.connect(g);g.connect(out);o.start(t);o.stop(t+.6);});},
+  dog(pan=0){const a=ac();if(!a)return;const out=outNode(a,pan);[0,.26].forEach(d=>{const t=a.currentTime+d;const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(560,t);o.frequency.exponentialRampToValueAtTime(240,t+.13);const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1300;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(g);g.connect(out);o.start(t);o.stop(t+.2);});},
   cricket(){const a=ac();if(!a)return;for(let i=0;i<3;i++)tone(4300,.05,'sine',.012,i*.07);}
 };
 
@@ -748,6 +757,68 @@ class FenceScene{
   }
 }
 
+/* ---------- 눈 감고 듣고 세기 ---------- */
+class ListenScene{
+  constructor(){
+    const lv=this.lv=S.listenLv;
+    const n=Math.min(20,4+lv*2);
+    const kinds=[];for(let i=0;i<n;i++)kinds.push(lv>=2&&Math.random()<.25?'lamb':'sheep');
+    const owls=lv>=2?ri(1,lv>=4?3:2):0,dogs=lv>=4?ri(1,2):0;
+    for(let i=0;i<owls;i++)kinds.splice(ri(1,kinds.length),0,'owl');
+    for(let i=0;i<dogs;i++)kinds.splice(ri(1,kinds.length),0,'dog');
+    const g0=Math.max(.75,1.5-lv*.08),g1=Math.max(1.3,2.5-lv*.12);
+    this.events=[];this.pairs=0;let t=0;
+    kinds.forEach((k,i)=>{this.events.push({t,k,pan:rnd(-.85,.85),p:k==='lamb'?rnd(1.38,1.52):rnd(.86,1.1)});
+      const nx=kinds[i+1];const sh=x=>x==='sheep'||x==='lamb';
+      if(lv>=3&&sh(k)&&sh(nx)&&Math.random()<.2){t+=.4;this.pairs++;}else t+=rnd(g0,g1)+(k==='owl'?.7:k==='dog'?.3:0);});
+    this.end=t+1.6;this.truth=kinds.filter(k=>k==='sheep'||k==='lamb').length;
+    this.phase='ready';this.t=0;this.ei=0;this.rings=[];this.stars=Array.from({length:50},()=>({x:Math.random(),y:Math.random()*.55,a:rnd(.15,.5),p:rnd(0,7)}));
+  }
+  canAsk(){return this.phase==='ready'||this.phase==='ready2'}
+  ask(){
+    if(this.phase==='ready'){if(!S.sound){toast('소리를 켜야 들을 수 있어요');return;}ac();this.phase='intro';this.t=0;const db=$('#doneBtn');db.disabled=true;db.textContent='눈 감고 듣는 중…';return;}
+    this.phase='ask';openAsk('양 울음소리가 몇 번 들렸나요?',25);
+  }
+  resume(){this.phase='ready2';$('#doneBtn').disabled=false;}
+  play(e){if(e.k==='owl')sfx.owl(e.pan);else if(e.k==='dog')sfx.dog(e.pan);else sfx.baa(e.p,e.pan,e.k==='lamb'?.42:.62);if(this.lv===1)this.rings.push({x:e.pan,t:0});}
+  update(dt){
+    this.t+=dt;this.rings.forEach(r=>r.t+=dt);this.rings=this.rings.filter(r=>r.t<1.4);
+    if(this.phase==='intro'&&this.t>=3){this.phase='play';this.t=0;}
+    if(this.phase==='play'){while(this.ei<this.events.length&&this.events[this.ei].t<=this.t)this.play(this.events[this.ei++]);
+      if(this.t>=this.end){this.phase='ready2';const db=$('#doneBtn');db.disabled=false;db.textContent='몇 마리였는지 대답하기';}}
+  }
+  answer(v){this.guess=v;this.ok=v===this.truth;this.phase='done';setTimeout(()=>this.finish(),300);}
+  tap(){}
+  draw(){
+    const sl=clamp(S.sleep,0,100)/100;
+    ctx.fillStyle='#070C17';ctx.fillRect(0,0,W,H);
+    this.stars.forEach(s=>{ctx.fillStyle=`rgba(255,250,235,${s.a*(.6+.4*Math.sin(this.t*1.5+s.p))})`;ctx.fillRect(s.x*W,s.y*H,1.5,1.5);});
+    const cx=W/2,cy=H*.46,br=1+.035*Math.sin(this.t*1.3);
+    const gl=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*.45);gl.addColorStop(0,'rgba(241,230,200,.10)');gl.addColorStop(1,'rgba(241,230,200,0)');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
+    // 감은 눈
+    const ew=Math.min(W,H)*.15*br;ctx.strokeStyle='rgba(238,241,243,.85)';ctx.lineWidth=3;ctx.lineCap='round';
+    [-1,1].forEach(sd=>{const ex=cx+sd*ew*1.25;ctx.beginPath();ctx.arc(ex,cy-ew*.35,ew*.8,Math.PI*.22,Math.PI*.78);ctx.stroke();
+      for(let i=0;i<4;i++){const a=Math.PI*(.3+i*.13);const x1=ex+Math.cos(a)*ew*.8,y1=cy-ew*.35+Math.sin(a)*ew*.8;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1+Math.cos(a)*ew*.22,y1+Math.sin(a)*ew*.22);ctx.stroke();}});
+    // 소리 물결 (연습 단계만)
+    this.rings.forEach(r=>{const k=r.t/1.4;ctx.strokeStyle=`rgba(242,181,68,${.7*(1-k)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx+r.x*W*.38,cy+ew*1.6,10+k*60,0,7);ctx.stroke();});
+    ctx.textAlign='center';ctx.fillStyle='rgba(238,241,243,.92)';ctx.font='700 18px Pretendard, system-ui, sans-serif';
+    let msg='',sub='';
+    if(this.phase==='ready'){msg='눈을 감고 귀로만 세어요';sub=this.lv===1?'연습 단계: 소리가 나면 노란 물결이 보여요':'아래 버튼을 누르고 눈을 감아요';}
+    else if(this.phase==='intro'){const c=3-Math.floor(this.t);msg='편하게 눈을 감아요… '+Math.max(1,c);sub='이어폰을 끼면 양이 왼쪽·오른쪽에서 울어요';}
+    else if(this.phase==='play'){msg='매에… 몇 마리일까요';sub=this.lv>=2?'부엉이·강아지 소리는 빼고 세요':'';}
+    else{msg='소리가 모두 끝났어요';sub='눈을 뜨고 대답해 주세요';}
+    ctx.fillText(msg,cx,cy+ew*2.6);ctx.font='500 14px Pretendard, system-ui, sans-serif';ctx.fillStyle='rgba(180,192,204,.95)';if(sub)ctx.fillText(sub,cx,cy+ew*2.6+24);
+    if(sl>0){ctx.fillStyle=`rgba(3,6,12,${sl*.35})`;ctx.fillRect(0,0,W,H);}
+  }
+  replay(){let i=0;const ev=this.events;const go=()=>{if(i>=ev.length||!$('#resSheet').classList.contains('on'))return;const e=ev[i];const nt=i+1<ev.length?ev[i+1].t-e.t:0;this.play(e);i++;setTimeout(go,nt*1000);};go();}
+  finish(){
+    let c=0;const chips=this.events.map(e=>{if(e.k==='sheep'||e.k==='lamb'){c++;return `<span class="tl s">${c} ${e.k==='lamb'?'아기 양':'양'}</span>`;}return `<span class="tl x">${e.k==='owl'?'부엉이':'강아지'} 빼요</span>`;}).join('');
+    const detail=`<div class="sub" style="margin-bottom:8px">들린 순서</div><div class="tls">${chips}</div>${this.pairs?`<p class="sub" style="margin-top:8px">두 마리가 겹쳐서 운 적이 ${this.pairs}번 있었어요.</p>`:''}<button class="btn ghost" id="replaySnd" style="width:100%;margin-top:10px">소리 처음부터 다시 듣기</button>`;
+    afterSheep(this.ok,this.truth,this.guess,detail,'listenLv');
+    const b=$('#replaySnd');if(b)b.onclick=()=>{stopSpeech();this.replay();};
+  }
+}
+
 function afterSheep(ok,truth,guess,detail,lvKey){
   let gain=0;if(ok){sfx.chime();gain=addScore(truth*10);S[lvKey]++;S.sleep=clamp(S.sleep+20,0,100);}else{sfx.wrong();S.sleep=clamp(S.sleep+6,0,100);}
   const L=curLang();if(ok)S.langs[L.id]=Math.max(S.langs[L.id]||0,truth);
@@ -761,7 +832,7 @@ function afterSheep(ok,truth,guess,detail,lvKey){
   const next=()=>{if(S.sleep>=100){$('#sleepTxt').textContent=`오늘 밤 센 양 ${nightSheep}마리. 좋은 꿈 꿔요.`;$('#sleepModal').classList.add('on');}else newRound();};
   showResult(html,{label:ok?'다음 단계로':'다시 세어 보기',fn:()=>{stopSpeech();next();}},{label:'처음 화면',fn:()=>{stopSpeech();goHome();}});
   const rb=$('#replayBtn');if(rb)rb.onclick=()=>speak(Array.from({length:truth},(_,i)=>L.say(i+1)),L);
-  if(lvKey==='fenceLv')setTimeout(()=>speak(Array.from({length:truth},(_,i)=>L.say(i+1)),L),600);
+  if(lvKey!=='meadowLv')setTimeout(()=>speak(Array.from({length:truth},(_,i)=>L.say(i+1)),L),600);
 }
 
 /* ---------- 라운드·화면 이동 ---------- */
@@ -779,6 +850,7 @@ function newRound(){
     document.querySelectorAll('#modeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.mode===S.sheepMode);b.setAttribute('aria-selected',b.dataset.mode===S.sheepMode);});
     updateMeter();$('#hudTitle').textContent='양 세기';
     if(S.sheepMode==='meadow'){scene=new MeadowScene();$('#hudSub').textContent=`들판 ${S.meadowLv}단계`;$('#rule').textContent=S.meadowLv>=3?'아기 양도 세고, 염소는 빼요':S.meadowLv>=2?'덤불 뒤 양, 아기 양도 세요':'들판의 양을 모두 세요';}
+    else if(S.sheepMode==='listen'){scene=new ListenScene();$('#hudSub').textContent=`듣기 ${S.listenLv}단계`;$('#rule').textContent=S.listenLv>=4?'양 소리만 · 부엉이·강아지는 빼요':S.listenLv>=2?'양 소리만 세요 · 부엉이는 빼요':'양 울음소리를 세요 · 연습';db.textContent='눈 감고 듣기 시작';}
     else{scene=new FenceScene();$('#hudSub').textContent=`울타리 ${S.fenceLv}단계`;$('#rule').textContent=S.fenceLv>=2?'넘어간 양만 세요 · 돌아간 양, 염소는 빼요':'울타리를 넘어간 양을 세요';db.disabled=true;db.textContent='양이 다 지나가면 대답해요';}
   }
   $('#timer').textContent='';$('#langBtn').style.display=game==='sheep'?'':'none';refreshLangBtn();resize();
@@ -809,7 +881,7 @@ const HOW={
     ['들판의 양을 세요','양들이 돌아다니고, 덤불 뒤에 숨거나 누워서 자기도 해요.','<rect width="76" height="56" fill="#35603F"/><g transform="translate(30 44) scale(22)">'+sheepSvg('sheep')+'</g><path d="M46 46 L52 30 L62 26 L70 46Z" fill="#2F6242"/>'],
     ['아기 양은 세고, 염소는 빼요','갈색 몸에 뿔과 수염이 있으면 염소예요.','<rect width="76" height="56" fill="#35603F"/><g transform="translate(22 46) scale(14)">'+sheepSvg('lamb')+'</g><g transform="translate(54 48) scale(22)">'+sheepSvg('goat')+'</g>'],
     ['여러 나라 말로 세어요','위쪽 \'세는 말\' 버튼으로 영어·일본어·중국어 등을 골라요. 정답 공개 때 그 말로 읽어 줘요.','<rect width="76" height="56" fill="#132640"/><rect x="8" y="14" width="60" height="28" rx="14" fill="#F2B544"/><text x="38" y="33" text-anchor="middle" fill="#2A1D04" font-size="12" font-weight="800">いっぴき</text>'],
-    ['맞히면 졸음이 와요','울타리 넘기도 있어요. 졸음이 다 차면 꿀잠 엔딩!','<rect width="76" height="56" fill="#132640"/><circle cx="38" cy="26" r="13" fill="#F1E6C8"/><circle cx="44" cy="22" r="12" fill="#132640"/><text x="54" y="20" fill="#EEF1F3" font-size="10" font-weight="700">z</text>']]]
+    ['맞히면 졸음이 와요','울타리 넘기, 눈 감고 소리만 듣고 세기도 있어요. 졸음이 다 차면 꿀잠 엔딩!','<rect width="76" height="56" fill="#132640"/><circle cx="38" cy="26" r="13" fill="#F1E6C8"/><circle cx="44" cy="22" r="12" fill="#132640"/><text x="54" y="20" fill="#EEF1F3" font-size="10" font-weight="700">z</text>']]]
 };
 function sheepSvg(kind){const p=PAL[kind];const P=a=>a.map(q=>q.join(',')).join(' ');
   if(kind==='goat')return `<g fill="${p.l}">${[-.34,-.2,.2,.32].map(x=>`<rect x="${x-.035}" y="-.44" width=".07" height=".44"/>`).join('')}</g><polygon points="${P(SH.gbody)}" fill="${p.a}"/><polygon points="${P(SH.glow)}" fill="${p.b}"/><path d="M.44 -.84 Q.34 -1.04 .2 -.94" stroke="#3A2A1C" stroke-width=".05" fill="none" stroke-linecap="round"/><polygon points="${P(SH.ghead)}" fill="${p.c}"/><polygon points="${P(SH.beard)}" fill="#5E3F27"/>`;
