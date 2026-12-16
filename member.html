@@ -4784,12 +4784,18 @@ function openNoticeDetail(id,all){const n=noticesAll().find(x=>x.id===id);if(!n)
   sheet(`<div><span class="ntag ${n.kind==='normal'?'':n.kind}">${NKIND[n.kind]}</span></div><h2>${esc(n.title)}</h2><div class="terms" style="max-height:200px">${esc(nBody(n))}</div>
     <div class="small">팝업 ${w.from==='0000'?'':md(w.from)} ~ ${w.to==='9999'?'계속':md(w.to)} · 확인 ${seen.length}명</div>
     <div class="small"><b>아직 확인 안 한 유효 회원 ${unseen.length}명</b><br>${unseen.slice(0,40).map(m=>esc(m.name)).join(', ')||'없어요'}</div>
-    <div class="label">문자로도 알리기 (유효 회원 ${valid.length}명 · 학생은 보호자 포함)</div>
-    ${nums.length?smsGroupLinks(nums,text):'<div class="small">번호가 있는 유효 회원이 없어요.</div>'}
+    <div class="label">문자로도 알리기</div>
+    <div class="chips" id="ndTg"><button type="button" class="chip on" data-tg="all">전체 (학생은 보호자 포함)</button><button type="button" class="chip" data-tg="guard">👩 학생 보호자(어머니)만</button><button type="button" class="chip" data-tg="stu">학생 + 보호자</button><button type="button" class="chip" data-tg="adult">성인 회원만</button></div>
+    <div class="small" id="ndTgN"></div><div id="ndSms" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="row"><button class="btn ghost sm grow" id="ndNums">번호 전체 복사</button><button class="btn ghost sm grow" id="ndTxt">문구 복사</button></div>
     <p class="small" style="margin:0">단체 문자는 폰 기본 문자 앱이 열려요. 한 번에 20명씩 나눠져요.</p>
     <button class="btn" id="ndEdit">수정</button><button class="btn ghost" id="ndDel" style="color:var(--red)">공지 내리기 (삭제)</button><button class="btn ghost" data-close>닫기</button>`,(el,close)=>{
-    el.querySelector('#ndNums').onclick=()=>copyText(nums.join(','),'번호를');el.querySelector('#ndTxt').onclick=()=>copyText(text,'문구를');
+    let tg='all',cur=nums;const isStu=m=>!!(m.student||m.gPhone);
+    const pick=()=>{const one=p=>String(p||'').replace(/\D/g,'');const L=tg==='guard'?valid.filter(isStu).map(m=>m.gPhone):tg==='stu'?valid.filter(isStu).flatMap(m=>[m.phone,m.gPhone]):tg==='adult'?valid.filter(m=>!isStu(m)).map(m=>m.phone):valid.flatMap(m=>[m.phone,m.gPhone]);
+      cur=[...new Set(L.map(one).filter(p=>p.length>=10))];const who=tg==='guard'?valid.filter(isStu).length+'명 학생의 보호자':tg==='stu'?valid.filter(isStu).length+'명 학생과 보호자':tg==='adult'?'성인 회원 '+valid.filter(m=>!isStu(m)).length+'명':'유효 회원 '+valid.length+'명';
+      el.querySelectorAll('#ndTg [data-tg]').forEach(b=>b.classList.toggle('on',b.dataset.tg===tg));el.querySelector('#ndTgN').textContent=`${who} · 번호 ${cur.length}개`;el.querySelector('#ndSms').innerHTML=cur.length?smsGroupLinks(cur,text):'<div class="small">보낼 번호가 없어요.</div>'};
+    el.querySelectorAll('#ndTg [data-tg]').forEach(b=>b.onclick=()=>{tg=b.dataset.tg;pick()});pick();
+    el.querySelector('#ndNums').onclick=()=>copyText(cur.join(','),'번호를');el.querySelector('#ndTxt').onclick=()=>copyText(text,'문구를');
     el.querySelector('#ndEdit').onclick=()=>{close();openNoticeEditor(n)};
     el.querySelector('#ndDel').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제돼요';return}local.meta.notices=noticesAll().filter(x=>x.id!==n.id);if(await DB.saveMeta()){if(+n.imgN>0){try{await hset('nimg/'+n.id,null)}catch(x){}}toast('공지를 내렸어요');close();renderNotices();renderNoticeNow()}};
   })}
