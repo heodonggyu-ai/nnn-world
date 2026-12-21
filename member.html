@@ -1551,7 +1551,7 @@ async function fbInit(){
     fuid=u.uid;fdb=firebase.database();return true}catch(e){console.warn(e);FB_ERR=(e&&(e.code||e.message))||'unknown';return false}}
 const gref=x=>fdb.ref('gym/'+x);
 const clean=o=>JSON.parse(JSON.stringify(o));
-const PRIV=['impBatch','impAct','importedAt','legacy','lockers','holdReq','name','phone','birth','gender','goal','exp','path','note','agreeMkt','mem','memHist','approvedAt','sent','hasFace','sentLog','gName','gPhone','student','unpaid','skillHist'];
+const PRIV=['pro','proAt','impBatch','impAct','importedAt','legacy','lockers','holdReq','name','phone','birth','gender','goal','exp','path','note','agreeMkt','mem','memHist','approvedAt','sent','hasFace','sentLog','gName','gPhone','student','unpaid','skillHist'];
 function splitM(m){const pub={},prv={};Object.keys(m).forEach(k=>{(PRIV.includes(k)?prv:pub)[k]=m[k]});pub.nick=maskName(m.name);return{pub,prv}}
 /* 동시 저장 충돌 막기: 마지막으로 서버에서 받은 값(base)과 비교해 바뀐 쪽만 합치기 (3-way merge) */
 const _J=x=>JSON.stringify(x===undefined?null:x);
@@ -2293,12 +2293,12 @@ function watchMe(){if(meOff){meOff();meOff=null}if(!ME||!FB_ON()||isLocal(ME.id)
 async function enterWorld(){try{fixDay(ME)}catch(e){}try{await Promise.race([DB.meta(),new Promise(r=>setTimeout(r,5000))])}catch(e){}try{startLive()}catch(e){}try{startSocial()}catch(e){}show('v-world');setTab('map');try{featApply()}catch(e){}setTimeout(()=>{try{shareCheck()}catch(e){}},1400);try{refreshTop()}catch(e){console.error('refreshTop',e)};setTimeout(()=>{try{beatOnline()}catch(e){}},400);watchMe();syncOwnerBar();syncGuestBar();setTimeout(syncOwnerBar,1500);if(isStaff(ME)){setTimeout(()=>{try{onbStart()}catch(e){}},900);return}if(isGuest())return;let pa=null;try{pa=sessionStorage.getItem('nnn_att')}catch(e){}if(pa)setTimeout(()=>qrAttend(pa),300);else setTimeout(showPopups,600);try{renderRaffle()}catch(e){}try{renderPins()}catch(e){}setTimeout(()=>{try{rfAuto()}catch(e){}},2600);setTimeout(()=>{try{crGuideTry()}catch(e){}},3500)}
 function nagMem(){if(!ME||!ME.mem)return;const st=memStatus(ME);const key='nnn_nag_'+ME.id+'_'+TODAY();try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
   if(st.state==='expired')sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:var(--red)">등록 만료</div><h2>등록 기간이 끝났어요</h2><p style="margin:0">${md(ME.mem.end)}에 등록 기간이 끝났어요.<br><b>재등록 전까지는 출석패드에서 출석이 되지 않아요.</b></p></div><button class="btn red" id="nagPay">지금 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}});
-  else if(st.state==='soon'&&st.left<=3)sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:#B07A08">${st.left?'D-'+st.left:'오늘 종료'}</div><h2>등록 기간이 곧 끝나요</h2><p style="margin:0">${md(ME.mem.end)} 종료 · 종료일이 지나면 출석이 되지 않아요.<br>미리 재등록하면 남은 기간 다음 날부터 이어져요.</p></div><button class="btn red" id="nagPay">미리 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}})}
+  else if(st.state==='soon'&&st.left<=3)sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:#B07A08">${st.pro?'🥊 프로':st.left?'D-'+st.left:'오늘 종료'}</div><h2>등록 기간이 곧 끝나요</h2><p style="margin:0">${md(ME.mem.end)} 종료 · 종료일이 지나면 출석이 되지 않아요.<br>미리 재등록하면 남은 기간 다음 날부터 이어져요.</p></div><button class="btn red" id="nagPay">미리 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}})}
 function refreshTop(){
   if(!ME)return;const L=levelOf(ME);fixDay(ME);if(ME.lvSeen&&L.lv>ME.lvSeen)levelUpSheet(L);if(ME.lvSeen!==L.lv){ME.lvSeen=L.lv;saveMe()}
   $('#tName').textContent=ME.name;try{const staff=isStaff(ME)||ME.demo||(typeof isGuest==='function'&&isGuest());$('#tNo').textContent=staff?'':'No.'+ME.id;const st=memStatus(ME),mem=ME.mem||{};const tm=$('#tMem');
     if(staff){tm.textContent='';tm.className='tmem'}else{const cls=st.state==='expired'?'x':st.state==='soon'?'s':st.state==='none'?'n':'';tm.className='tmem '+cls;
-      tm.innerHTML=st.state==='none'?(mem.pt&&mem.pt.total?`PT ${mem.pt.left}/${mem.pt.total}회 남음`:'등록 전 · 눌러서 내 정보'):st.state==='pt'?`PT ${mem.pt.left}/${mem.pt.total}회 남음`:st.state==='expired'?`등록 만료 (${md(mem.end)}) · 재등록 필요`:st.state==='upcoming'?`${md(mem.start)} 시작 · ~${md(mem.end)}`:st.state==='hold'?`정지 중 · ~${md(mem.end)}`:`${md(mem.start)}~${md(mem.end)} <b>D-${st.left}</b>`}
+      tm.innerHTML=st.state==='none'?(mem.pt&&mem.pt.total?`PT ${mem.pt.left}/${mem.pt.total}회 남음`:'등록 전 · 눌러서 내 정보'):st.state==='pt'?`PT ${mem.pt.left}/${mem.pt.total}회 남음`:st.state==='expired'?`등록 만료 (${md(mem.end)}) · 재등록 필요`:st.state==='upcoming'?`${md(mem.start)} 시작 · ~${md(mem.end)}`:st.state==='hold'?`정지 중 · ~${md(mem.end)}`:`${md(mem.start)}~${md(mem.end)} <b>${st.pro?'🥊 프로':(st.pro?'🥊 프로':'D-'+st.left)}</b>`}
     const tp=document.querySelector('#v-world .top');if(tp&&!tp.dataset.my){tp.dataset.my=1;tp.style.cursor='pointer';tp.addEventListener('click',e=>{if(e.target.closest('#helpBtn'))return;openMyCard()})}}catch(e){}$('#tLv').textContent='Lv.'+L.lv;$('#tTitle').textContent=TITLES[L.lv-1];$('#tXp').style.width=L.pct+'%';
   $('#tCoin').textContent=ME.credits.toLocaleString();$('#tStreak').textContent='연속 '+(ME.last===TODAY()||ME.last===YESTERDAY()?ME.streak:0)+'일';
   avatarTo($('#topAv'),ME.equip,{noFx:true,h:40,pad:2});try{funBanner();renderGrapeCard()}catch(e){}try{sparBanner()}catch(e){}try{if(Date.now()-BD.at>120000)bdLoad().then(bdBadge).catch(()=>{});else bdBadge()}catch(e){}
@@ -4290,7 +4290,7 @@ async function doAttend(){
     const pm=$('#padMem');pm.innerHTML=`<b style="font-size:18px">재등록 후 출석할 수 있어요</b><br>카운터에서 관장님께 말씀해 주세요.${m.gPhone?'<br>보호자님께 안내 문자가 갑니다.':''}<br><button class="btn sm ghost" id="padForceBtn" style="margin-top:8px;color:#fff;border-color:#777">관장 승인 · 오늘만 출석${n?` (이전 승인 ${n}회)`:''}</button>`;pm.style.background='#FDE2E3';pm.style.color='#8A1F24';
     $('#padForceBtn').onclick=()=>{clearTimeout(padTimer);padApprove('만료 회원 출석 승인',()=>{padForce=true;padBuf=id;doAttend()})};
     sfx('bad');padTimer=setTimeout(resetPad,12000);return}
-  if(!padForce&&m.mem&&m.mem.weekly&&m.mem.days&&m.mem.days.length&&!m.mem.days.includes(dow)&&ms.state!=='expired'&&ms.state!=='none'){
+  if(!padForce&&!m.pro&&m.mem&&m.mem.weekly&&m.mem.days&&m.mem.days.length&&!m.mem.days.includes(dow)&&ms.state!=='expired'&&ms.state!=='none'){
     avatarTo(cv,m.equip,{h:46,pose:'duck'});$('#padMsg').textContent='오늘은 수강 요일이 아니에요';$('#padSub').textContent=`${m.name} 님 등록 요일: ${daysTxt(m.mem.days)} (주${m.mem.weekly}회)`;
     const pm=$('#padMem');pm.innerHTML=`${esc(WEEKLY_RULE(m.mem.weekly))}<br><button class="btn sm ghost" id="padForceBtn" style="margin-top:8px;color:#fff;border-color:#777">관장 승인 보강 출석</button>`;pm.style.background='#FDE2E3';pm.style.color='#8A1F24';
     $('#padForceBtn').onclick=()=>{clearTimeout(padTimer);padApprove('보강 출석 승인',()=>{padForce=true;padBuf=id;doAttend()})};
@@ -4576,7 +4576,7 @@ function popItems(m){
   const A=autoCfg(),ack=m.ack||{},T=TODAY(),out=[];const daily=k=>ack[k]!==T,once=k=>!ack[k];
   noticesAll().filter(n=>nActive(n)).forEach(n=>{const k='n:'+n.id;if(n.kind==='normal'?once(k):daily(k))out.push({k,cls:n.kind==='normal'?'':n.kind,tag:NKIND[n.kind],title:n.kind==='closed'?(n.title||'체육관 휴무 안내'):n.title,body:nBody(n),med:nMediaHTML(n)})});
   const mem=m.mem,st=memStatus(m);
-  if(mem&&mem.end&&A.exp&&st.state==='soon'&&st.left<=+A.expDays&&daily('exp:'+mem.end))out.push({k:'exp:'+mem.end,cls:'auto',tag:st.left?'D-'+st.left:'오늘 종료',title:'회원권이 곧 끝나요',body:`${md(mem.end)}에 등록 기간이 끝나요. 종료일이 지나면 재등록 전까지 출석이 되지 않아요.\n미리 재등록하면 남은 기간 다음 날부터 이어져요.`,pay:'미리 재등록하기'});
+  if(mem&&mem.end&&A.exp&&st.state==='soon'&&st.left<=+A.expDays&&daily('exp:'+mem.end))out.push({k:'exp:'+mem.end,cls:'auto',tag:st.pro?'🥊 프로':st.left?'D-'+st.left:'오늘 종료',title:'회원권이 곧 끝나요',body:`${md(mem.end)}에 등록 기간이 끝나요. 종료일이 지나면 재등록 전까지 출석이 되지 않아요.\n미리 재등록하면 남은 기간 다음 날부터 이어져요.`,pay:'미리 재등록하기'});
   if(mem&&mem.end&&A.expired&&st.state==='expired'&&daily('expd:'+mem.end))out.push({k:'expd:'+mem.end,cls:'imp',tag:'만료',title:'등록 기간이 끝났어요',body:`${md(mem.end)}에 등록 기간이 끝났어요.\n재등록 전까지는 출석패드에서 출석이 되지 않아요.`,pay:'지금 재등록하기'});
   if(mem&&mem.setAt&&A.paid&&st.state!=='expired'&&once('paid:'+mem.setAt)&&dDiff(T,mem.setAt)<=14)out.push({k:'paid:'+mem.setAt,cls:'auto',tag:'등록 완료',title:'등록이 완료됐어요',body:`상품: ${mem.item||planLabel(mem)}\n기간: ${mem.end?md(mem.start)+' ~ '+md(mem.end):'-'}\n운동 요일: ${mem.weekly&&mem.days&&mem.days.length?daysTxt(mem.days)+' (요일 고정)':'자유 이용'}\n정지(연기): ${mem.end?(holdPolicy(mem)?holdPolicy(mem).label:'불가'):'해당 없음'}`});
   if(mem&&mem.hold&&A.hold&&mem.hold.end>=T&&once('holdset:'+mem.hold.start+':'+mem.hold.end))out.push({k:'holdset:'+mem.hold.start+':'+mem.hold.end,cls:'auto',tag:'정지 처리',title:'정지(연기)가 처리됐어요',body:`정지 ${mdw(mem.hold.start)} ~ ${mdw(mem.hold.end)} (${mem.hold.days}일)\n${mdw(dAdd(mem.hold.end,1))}부터 다시 출석할 수 있어요.\n변경된 종료일: ${md(mem.end)}`});
@@ -5141,7 +5141,7 @@ async function qrAttend(tok){
   if(ms.state==='hold'){attSheet(false,'정지(연기) 기간이에요',`정지 ${md(m.mem.hold.start)} ~ ${md(m.mem.hold.end)} · 정지 기간에는 출석할 수 없어요.`,'',m);return}
   if(ms.state==='expired'){m.unpaid=Array.isArray(m.unpaid)?m.unpaid:[];if(!m.unpaid.some(u=>u.d===TODAY())){m.unpaid.push({d:TODAY(),ok:false});m.unpaid=m.unpaid.slice(-20);await DB.savePriv(m)}
     attSheet(false,'등록 기간이 끝났어요',`${md(m.mem.end)}에 등록 기간이 끝났어요.<br><b>재등록 후 출석할 수 있어요.</b>`,'<button class="btn red" id="qaPay" style="margin-top:6px">지금 재등록하기</button>',m);{const b=$('#qaPay');if(b)b.onclick=()=>{$('#sheetRoot').innerHTML='';openPay()}}return}
-  if(m.mem&&m.mem.weekly&&m.mem.days&&m.mem.days.length&&!m.mem.days.includes(dow)&&ms.state!=='none'){attSheet(false,'오늘은 수강 요일이 아니에요',`등록 요일: ${daysTxt(m.mem.days)} (주${m.mem.weekly}회)<br>${esc(WEEKLY_RULE(m.mem.weekly))}`,'',m);return}
+  if(!m.pro&&m.mem&&m.mem.weekly&&m.mem.days&&m.mem.days.length&&!m.mem.days.includes(dow)&&ms.state!=='none'){attSheet(false,'오늘은 수강 요일이 아니에요',`등록 요일: ${daysTxt(m.mem.days)} (주${m.mem.weekly}회)<br>${esc(WEEKLY_RULE(m.mem.weekly))}`,'',m);return}
   if(wkFreeFull(m)&&ms.state!=='none'){attSheet(false,'이번 주 횟수를 다 썼어요',`주${m.mem.weekly}회 (요일 자유) · 이번 주 ${weekInfo(m).cnt}번 출석<br>${esc(FREE_RULE(m.mem.weekly))}`,'',m);return}
   const r=await applyAttend(m,false,'qr');if(r.fail){sfx('bad');attSheet(false,'출석이 저장되지 않았어요','인터넷 연결을 확인하고 출석패드 QR을 다시 찍어 주세요.<br><span class="small">계속 안 되면 로그아웃 후 다시 로그인하거나 출석패드에 회원번호를 눌러 주세요.</span>','',m);return}sfx('win');
   attSheet(true,m.name+' 님 출석 완료!',`+${r.base} 크레딧 · 연속 ${m.streak}일 · 총 ${m.attend.length}회`,`<div class="small" style="color:#B07A08">${esc(r.txt)}${r.bs.length?' · 배지 '+esc(r.bs.map(b=>b.name).join(', ')):''}</div>`+(tkOn()&&+m.tk>0?`<div class="tkn" style="margin-top:8px">🎟️ <b>출석 복권이 발급됐어요!</b> 복권함 <b class="num">${+m.tk}장</b></div><button class="btn red" id="qaFun" style="margin-top:6px">🎟️ 지금 긁으러 가기</button>`:'')+wifiAttHTML(),m);wifiAttBind();{const b=document.getElementById('qaFun');if(b){lsSet('nnn_tkn_'+m.id,TODAY());b.onclick=()=>{$('#sheetRoot').innerHTML='';openFun('lotto')}}}try{refreshTop()}catch(e){}}
@@ -5403,7 +5403,7 @@ async function admDetail(id,_fresh){const tk=++ADT;let m=_fresh||null,syncing=fa
     ${m.phone?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><a class="btn sm ghost" style="text-align:center;text-decoration:none" href="sms:${String(m.phone).replace(/[^\d]/g,'')}">문자 대화</a><a class="btn sm ghost" style="text-align:center;text-decoration:none" href="tel:${String(m.phone).replace(/[^\d]/g,'')}">전화</a><a class="btn sm ghost" style="text-align:center;text-decoration:none" href="kakaotalk://">카톡 열기</a></div>`:''}
 
     <button class="btn ghost" id="admVcf">이 회원 연락처 저장(.vcf)</button>
-    <button class="btn ghost" id="admRefund" style="color:var(--red)">💸 환불 처리 (만료로 바꾸기)</button>
+    <button class="btn ghost" id="admPro">${m.pro?"🥊 프로선수 해제":"🥊 프로선수로 등록 (등록비 면제 · 기간 없이 출석)"}</button><button class="btn ghost" id="admRefund" style="color:var(--red)">💸 환불 처리 (만료로 바꾸기)</button>
     <button class="btn ghost" id="admDel" style="color:var(--red)">회원 삭제</button>
     <button class="btn ghost" data-close>닫기</button>`,(el,close)=>{
     if(syncing){el.classList.add('syncing');setTimeout(()=>el.classList.remove('syncing'),5000)}
@@ -5426,7 +5426,8 @@ async function admDetail(id,_fresh){const tk=++ADT;let m=_fresh||null,syncing=fa
     el.querySelector('#admSend').onclick=()=>{close();openSendPicker(m)};
     el.querySelector('#admCps').onclick=()=>{close();admCoupons(m.id)};el.querySelector('#admGrp').onclick=()=>{close();openGrape(m,true,()=>{renderAdmRows();admDetail(m.id)})};
     el.querySelector('#admGuard').onclick=()=>{close();openGuardSheet(m)};
-    el.querySelector('#admRefund').onclick=()=>refundMember(m,()=>{close();renderAdmRows();try{renderDue()}catch(e){}});
+    el.querySelector('#admPro').onclick=async()=>{const on=!m.pro;if(!confirm(on?`${m.name} 님을 프로선수로 등록할까요?\n등록비 없이 기간 상관없이 출석할 수 있어요.`:`${m.name} 님의 프로선수 등록을 풀까요?\n다시 등록 기간 기준으로 출석해요.`))return;m.pro=on?true:null;if(on)m.proAt=TODAY();const ok=await DB.savePriv(m);toast(on?'🥊 프로선수로 등록했어요':'프로선수 등록을 풀었어요');close();renderAdmRows();try{renderDue()}catch(e){}admDetail(m.id)};
+ el.querySelector('#admRefund').onclick=()=>refundMember(m,()=>{close();renderAdmRows();try{renderDue()}catch(e){}});
     el.querySelector('#admDel').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제돼요 (되돌릴 수 없어요)';return}if(await deleteMember(m)){close();renderAdmRows()}};
     el.querySelector('#admVcf').onclick=()=>download(`NNN_${m.id}_${m.name}.vcf`,vcard(m),'text/vcard')});
 }
@@ -6115,6 +6116,7 @@ function parsePlan(name){name=String(name||'');const mo=+(name.match(/(\d+)\s*�
 function memPeriodNow(mem){if(!mem||!mem.end)return'';const sg=Array.isArray(mem.segs)?mem.segs.filter(x=>x&&x.start&&x.end):[];const L=sg.length?sg[sg.length-1]:null;const st=L&&L.end===mem.end?L.start:(L&&L.start>mem.start?L.start:mem.start);return `${st} ~ ${mem.end}`}
 function planLabel(mem){if(!mem)return '';const a=[];if(mem.weekly)a.push(`주${mem.weekly}회${mem.free?" (요일 자유)":""}`);else if(mem.end)a.push('자유이용');if(mem.pt&&mem.pt.total)a.push(`PT ${mem.pt.total}회`);return a.join(' · ')}
 function memStatus(m){
+  if(m&&m.pro)return{state:'active',pro:true,left:9999,total:1,used:0,pct:0};/* 프로선수: 등록비 면제 · 기간 없이 출석 */
   const mem=m&&m.mem;if(!mem||!mem.end)return{state:mem&&mem.pt&&mem.pt.total?'pt':'none'};
   const t=TODAY();const left=dDiff(mem.end,t);const total=Math.max(1,dDiff(mem.end,mem.start)+1);const used=clamp(dDiff(t,mem.start)+1,0,total);
   const state=mem.start>t?'upcoming':holdActive(mem)?'hold':left<0?'expired':left<=7?'soon':'active';
@@ -6142,7 +6144,7 @@ function todayHint(m){
 function memCardHTML(m,full){
   const st=memStatus(m),mem=m.mem,w=weekInfo(m),[hint,hk]=todayHint(m);
   if(st.state==='none')return`<div class="memc none"><div class="row"><div class="grow"><div class="label">내 등록</div><b class="mbig">등록 전</b><div class="small">${m.approvedAt?'결제 후 관장님이 확인하면 남은 기간이 여기에 나와요':'가입 신청 완료 · 관장님 승인 대기 중'}</div></div><button class="btn red sm" data-pay>등록하기</button></div></div>`;
-  const dl=st.state==='expired'?'만료':st.state==='upcoming'?`${md(mem.start)} 시작`:st.state==='hold'?'정지 중':`D-${st.left}`;
+  const dl=st.state==='expired'?'만료':st.state==='upcoming'?`${md(mem.start)} 시작`:st.state==='hold'?'정지 중':`${st.pro?'🥊 프로':(st.pro?'🥊 프로':'D-'+st.left)}`;
   const ptLeft=mem.pt&&mem.pt.total?`<div class="mpt"><span>PT 남은 횟수</span><b class="num">${mem.pt.left}<small>/${mem.pt.total}회</small></b></div>`:'';
   const week=mem.end?`<div class="mweek">${w.days.map(x=>`<span class="wd${x.sched?' s':''}${x.done?' d':''}${x.today?' t':''}${x.past&&x.sched&&!x.done?' miss':''}">${x.label}${x.done?'<i>✓</i>':''}</span>`).join('')}</div>`:'';
   return`<div class="memc ${st.state}">
@@ -6163,7 +6165,7 @@ function mapStripHTML(m){const st=memStatus(m),mem=m.mem,T=TODAY();const att=(m.
   const box=(big,small,cls)=>`<button class="mstrip-b ${cls||''}" data-gomore><b class="num">${big}</b><span>${small}</span></button>`;
   const a=[];
   if(st.state==='none')a.push(box('등록 전','결제 후 표시','none'));
-  else{const dl=st.state==='expired'?'만료':st.state==='upcoming'?md(mem.start):st.state==='hold'?'정지 중':`D-${st.left}`;a.push(box(dl,st.state==='upcoming'?'시작 예정':mem.end?md(mem.end)+' 종료':'',st.state))}
+  else{const dl=st.state==='expired'?'만료':st.state==='upcoming'?md(mem.start):st.state==='hold'?'정지 중':`${st.pro?'🥊 프로':(st.pro?'🥊 프로':'D-'+st.left)}`;a.push(box(dl,st.state==='upcoming'?'시작 예정':mem.end?md(mem.end)+' 종료':'',st.state))}
   a.push(box(att?'✓ 출석':'출석 전',att?(tt||'오늘'):'오늘',att?'ok':''));
   if(!m.hasFace&&!m.demo)a.push(box('셀카','등록해 주세요','warn'));
   else if(attAlarmOn(m.id))a.push(box('🔔','출석 알림 켜짐',''));
@@ -6328,10 +6330,10 @@ function openMemEditor(m,pre={},onDone){
 function memShort(m){const st=memStatus(m);if(st.state==='none')return '<span class="small">미등록</span>';
   if(st.state==='pt')return `<span class="pill">PT ${m.mem.pt.left}회</span>`;
   const c=st.state==='expired'?'#D9343A':st.state==='soon'?'#E9A91F':st.state==='upcoming'?'#2E5AAC':st.state==='hold'?'#66676D':'#2B9B66';
-  return `<span class="pill" style="background:${c};color:#fff">${st.state==='expired'?(m.mem.refund?'환불·만료':'만료'):st.state==='upcoming'?'시작 전':st.state==='hold'?'정지 중':'D-'+st.left}</span>${m.mem.weekly?' <span class="small">주'+m.mem.weekly+'</span>':''}`}
+  return `<span class="pill" style="background:${c};color:#fff">${st.state==='expired'?(m.mem.refund?'환불·만료':'만료'):st.state==='upcoming'?'시작 전':st.state==='hold'?'정지 중':(st.pro?'🥊 프로':'D-'+st.left)}</span>${m.mem.weekly?' <span class="small">주'+m.mem.weekly+'</span>':''}`}
 function padMemLine(m){const st=memStatus(m);if(!m.approvedAt)return{t:'가입 승인 대기 중 · 관장님께 확인해 주세요',warn:true};if(st.state==='none')return{t:'등록 정보 없음 · 카운터에서 확인해 주세요',warn:true};
   if(st.state==='expired')return{t:`등록 기간 만료 (${md(m.mem.end)}) · 재등록이 필요해요`,warn:true};
-  const w=weekInfo(m);const dow=new Date().getDay();let t=st.state==='pt'?`PT ${m.mem.pt.left}회 남음`:`등록 D-${st.left} · ${md(m.mem.end)}까지`;let warn=st.state==='soon';
+  const w=weekInfo(m);const dow=new Date().getDay();let t=st.state==='pt'?`PT ${m.mem.pt.left}회 남음`:`등록 ${st.pro?'🥊 프로':(st.pro?'🥊 프로':'D-'+st.left)} · ${md(m.mem.end)}까지`;let warn=st.state==='soon';
   if(w.quota){t+=` · 이번 주 ${w.cnt}/${w.quota}회`;if(w.cnt>w.quota){t+=' (주 횟수 초과)';warn=true}else if(m.mem.days&&m.mem.days.length&&!m.mem.days.includes(dow))t+=' · 정해진 요일 아님'}
   return{t,warn}}
 
@@ -6644,7 +6646,7 @@ function admPass(m){if(!admFilter)return false;if(admFilter==='all')return true;
 
 /* ================= 주N회 요일 고정 ================= */
 const FREE_RULE=n=>`주${n}회 요일 자유권은 요일 상관없이 한 주(월~일)에 ${n}번까지 나올 수 있어요. 다 쓰면 다음 주 월요일부터 다시 나올 수 있어요. (관장님이 승인한 보강만 예외)`;
-const wkFreeFull=m=>{try{const M=m&&m.mem;if(!M||!M.free||!+M.weekly)return false;return weekInfo(m).cnt>=+M.weekly}catch(e){return false}};
+const wkFreeFull=m=>{try{if(m&&m.pro)return false;const M=m&&m.mem;if(!M||!M.free||!+M.weekly)return false;return weekInfo(m).cnt>=+M.weekly}catch(e){return false}};
 const WEEKLY_RULE=n=>`주${n}회권은 등록할 때 정한 요일에만 출석할 수 있어요. 못 온 날을 다른 요일로 옮겨 출석할 수 없어요. (관장님이 승인한 보강만 예외)`;
 function daysTxt(d){return(d||[]).map(x=>DAYN[x]).join('·')}
 
@@ -7603,9 +7605,9 @@ function crGuide(st){const m=ME;const F=funCfg();const cr=+m.credits||0;const L=
     el.querySelector('#cgStore').onclick=()=>{close();openStore()};{const b=el.querySelector('#cgTk');if(b)b.onclick=()=>{close();openFun('lotto')}}
     el.querySelector('#cgOff').onclick=()=>{try{const k='nnn_crg_'+ME.id;localStorage.setItem(k,JSON.stringify(Object.assign({},st,{off:1})))}catch(e){}close();toast('내 이름 칸을 누르면 언제든 크레딧을 쓸 수 있어요',3000)}})}
 /* 상단 내 카드: 회원번호·등록기간·크레딧 사용 */
-function periodChip(m,size){const mem=(m&&m.mem)||{};if(!mem.end&&!(mem.pt&&mem.pt.total))return'';const st=memStatus(m);
+function periodChip(m,size){if(m&&m.pro)return`<span class="pill" style="background:#1d1d1f;color:#F2C14E;font-size:${size==='lg'?14:12}px">🥊 프로선수 · 기간 없음</span>`;const mem=(m&&m.mem)||{};if(!mem.end&&!(mem.pt&&mem.pt.total))return'';const st=memStatus(m);
   const col=st.state==='expired'?'#D9343A':st.state==='soon'?'#C98A00':st.state==='hold'?'#6B7280':'#1F8A4C';
-  const tail=st.state==='expired'?'만료':st.state==='hold'?'정지 중':st.state==='upcoming'?'시작 전':st.state==='pt'||!mem.end?'':'D-'+Math.max(0,st.left);
+  const tail=st.state==='expired'?'만료':st.state==='hold'?'정지 중':st.state==='upcoming'?'시작 전':st.state==='pt'||!mem.end?'':(st.pro?'🥊 프로':'D-'+Math.max(0,st.left));
   const txt=mem.end?`${md(mem.start)} ~ ${md(mem.end)}`:`PT ${mem.pt.left}/${mem.pt.total}회`;
   return `<div class="num" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;border:2px solid ${col};border-radius:12px;padding:6px 12px;font-size:${size||17}px;font-weight:800;color:#111;background:#fff">📅 ${txt}${tail?`<span style="background:${col};color:#fff;border-radius:8px;padding:2px 8px;font-size:${Math.round((size||17)*0.85)}px">${tail}</span>`:''}</div>`}
 async function openMyCard(){if(!ME)return;try{const m=await DB.get(ME.id);if(m)ME=m}catch(e){}const m=ME;const staff=isStaff(m)||m.demo||(typeof isGuest==='function'&&isGuest());
@@ -7614,7 +7616,7 @@ async function openMyCard(){if(!ME)return;try{const m=await DB.get(ME.id);if(m)M
   const stTxt={active:['이용 중','#2B9B66'],soon:['곧 만료','#E0A100'],expired:['만료','#D9343A'],upcoming:['시작 전','#2E5AAC'],hold:['정지 중','#66676D'],pt:['PT','#2E5AAC'],none:['등록 전','#8A8F99']}[st.state]||['','#999'];
   sheet(`<div class="mycard"><canvas id="myAv" width="160" height="176"></canvas><div class="grow"><b class="myn">${esc(m.name||'')}</b>${staff?'':periodChip(m,16)}<div class="small">Lv.${levelOf(m).lv} ${esc(TITLES[levelOf(m).lv-1]||'')}</div>${staff?'':`<button class="myno" id="myNo">회원번호 <b class="num">${esc(m.id)}</b> <span>복사</span></button>`}</div></div>
     ${staff?'':`<div class="mymem"><div class="row" style="align-items:center"><b class="grow">내 등록</b><span class="pill" style="background:${stTxt[1]};color:#fff">${stTxt[0]}</span></div>
-      ${mem.end?`<div class="mybig num">${st.state==='expired'?'만료':st.state==='upcoming'?md(mem.start)+' 시작':'D-'+Math.max(0,st.left)}</div><div class="small num">${ymd(mem.start)} ~ ${ymd(mem.end)}${mem.weekly?` · 주${mem.weekly}회 ${mem.free?'(요일 자유)':daysTxt(mem.days||[])}`:' · 자유이용'}</div><div class="mbar" style="margin-top:6px"><i style="width:${st.state==='expired'?100:Math.round(st.pct||0)}%"></i></div>`:`<div class="small">${mem.pt&&mem.pt.total?'':'아직 등록 정보가 없어요. 카운터에서 결제하면 여기에 나와요.'}</div>`}
+      ${mem.end?`<div class="mybig num">${st.state==='expired'?'만료':st.state==='upcoming'?md(mem.start)+' 시작':(st.pro?'🥊 프로':'D-'+Math.max(0,st.left))}</div><div class="small num">${ymd(mem.start)} ~ ${ymd(mem.end)}${mem.weekly?` · 주${mem.weekly}회 ${mem.free?'(요일 자유)':daysTxt(mem.days||[])}`:' · 자유이용'}</div><div class="mbar" style="margin-top:6px"><i style="width:${st.state==='expired'?100:Math.round(st.pct||0)}%"></i></div>`:`<div class="small">${mem.pt&&mem.pt.total?'':'아직 등록 정보가 없어요. 카운터에서 결제하면 여기에 나와요.'}</div>`}
       ${mem.pt&&mem.pt.total?`<div class="small" style="margin-top:4px">🥊 PT <b>${mem.pt.left}</b>/${mem.pt.total}회 남음</div>`:''}
       ${st.state==='soon'||st.state==='expired'?'<button class="btn red sm" id="myPay" style="width:100%;margin-top:8px">재등록하기</button>':''}</div>
     <div class="mystats"><div><b class="num">${monN}</b><span>이달 출석</span></div><div><b class="num">${(m.attend||[]).length}</b><span>총 출석</span></div><div><b class="num">${m.last===T||m.last===YESTERDAY()?m.streak:0}</b><span>연속</span></div><div><b class="num">${last?(last===T?'오늘':md(last)):'-'}</b><span>마지막</span></div></div>`}
