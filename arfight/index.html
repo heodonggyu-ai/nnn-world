@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0E1114">
+<title>NNN AR 스파링</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/arkit.css?v=2">
+<style>
+#home h1{font-size:34px}
+.pv{background:linear-gradient(160deg,#2b1a1c,#15181c);border-radius:20px;padding:0 16px 14px;overflow:hidden}
+.pv img{display:block;width:100%;height:230px;object-fit:contain;object-position:50% 100%}
+.pv p{margin:8px 0 0;font-size:15px}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.diff button{border-width:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:60px;line-height:1.25}
+.diff button span{font-size:12px;color:var(--sub);font-weight:500}
+.diff button[aria-pressed=true]{border-color:var(--brand);background:#2a1618}
+#guardBtn{left:16px;bottom:calc(22px + var(--sab));width:112px;height:112px;background:rgba(46,134,222,.4);font-size:19px}
+#guardBtn.on{background:rgba(46,134,222,.85)}
+#jabBtn{right:16px;bottom:calc(22px + var(--sab));width:100px;height:100px;background:rgba(217,52,58,.45);font-size:19px}
+#hookBtn{right:124px;bottom:calc(22px + var(--sab));width:76px;height:76px}
+#upBtn{right:28px;bottom:calc(130px + var(--sab));width:76px;height:76px}
+</style>
+</head>
+<body>
+
+<section id="home" class="scr on"><div class="wrap">
+ <h1>NNN AR 스파링</h1>
+ <div class="pv"><img id="pvImg" alt="스파링 로봇"><p>카메라 속 상대와 붙는 복싱 대결. 가드하고, 기울여 피하고, 빈틈에 카운터!</p></div>
+ <label id="diffLab">로봇 실력</label>
+ <div class="diff" id="diff" role="group" aria-labelledby="diffLab"></div>
+ <div class="grow"></div>
+ <button class="main" id="soloBtn">스파링 로봇과 붙기</button>
+ <button id="duelBtn">친구와 1대1 대결</button>
+ <button id="howBtn">사용법</button>
+ <p class="sub num" id="bestTxt" style="text-align:center"></p>
+</div></section>
+
+<section id="how" class="scr"><div class="wrap"><h2>이렇게 싸워요</h2><div class="steps" id="howList"></div>
+ <div class="safe"><b>안전 먼저!</b> 상대와 2미터 넘게 떨어져요. 진짜로 때리는 게임이 아니에요. 폰은 두 손으로 꽉 잡고, 주변 1미터를 비워요.</div>
+ <div class="grow"></div><button class="main" data-back>알겠어요</button></div></section>
+
+<section id="ready" class="scr"><div class="wrap"><h2>스파링 준비</h2>
+ <div class="steps"><div><i>1</i><span>폰을 세로로 두 손으로 잡아요. 로봇이 화면 가운데 오게 맞춰요</span></div><div><i>2</i><span>로봇 눈이 빨개지면 곧 펀치! 가드를 누르거나 폰을 옆으로 기울여 피해요</span></div><div><i>3</i><span>피한 직후와 로봇이 펀치를 준비할 때 치면 카운터로 더 세요</span></div></div>
+ <div class="safe"><b>안전 먼저!</b> 주변 1미터를 비우고, 폰은 두 손으로 꽉 잡아요.</div>
+ <p class="sub" id="readyMsg" role="status"></p><div class="grow"></div>
+ <button class="main" id="startBtn">카메라 켜고 시작</button><button data-back>처음으로</button></div></section>
+
+<div id="game">
+ <video id="vid" playsinline muted autoplay></video>
+ <canvas id="gl"></canvas><canvas id="hud"></canvas>
+ <button class="ctl" id="guardBtn">가드</button>
+ <button class="ctl" id="hookBtn">훅</button><button class="ctl" id="upBtn">어퍼</button><button class="ctl" id="jabBtn">잽</button>
+ <button id="pauseBtn" aria-label="멈춤">II</button>
+ <div id="pause"><h2 style="text-align:center;font-size:36px" id="pauseTitle">잠깐 멈춤</h2><button class="main" id="resumeBtn">계속하기</button><button id="quitBtn">그만하기</button></div>
+</div>
+
+<section id="res" class="scr"><div class="wrap">
+ <h2 style="font-size:40px;text-align:center" id="resTitle">결과</h2>
+ <div class="big num" id="resScore" style="font-size:52px">0</div><p class="sub" style="text-align:center" id="resBest"></p>
+ <div class="stats num" id="resStats"></div>
+ <div id="stampWrap"><canvas id="stampCv"></canvas></div>
+ <div id="hlBox"><b>하이라이트 영상</b><div id="hlMsg"></div><video id="hlVid" playsinline controls></video><button id="hlSave" style="display:none">영상 저장·공유</button></div>
+ <div class="row"><button id="againBtn" style="background:var(--brand);border-color:var(--brand);color:#fff">다시 하기</button><button id="homeBtn">처음으로</button></div>
+</div></section>
+
+<script src="../shared/lib/three-r128.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../shared/world.js?v=7"></script>
+<script src="../shared/arkit.js?v=2"></script>
+<script>
+{
+const {$,$$,rand,clamp,LS,sfx,sens,net,rec}=AR,T=THREE,txt=(...a)=>AR.text(hx,...a);
+const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+
+/* ================= 펀치 ================= */
+/* dmg 위력, sta 드는 체력, cd 다음 펀치까지, tr 상대에게 닿는 시간 */
+const P={j:{name:'잽',dmg:6,sta:7,cd:.33,tr:.34},s:{name:'스트레이트',dmg:11,sta:12,cd:.52,tr:.4},h:{name:'훅',dmg:14,sta:14,cd:.62,tr:.48},u:{name:'어퍼',dmg:18,sta:16,cd:.76,tr:.52}};
+const DIFF={easy:{name:'쉬움',sub:'천천히 쳐요',wind:.8,gap:[2.2,3.4],guard:.18,mul:1,hint:true,combo:0},normal:{name:'보통',sub:'가끔 막아요',wind:.58,gap:[1.4,2.4],guard:.38,mul:1.5,hint:false,combo:.25},hard:{name:'어려움',sub:'연타로 몰아쳐요',wind:.42,gap:[.9,1.7],guard:.55,mul:2.2,hint:false,combo:.55}};
+const S={diff:LS.get('arf_diff','easy'),mode:'solo'};if(!DIFF[S.diff])S.diff='easy';
+
+/* ================= 3D ================= */
+const glc=$('#gl'),hud=$('#hud'),hx=hud.getContext('2d'),vid=$('#vid');
+const renderer=new T.WebGLRenderer({canvas:glc,alpha:true,antialias:true,preserveDrawingBuffer:true});renderer.setClearColor(0,0);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.03,40);scene.add(cam);
+scene.add(new T.HemisphereLight(0xe6eef6,0x30343a,.75));{const d=new T.DirectionalLight(0xffffff,.85);d.position.set(-.4,1,.7);cam.add(d);cam.add(d.target);d.target.position.set(0,0,-1)}
+const mat=(c,r=.6,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={red:mat(0xD9343A,.5,.05),blue:mat(0x2466c9,.5,.05),white:mat(0xf1f1f1,.7,0),dark:mat(0x1c2024,.5,.4),navy:mat(0x232b3a,.7,.1),grey:mat(0x59626b,.4,.6),hand:mat(0x121416,.95,0),eye:new T.MeshBasicMaterial({color:0xF2C230})};
+const box=(g,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+const sph=(g,r,x,y,z,m,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(new T.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o};
+const cylY=(g,r1,r2,h,x,y,z,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,18),m);o.position.set(x,y,z);g.add(o);return o};
+/* 글러브: 주먹이 -Z 를 향해요 */
+function glove(side,m,arm=true){const g=new T.Group();sph(g,.07,0,0,0,m,1,1.05,1.3);sph(g,.032,side*-.055,-.005,-.02,m,1,1.2,1.5);const c=cylY(g,.052,.05,.05,0,-.005,.105,M.white);c.rotation.x=Math.PI/2;
+ if(arm){const f=cylY(g,.045,.04,.4,0,-.005,.33,M.hand);f.rotation.x=Math.PI/2}return g}
+const UP=new T.Vector3(0,1,0),va=new T.Vector3(),vb=new T.Vector3(),v1=new T.Vector3(),v2=new T.Vector3(),qI=new T.Quaternion();
+function limb(mesh,a,b){mesh.position.copy(a).add(b).multiplyScalar(.5);va.copy(b).sub(a);const l=va.length();mesh.scale.set(1,l,1);mesh.quaternion.setFromUnitVectors(UP,va.normalize())}
+
+/* 내 글러브와 날아오는 글러브(친구 대결용)는 카메라에 붙여요 */
+const myL=glove(-1,M.red),myR=glove(1,M.red);cam.add(myL,myR);
+const inG=[glove(1,M.blue,false),glove(-1,M.blue,false)];inG.forEach(g=>{g.visible=false;g.rotation.y=Math.PI;cam.add(g)});
+
+/* 스파링 로봇: 가슴이 원점, +Z 가 앞 */
+function mkBot(){const g=new T.Group(),up=new T.Group();g.add(up);
+ cylY(up,.2,.15,.46,0,-.05,0,M.navy);box(up,.2,.12,.02,0,.04,.17,M.red);cylY(up,.06,.07,.1,0,.23,0,M.dark);
+ const head=new T.Group();head.position.set(0,.38,0);up.add(head);sph(head,.115,0,0,0,M.dark,1,1.1,1);box(head,.25,.09,.12,0,.07,-.01,M.red);box(head,.05,.2,.2,-.115,-.02,0,M.red);box(head,.05,.2,.2,.115,-.02,0,M.red);
+ const eye=box(head,.15,.035,.02,0,.005,.108,M.eye.clone());
+ const shL=sph(up,.075,-.23,.14,0,M.grey),shR=sph(up,.075,.23,.14,0,M.grey);
+ const gL=glove(1,M.blue,false),gR=glove(-1,M.blue,false);gL.rotation.y=gR.rotation.y=Math.PI;up.add(gL,gR);
+ const aL=cylY(up,.04,.045,1,0,0,0,M.navy),aR=cylY(up,.04,.045,1,0,0,0,M.navy);
+ cylY(g,.16,.17,.16,0,-.36,0,M.dark);for(const s of[-1,1]){cylY(g,.075,.06,.55,s*.1,-.72,0,M.navy);cylY(g,.055,.05,.5,s*.1,-1.24,0,M.navy);box(g,.1,.07,.24,s*.1,-1.5,.05,M.dark)}
+ g.userData={up,head,eye,gL,gR,aL,aR,shL:shL.position,shR:shR.position};return g}
+const bot=mkBot();bot.visible=false;scene.add(bot);
+
+/* 첫 화면 그림 */
+function heroShot(){const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x40464d,.9));const d=new T.DirectionalLight(0xffffff,1.1);d.position.set(-1,2,2);sc.add(d);const b=mkBot();poseBot(b,{},0);b.rotation.y=-.35;sc.add(b);
+ const c=new T.PerspectiveCamera(30,640/460,.1,20);c.position.set(0,.22,1.75);c.lookAt(0,.12,0);renderer.setPixelRatio(1);renderer.setSize(640,460,false);renderer.render(sc,c);return glc.toDataURL('image/png')}
+
+/* ================= 첫 화면 ================= */
+function drawHome(){$$('#diff button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.diff));$('#bestTxt').textContent='내 최고 '+AR.best('arfight').toLocaleString()+'점 · 회원 앱 게임장 랭킹에 올라가요'}
+$('#diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" aria-pressed="false">${d.name}<span>${d.sub}</span></button>`).join('');
+$$('#diff button').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;LS.set('arf_diff',S.diff);sfx.init();sfx.tick();drawHome()});
+const goHome=()=>{stopGame(net.on);AR.show('home');drawHome()};
+$$('[data-back]').forEach(b=>b.onclick=goHome);$('#homeBtn').onclick=()=>{net.leave();goHome()};
+$('#howList').innerHTML=[['1','오른쪽 버튼으로 잽·훅·어퍼. 폰을 앞으로 쭉 내밀면 센 스트레이트가 나가요'],['2','왼쪽 가드를 누르고 있으면 맞아도 조금만 아파요. 가드 중엔 못 쳐요'],['3','펀치가 날아올 때 폰을 옆으로 기울이면 피해요. 훅은 날아오는 반대쪽으로!'],['4','피한 직후 1초 동안은 카운터! 위력이 1.5배예요'],['5','상대가 화면 가운데 있어야 맞아요. 머리를 노리면 더 세요'],['6','세 번 다운시키면 KO 승. 2분이 지나면 판정이에요']].map(([n,t])=>`<div><i>${n}</i><span>${t}</span></div>`).join('');
+$('#howBtn').onclick=()=>AR.show('how');
+$('#soloBtn').onclick=()=>{S.mode='solo';sfx.init();$('#readyMsg').textContent='';$('#startBtn').disabled=false;AR.show('ready')};
+$('#duelBtn').onclick=()=>{S.mode='duel';sfx.init();if(net.on)AR.duel.lobby();else AR.duel.open()};
+
+/* ================= 시작 ================= */
+let detector=null,G=null,raf=0,W=0,H=0,DPR=1,SAT=0;
+async function openCamera(say,needDet){sfx.init();await sens.ask();
+ try{await AR.cam.start(vid,'environment')}catch(e){say(AR.cam.help);return false}
+ if(needDet&&!detector){say('사람 인식을 불러오는 중이에요...');detector=await AR.vision.tryLoad('detector',25000);if(!detector){say('사람 인식을 불러오지 못했어요. 인터넷을 확인하고 다시 해 주세요.');AR.cam.stop();return false}}
+ return true}
+$('#startBtn').onclick=async()=>{const b=$('#startBtn');b.disabled=true;$('#readyMsg').textContent='카메라를 켜는 중이에요...';if(await openCamera(t=>$('#readyMsg').textContent=t,false))startGame(0);else b.disabled=false};
+const myX=()=>({ready:AR.cam.stream&&detector?1:0});
+AR.duel.mount({game:'arfight',extra:myX,extraText:p=>p.x&&p.x.ready?'준비 완료':'준비 중',onBack:()=>{net.leave();goHome()},
+ onLobby:()=>{S.mode='duel';if(AR.cam.stream&&detector)return;openCamera(t=>AR.toast(t),true).then(ok=>{if(net.on)net.setMe({x:myX()});if(!ok)AR.toast('카메라와 사람 인식이 켜져야 대결할 수 있어요')})},
+ canStart:()=>{const p=net.peer();return !(AR.cam.stream&&detector)?'내 카메라가 아직 준비 중이에요':!(p.x&&p.x.ready)?'친구가 아직 준비 중이에요':''},
+ onStart:at=>{S.mode='duel';if(!(AR.cam.stream&&detector)){AR.toast('카메라가 준비되지 않아 이번 판에 못 들어갔어요');return}startGame(at)},
+ onPeerLeft:()=>{if(G&&!G.over&&G.duel){G.peerLeft=true;endGame()}}});
+{const p=document.createElement('div');p.className='safe';p.innerHTML='<b>안전 먼저!</b> 서로 2미터 넘게 떨어져서 해요. 너무 가까우면 펀치가 안 나가요.';$('#akExtra').appendChild(p)}
+function resize(){SAT=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);hud.width=W*DPR;hud.height=H*DPR;cam.aspect=W/H;cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{if(G)resize()});
+function stopGame(keepCam){cancelAnimationFrame(raf);raf=0;if(!keepCam)AR.cam.stop();rec.cancel();bot.visible=false;G=null;try{speechSynthesis.cancel()}catch(e){}}
+
+function startGame(startAt){stopGame(true);resize();AR.show('game');$('#pause').classList.remove('on');const duel=S.mode==='duel',D=DIFF[S.diff];
+ G={duel,D,startAt,t:0,last:performance.now(),count:duel?99:3.4,dur:120,hp:100,sta:100,downs:0,kd:0,guard:false,guardBreak:0,stun:0,inv:0,downT:0,cd:0,counter:0,
+  anim:null,hookSide:1,inc:[],out:[],fx:[],flash:0,shake:0,banner:null,dets:[],detT:0,over:false,paused:false,swipe:null,swipeT:0,
+  dealt:0,landed:0,thrown:0,dodges:0,blocks:0,counters:0,oppHp:100,lastSync:0,aim:{ok:false},close:0,
+  B:duel?null:{hp:100,downs:0,state:'idle',t:0,next:rand(1.6,2.4),k:'j',sd:1,react:0,blockT:0,az:0,combo:0}};
+ bot.visible=!duel;sens.recenter();rec.start(W,H);if(duel)net.setMe({s:{hp:100,dn:0,dm:0}});raf=requestAnimationFrame(loop)}
+
+/* ---------- 조작 ---------- */
+const hold=(el,down,up)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();down()});if(up)['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,up))};
+hold($('#guardBtn'),()=>{if(G){G.guard=true;$('#guardBtn').classList.add('on')}},()=>{if(G)G.guard=false;$('#guardBtn').classList.remove('on')});
+hold($('#jabBtn'),()=>punch('j'));hold($('#hookBtn'),()=>punch('h'));hold($('#upBtn'),()=>punch('u'));
+let thrustT=0;sens.onMotion=(a,m)=>{const now=performance.now();if(m>13&&Math.abs(a.z)>Math.abs(a.x)*1.2&&Math.abs(a.z)>Math.abs(a.y)*1.2&&now-thrustT>500){thrustT=now;punch('s')}};
+/* 자이로 없는 기기: 화면을 옆으로 밀어 피하기 */
+{let d=null;hud.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY}});hud.addEventListener('pointermove',e=>{if(!d||!G)return;const dx=e.clientX-d.x;if(Math.abs(dx)>40){G.swipe=dx<0?'L':'R';G.swipeT=.5;d=null}else if(!sens.has){sens.dYaw+=e.movementX*.004||0;sens.dPitch=clamp(sens.dPitch+(e.movementY*.004||0),-1,1)}});addEventListener('pointerup',()=>d=null)}
+$('#pauseBtn').onclick=()=>{if(!G)return;if(!G.duel)G.paused=true;$('#pauseTitle').textContent=G.duel?'대결 중이에요':'잠깐 멈춤';$('#pause').classList.add('on')};
+$('#resumeBtn').onclick=()=>{if(G){G.paused=false;G.last=performance.now()}$('#pause').classList.remove('on')};
+$('#quitBtn').onclick=()=>{net.leave();goHome()};
+const lean=()=>G.swipeT>0?G.swipe:sens.roll>.22?'L':sens.roll<-.22?'R':null;
+const fx=(k,o)=>G.fx.push(Object.assign({k,t:0},o));
+function fxHit(d,label,col,big){fx('dmg',{x:W/2+rand(-40,40),y:H*.38,v:d,c:col,big});if(label)fx('txt',{x:W/2,y:H*.3,v:label,c:col});if(big)fx('star',{x:W/2+rand(-20,20),y:H*.44})}
+const mapBox=(b,tf)=>({x:tf.ox+b.originX*tf.s,y:tf.oy+b.originY*tf.s,w:b.width*tf.s,h:b.height*tf.s});
+
+/* 지금 조준이 상대에게 닿는지 */
+function aimNow(){if(G.duel){const tf=AR.cam.cover(vid,W,H),now=performance.now();let best=null;if(now-G.detT<500)for(const d of G.dets){if(d.cat!=='person')continue;const b=mapBox(d.box,tf);if(!best||b.h>best.h)best=b}
+  if(!best)return{ok:false,why:'상대를 화면에 담아요'};if(best.h>H*.97&&best.w>W*.8)return{ok:false,why:'너무 가까워요! 뒤로',close:true,b:best};if(best.h<H*.22)return{ok:false,why:'너무 멀어요',b:best};
+  const on=W/2>best.x&&W/2<best.x+best.w&&H/2>best.y&&H/2<best.y+best.h;return{ok:on,why:on?'':'상대를 가운데로',head:H/2<best.y+best.h*.2,b:best}}
+ sens.fwd(v1);bot.userData.head.getWorldPosition(v2);const th=v2.dot(v1),dh=va.copy(v1).multiplyScalar(th).sub(v2).length();bot.getWorldPosition(v2);const tb=v2.dot(v1),db=va.copy(v1).multiplyScalar(tb).sub(v2).length();
+ if(th>0&&dh<.17)return{ok:true,head:true};if(tb>0&&db<.34)return{ok:true,head:false};return{ok:false,why:'로봇을 가운데로'}}
+
+function punch(k){if(!G||G.over||G.paused||G.count>0||G.downT>0||G.stun>0||G.guard||G.cd>0)return;const p=P[k];if(G.sta<p.sta){fx('txt',{x:W/2,y:H*.62,v:'숨이 차요',c:'#F2C230'});return}
+ G.sta-=p.sta;G.cd=p.cd;G.thrown++;const side=k==='j'?-1:k==='s'?1:k==='u'?1:(G.hookSide*=-1);G.anim={k,side,t:0,T:p.cd*.9};sfx.whoosh();
+ const a=aimNow();if(!a.ok){fx('txt',{x:W/2,y:H*.5,v:a.why||'빗나감',c:'#A9B3BA'});return}
+ const m=G.counter>0?1.5:1;if(m>1){G.counters++;G.counter=0}
+ if(G.duel)net.ev({t:'p',k,sd:-side,m,h:a.head?1:0});else G.out.push({k,m,h:a.head,t:0,T:.13})}
+
+/* 내 펀치가 로봇에게 닿았을 때 */
+function landOnBot(o){const B=G.B,p=P[o.k];if(B.state==='down'||B.state==='up')return;let d=p.dmg*o.m*(o.h?1.3:1),label='',col='#fff';
+ if(B.state==='wind'){d*=1.4;label='카운터!';col='#F2C230';if(Math.random()<.55){B.state='idle';B.next=rand(.5,1)}}
+ else if(B.state==='idle'&&Math.random()<G.D.guard&&B.react<=0){d*=.2;B.blockT=.35;fxHit(Math.round(d),'막힘','#A9B3BA');sfx.block();G.dealt+=d;B.hp-=d;return}
+ if(o.m>1){label='카운터!';col='#F2C230'}d=Math.round(d);B.hp-=d;B.react=.3;G.dealt+=d;G.landed++;fxHit(d,label||(o.h?'머리!':''),col,true);sfx.punch(d/12);AR.buzz(25);
+ if(label)rec.mark(80,'카운터');
+ if(B.hp<=0){B.hp=0;B.downs++;G.kd++;B.state='down';B.t=0;G.inc.length=0;G.banner={v:B.downs>=3?'KO!':'다운!',t:2,c:'#F2C230'};sfx.bell();rec.mark(400,B.downs>=3?'KO':'다운');if(B.downs>=3)setTimeout(endGame,1600)}}
+
+/* 날아온 펀치를 내가 받는 순간 */
+function receive(p){let d=P[p.k].dmg*p.m*(p.h?1.3:1),res='hit';const l=lean();
+ if(G.inv>0||G.downT>0){res='inv';d=0}
+ else if(l&&(p.k!=='h'||l===(p.sd<0?'R':'L'))){res='dge';d=0;G.counter=1.2;G.dodges++;fx('txt',{x:W/2,y:H*.4,v:'피했다! 지금 카운터',c:'#2BB673'});sfx.whoosh();rec.mark(60,'회피')}
+ else if(G.guard&&G.guardBreak<=0){res='blk';G.sta-=d*.9;d=Math.max(1,Math.round(d*.2));G.blocks++;sfx.block();AR.buzz(20);G.shake=.2;if(G.sta<=0){G.sta=0;G.guardBreak=1;fx('txt',{x:W/2,y:H*.4,v:'가드가 풀렸어요!',c:'#ff5a5a'})}}
+ else{d=Math.round(d);G.flash=1;G.shake=.6;G.stun=.25;sfx.punch(1.4);sfx.hurt();AR.buzz(90);fx('txt',{x:W/2+rand(-30,30),y:H*.45,v:'-'+d,c:'#ff5a5a'})}
+ let kd=0;if(d>0){G.hp-=d;if(G.hp<=0){G.hp=0;G.downs++;kd=1;G.downT=3;G.guard=false;$('#guardBtn').classList.remove('on');G.inc.length=0;sfx.bell();if(G.downs>=3)setTimeout(endGame,1500)}}
+ if(p.from==='peer'){net.ev({t:'r',r:res,d,kd,k:p.k});sync(true)}else if(kd){G.B.state='idle';G.B.next=3.4}}
+net.h.ev=o=>{if(!G||G.over||!G.duel||G.count>0)return;
+ if(o.t==='p'){if(G.downT>0)return;G.inc.push({k:o.k,sd:o.sd,m:o.m,h:o.h,t:0,T:P[o.k].tr,from:'peer'});sfx.whoosh()}
+ else if(o.t==='r'){const p=P[o.k]||P.j;if(o.r==='hit'){G.dealt+=o.d;G.landed++;fxHit(o.d,'',o.d>p.dmg*1.2?'#F2C230':'#fff',true);sfx.punch(o.d/12);AR.buzz(25)}else if(o.r==='blk'){G.dealt+=o.d;fxHit(o.d,'막힘','#A9B3BA');sfx.block()}else if(o.r==='dge')fx('txt',{x:W/2,y:H*.42,v:'피했어요!',c:'#A9B3BA'});
+  if(o.kd){G.kd++;G.banner={v:G.kd>=3?'KO!':'다운!',t:2,c:'#F2C230'};sfx.bell();rec.mark(400,G.kd>=3?'KO':'다운');if(G.kd>=3)setTimeout(endGame,1500)}sync()}};
+function sync(force){const now=performance.now();if(!force&&now-G.lastSync<350)return;G.lastSync=now;net.setMe({s:{hp:Math.round(G.hp),dn:G.downs,dm:Math.round(G.dealt)}})}
+
+/* ---------- 로봇 ---------- */
+function updBot(dt){const B=G.B,D=G.D;B.react=Math.max(0,B.react-dt);B.blockT=Math.max(0,B.blockT-dt);B.t+=dt;B.az=Math.sin(G.t*.55)*.32+Math.sin(G.t*1.3)*.08;
+ if(B.state==='down'){if(B.t>3&&B.downs<3){B.state='up';B.t=0;B.hp=Math.max(55,100-B.downs*15)}return}
+ if(B.state==='up'){if(B.t>.8){B.state='idle';B.next=rand(1,1.6)}return}
+ if(G.downT>0)return;
+ if(B.state==='idle'){B.next-=dt;if(B.next<=0&&B.react<=0){const r=Math.random();B.k=r<.4?'j':r<.65?'s':r<.85?'h':'u';B.sd=B.k==='j'?1:B.k==='h'?(Math.random()<.5?-1:1):-1;B.state='wind';B.t=0;B.T=D.wind*(B.k==='u'||B.k==='h'?1.15:1)*(B.combo>0?.6:1)}}
+ else if(B.state==='wind'){if(B.t>=B.T){B.state='punch';B.t=0;G.inc.push({k:B.k,sd:B.sd,m:1,h:0,t:0,T:.26,from:'bot'});sfx.whoosh()}}
+ else if(B.state==='punch'){if(B.t>.5){B.state='idle';if(B.combo>0){B.combo--;B.next=.15}else{B.next=rand(...D.gap);if(Math.random()<D.combo)B.combo=1}}}}
+/* 로봇 자세. b=로봇, st=상태, dist=카메라까지 거리 */
+const G0={L:new T.Vector3(-.13,.27,.24),R:new T.Vector3(.13,.27,.24)},tg={L:new T.Vector3(),R:new T.Vector3()};
+function poseBot(b,st,dist){const u=b.userData,now=performance.now()/1000,bob=Math.sin(now*3)*.012;tg.L.copy(G0.L);tg.R.copy(G0.R);tg.L.y+=bob;tg.R.y-=bob;let lean=0,pitch=0,headB=0,fall=0;
+ if(st.state==='wind'||st.state==='punch'){const s=st.sd<0?'L':'R',sx=st.sd<0?-1:1,k=st.state==='wind'?ease(clamp(st.t/st.T,0,1)):1,g=tg[s];/* sd<0: 내 왼쪽에서 옴 = 로봇 오른손 */
+  const w=st.k==='h'?v1.set(sx*.42,.22,.02):st.k==='u'?v1.set(sx*.16,-.12,.2):v1.set(sx*.18,.2,.02);g.lerp(w,k);lean=-sx*.12*k;
+  if(st.state==='punch'){const q=clamp(st.t/.26,0,1),back=clamp((st.t-.3)/.2,0,1),hit=v2.set(st.k==='h'?-sx*.05:sx*.03,st.k==='u'?.3:.33,Math.max(.6,dist-.32));g.copy(w).lerp(hit,ease(q));if(st.k==='h')g.x+=Math.sin(q*Math.PI)*sx*.25;if(st.k==='u')g.y-=Math.sin(q*Math.PI)*.1;g.lerp(G0[s],back);lean=sx*.18*(1-back);pitch=.12*(1-back)}}
+ if(st.blockT>0){tg.L.set(-.07,.34,.26);tg.R.set(.07,.34,.26)}
+ if(st.react>0){headB=-st.react*1.6;pitch=-st.react*.5}
+ if(st.state==='down')fall=ease(clamp(st.t/.5,0,1));if(st.state==='up')fall=1-ease(clamp(st.t/.8,0,1));
+ u.gL.position.lerp(tg.L,.5);u.gR.position.lerp(tg.R,.5);if(dist===0){u.gL.position.copy(tg.L);u.gR.position.copy(tg.R)}
+ limb(u.aL,u.shL,u.gL.position);limb(u.aR,u.shR,u.gR.position);u.up.rotation.set(pitch-fall*1.45,0,lean);u.up.position.y=-fall*.25;u.head.rotation.x=headB;
+ u.eye.material.color.setHex(st.state==='wind'?(Math.sin(now*40)>0?0xff2a2a:0x7a0000):st.state==='down'?0x333333:st.react>0?0xffffff:0xF2C230)}
+
+/* ================= 매 프레임 ================= */
+function loop(now){raf=requestAnimationFrame(loop);if(!G)return;let dt=Math.min(.05,(now-G.last)/1000);G.last=now;if(G.paused)dt=0;
+ if(!sens.has)sens.dragQ();cam.quaternion.copy(sens.q);
+ if(G.duel&&detector&&vid.readyState>=2&&now-G.detT>90){try{const r=detector.detectForVideo(vid,now);G.dets=r.detections.map(d=>({cat:d.categories[0].categoryName,box:d.boundingBox}));G.detT=now}catch(e){}}
+ if(G.duel&&G.count>0){G.count=Math.max(0,(G.startAt-net.now())/1000)}
+ if(G.count>0){if(!G.duel)G.count-=dt;const c=Math.ceil(G.count);if(c!==G.lastC&&c<=3){G.lastC=c;c>0?sfx.tick():sfx.bell()}}
+ else if(!G.over){G.t=G.duel?(net.now()-G.startAt)/1000:G.t+dt;
+  G.cd=Math.max(0,G.cd-dt);G.stun=Math.max(0,G.stun-dt);G.inv=Math.max(0,G.inv-dt);G.counter=Math.max(0,G.counter-dt);G.guardBreak=Math.max(0,G.guardBreak-dt);G.swipeT=Math.max(0,G.swipeT-dt);
+  G.sta=Math.min(100,G.sta+dt*(G.guard?7:G.guardBreak>0?4:19));
+  if(G.downT>0){G.downT-=dt;if(G.downT<=0&&G.downs<3){G.hp=Math.max(55,100-G.downs*15);G.inv=2;G.sta=100;if(G.duel)sync(true)}}
+  for(const o of G.out){o.t+=dt;if(o.t>=o.T){o.done=true;landOnBot(o)}}G.out=G.out.filter(o=>!o.done);
+  for(const p of G.inc){p.t+=dt;if(p.t>=p.T){p.done=true;receive(p)}}G.inc=G.inc.filter(p=>!p.done);
+  if(!G.duel)updBot(dt);else{const pn=net.peer();if(pn&&pn.s)G.oppHp=pn.s.hp}
+  G.aim=aimNow();
+  if(G.t>=G.dur)endGame()}
+ G.flash=Math.max(0,G.flash-dt*2);G.shake=Math.max(0,G.shake-dt*2);
+ /* 로봇 위치 */
+ if(!G.duel){const B=G.B,d=1.75;bot.position.set(Math.sin(B.az)*d,-.42,-Math.cos(B.az)*d);bot.rotation.y=-B.az;poseBot(bot,B,d)}
+ poseMine(dt);poseIncoming();
+ if(G.shake>0){cam.rotateZ(rand(-1,1)*G.shake*.03);cam.rotateX(rand(-1,1)*G.shake*.02)}
+ renderer.render(scene,cam);drawHud(dt);
+ if(rec.active()){const r=rec.cv.getContext('2d'),rw=rec.cv.width,rh=rec.cv.height,tf=AR.cam.cover(vid,rw,rh);r.fillStyle='#000';r.fillRect(0,0,rw,rh);if(vid.readyState>=2)r.drawImage(vid,tf.ox,tf.oy,tf.vw*tf.s,tf.vh*tf.s);r.drawImage(glc,0,0,rw,rh);r.drawImage(hud,0,0,rw,rh)}}
+
+/* 내 글러브 */
+const mp={L:new T.Vector3(-.1,-.2,-.44),R:new T.Vector3(.1,-.2,-.44)};
+function poseMine(dt){const now=performance.now()/1000,bob=Math.sin(now*2.6)*.006,down=G.downT>0?1:0;const t={L:v1.set(-.1,-.2+bob,-.44),R:v2.set(.1,-.2-bob,-.44)};let rl=.6,rr=.6;
+ if(G.guard&&G.guardBreak<=0){t.L.set(-.088,-.135,-.43);t.R.set(.088,-.135,-.43);rl=rr=1.2}
+ const a=G.anim;if(a){a.t+=dt;const k=clamp(a.t/a.T,0,1),p=Math.sin(k*Math.PI),g=a.side<0?t.L:t.R,sx=a.side;
+  if(a.k==='j'||a.k==='s'){g.x-=sx*.08*p;g.y+=.17*p;g.z-=(a.k==='s'?.52:.4)*p}else if(a.k==='h'){g.x+=sx*(.16*Math.sin(k*Math.PI*2)*-1-.02*p);g.y+=.2*p;g.z-=.36*p}else{g.y+=-.12*Math.sin(k*Math.PI*2)+.14*p;g.x-=sx*.07*p;g.z-=.34*p}
+  if(a.side<0)rl=.6-p*.5;else rr=.6-p*.5;if(k>=1)G.anim=null}
+ t.L.y-=down*.5;t.R.y-=down*.5;mp.L.lerp(t.L,a?.9:.35);mp.R.lerp(t.R,a?.9:.35);myL.position.copy(mp.L);myR.position.copy(mp.R);myL.rotation.set(rl,.3,0);myR.rotation.set(rr,-.3,0)}
+/* 친구가 친 펀치가 날아오는 모습 */
+function poseIncoming(){inG.forEach(g=>g.visible=false);let i=0;for(const p of G.inc){if(p.from!=='peer'||i>1)continue;const g=inG[i++],k=ease(clamp(p.t/p.T,0,1)),sx=p.sd;g.visible=true;
+  const sxp=p.k==='h'?sx*(.9-.85*k):sx*.12*(1-k),sy=p.k==='u'?-.5+.5*k:.05*(1-k);g.position.set(sxp,sy,lerp(-2,-.34,k));g.scale.setScalar(1.15)}}
+
+/* ================= 화면 표시 ================= */
+function bar(x,y,w,h,k,col,right){hx.fillStyle='rgba(0,0,0,.6)';hx.fillRect(x,y,w,h);hx.fillStyle=col;const ww=w*clamp(k,0,1);hx.fillRect(right?x+w-ww:x,y,ww,h);hx.strokeStyle='rgba(255,255,255,.8)';hx.lineWidth=1.5;hx.strokeRect(x,y,w,h)}
+function dots(x,y,n,right){for(let i=0;i<3;i++){hx.beginPath();hx.arc(x+(right?-1:1)*i*16,y,5,0,7);hx.fillStyle=i<n?'#F2C230':'rgba(0,0,0,.5)';hx.fill();hx.strokeStyle='#fff';hx.lineWidth=1.5;hx.stroke()}}
+function drawHud(dt){hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);const top=SAT+30,now=performance.now(),bw=(W-24-24-56-70)/2,pn=G.duel?net.peer():null;
+ /* 상대 표시 */
+ if(G.duel&&G.aim.b){const b=G.aim.b;hx.strokeStyle=G.aim.ok?'#ff3b3b':'rgba(255,255,255,.6)';hx.lineWidth=G.aim.ok?4:2;AR.corners(hx,b.x,b.y,b.w,b.h,Math.min(24,b.w*.25));if(G.aim.ok){hx.strokeStyle='rgba(242,194,48,.9)';hx.lineWidth=2;hx.strokeRect(b.x+b.w*.25,b.y,b.w*.5,b.h*.2)}}
+ /* 조준 고리 */
+ if(G.count<=0&&G.downT<=0){hx.beginPath();hx.arc(W/2,H/2,20,0,7);hx.strokeStyle=G.aim.ok?(G.aim.head?'#F2C230':'#fff'):'rgba(255,255,255,.4)';hx.lineWidth=3;hx.stroke();if(!G.aim.ok&&G.aim.why)txt(G.aim.why,W/2,H/2+44,16,G.aim.close?'#ff5a5a':'#fff');else if(G.aim.head)txt('머리',W/2,H/2+40,13,'#F2C230')}
+ if(G.aim.close){hx.fillStyle='rgba(217,52,58,.35)';hx.fillRect(0,0,W,H)}
+ /* 날아오는 펀치 경고 */
+ for(const p of G.inc){const k=p.t/p.T,x=p.k==='h'?(p.sd<0?46:W-46):W/2,y=p.k==='u'?H*.68:H*.36;hx.globalAlpha=.5+.5*Math.sin(now/40);txt('!',x,y,56,'#ff3b3b',true);hx.globalAlpha=1;
+  if(G.D.hint||G.duel&&false)txt(p.k==='h'?(p.sd<0?'훅! 오른쪽으로 기울여요 →':'← 훅! 왼쪽으로 기울여요'):'기울여 피하거나 가드!',W/2,H*.56,17,'#fff')}
+ if(!G.duel&&G.B.state==='wind'&&G.D.hint)txt('곧 펀치가 와요',W/2,H*.2,18,'#ff8a8a');
+ /* 피격 */
+ if(G.flash>0){const g=hx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.7);g.addColorStop(0,`rgba(255,255,255,${G.flash*.25})`);g.addColorStop(1,`rgba(210,0,0,${G.flash*.7})`);hx.fillStyle=g;hx.fillRect(0,0,W,H)}
+ if(G.inv>0)AR.hex(hx,W,H,.16);
+ if(G.counter>0){hx.strokeStyle='rgba(43,182,115,.9)';hx.lineWidth=8;hx.strokeRect(4,4,W-8,H-8);txt('카운터 기회!',W/2,H*.62,22,'#2BB673',true)}
+ const l=lean();if(l&&G.count<=0)txt(l==='L'?'← 피하는 중':'피하는 중 →',W/2,H*.7,15,'#7FD4FF');
+ /* 효과 */
+ for(const f of G.fx){f.t+=dt;const a=clamp(1.2-f.t*1.3,0,1);hx.globalAlpha=a;if(f.k==='dmg')txt(String(f.v),f.x,f.y-f.t*50,f.big?46:30,f.c,true);else if(f.k==='txt')txt(f.v,f.x,f.y-f.t*26,26,f.c,true);
+  else{hx.save();hx.translate(f.x,f.y);hx.rotate(f.t*2);hx.beginPath();for(let i=0;i<16;i++){const an=i/16*Math.PI*2,r=(i%2?26:64)*(.5+f.t*1.6);hx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}hx.closePath();hx.fillStyle='rgba(255,230,120,.85)';hx.fill();hx.restore()}}hx.globalAlpha=1;G.fx=G.fx.filter(f=>f.t<(f.k==='star'?.3:1));
+ /* 위쪽: 체력 */
+ const x0=66,x1=W-12-bw,oh=G.duel?G.oppHp:G.B.hp,od=G.duel?G.kd:G.B.downs,left=Math.max(0,G.dur-G.t);
+ txt(G.duel?(net.me().n||'나'):'나',x0,top-12,13,'#fff',false,'left');bar(x0,top,bw,14,G.hp/100,G.hp<30?'#ff3b3b':'#fff');bar(x0,top+18,bw,6,G.sta/100,G.guardBreak>0?'#ff5a5a':'#F2C230');dots(x0+6,top+38,G.downs);
+ txt(G.duel?(pn?pn.n:'상대'):'로봇 · '+G.D.name,x1+bw,top-12,13,'#ff8a8a',false,'right');bar(x1,top,bw,14,oh/100,'#ff3b3b',true);dots(x1+bw-6,top+38,od,true);
+ txt(Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'),(x0+bw+x1)/2,top+7,18,left<15?'#ff5a5a':'#fff',true);
+ txt('다운',x0+60,top+38,12,'#fff',false,'left');txt('다운',x1+bw-60,top+38,12,'#fff',false,'right');
+ if(G.duel&&net.info&&net.info.pen)txt('벌칙: '+net.info.pen,W/2,top+60,14,'#F2C230');
+ if(G.guardBreak>0)txt('가드 풀림',W/2,H*.76,18,'#ff5a5a');else if(G.sta<16)txt('숨이 차요',W/2,H*.76,16,'#F2C230');
+ if(G.banner){G.banner.t-=dt;if(G.banner.t>0){hx.globalAlpha=clamp(G.banner.t*2,0,1);hx.fillStyle='rgba(0,0,0,.55)';hx.fillRect(0,H*.24-40,W,80);txt(G.banner.v,W/2,H*.24,60,G.banner.c,true);hx.globalAlpha=1}else G.banner=null}
+ if(G.downT>0){hx.fillStyle='rgba(0,0,0,.65)';hx.fillRect(0,0,W,H);txt(G.downs>=3?'KO...':'다운!',W/2,H*.4,64,'#fff',true);if(G.downs<3)txt(String(Math.ceil(G.downT)),W/2,H*.4+80,60,'#F2C230',true)}
+ if(G.count>0){hx.fillStyle='rgba(0,0,0,.4)';hx.fillRect(0,0,W,H);const c=Math.ceil(G.count);txt(c>3?'준비':String(c),W/2,H/2,c>3?70:120,'#fff',true);txt('세 번 다운시키면 KO 승',W/2,H/2+90,18,'#fff')}}
+
+/* ================= 끝 ================= */
+function endGame(){if(!G||G.over)return;G.over=true;const g=G;if(g.duel)sync(true);
+ setTimeout(()=>{if(G!==g)return;cancelAnimationFrame(raf);raf=0;bot.visible=false;const duel=g.duel,pn=net.peer();if(!duel||!net.on)AR.cam.stop();AR.show('res');$('#stampWrap').style.display='none';
+  const oppDown=duel?g.kd:g.B.downs,oppHp=duel?(pn&&pn.s?pn.s.hp:g.oppHp):g.B.hp;let r;/* 1 승, -1 패, 0 무 */
+  if(oppDown>=3)r=1;else if(g.downs>=3)r=-1;else if(oppDown!==g.downs)r=oppDown>g.downs?1:-1;else r=Math.abs(g.hp-oppHp)<1?0:g.hp>oppHp?1:-1;
+  const ko=oppDown>=3||g.downs>=3;$('#resTitle').textContent=g.peerLeft?'상대가 나갔어요':r===0?'무승부':(ko?'KO ':'판정 ')+(r>0?'승!':'패');
+  if(duel){$('#resScore').textContent=oppDown+' : '+g.downs;$('#resBest').textContent='내가 뺏은 다운 : 내가 당한 다운';
+   const pen=net.info&&net.info.pen;if(!g.peerLeft&&(pen||r===0)){$('#stampWrap').style.display='flex';if(r===0)AR.stamp($('#stampCv'),'무승부');else AR.stamp($('#stampCv'),(r>0?(pn?pn.n:'상대'):net.me().n||'나')+' 당첨',pen)}
+   $('#againBtn').textContent=net.on&&!g.peerLeft?'대기실로':'처음으로';$('#againBtn').onclick=()=>{rec.cancel();if(net.on&&!g.peerLeft)AR.duel.lobby();else{net.leave();goHome()}}}
+  else{const sc=Math.round((r>0?1000+g.hp*10+Math.max(0,g.dur-g.t)*5:g.dealt*2)*g.D.mul+g.counters*30),prev=AR.best('arfight');AR.saveBest('arfight',sc);$('#resScore').textContent=sc.toLocaleString()+'점';
+   $('#resBest').textContent=sc>prev?'최고 점수 경신! 회원 앱 게임장 랭킹에 올라가요':'내 최고 '+prev.toLocaleString()+'점';$('#againBtn').textContent='다시 하기';$('#againBtn').onclick=()=>{rec.cancel();$('#soloBtn').click()}}
+  $('#resStats').innerHTML=[['맞힌 펀치',g.landed+'/'+g.thrown],['피하기',g.dodges],['카운터',g.counters]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');rec.finish()},1300)}
+$('#hlSave').onclick=()=>rec.save('NNN_AR_스파링');
+
+$('#pvImg').src=heroShot();drawHome();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.duel&&!G.over&&G.count<=0)$('#pauseBtn').click()});
+if(AR.Q.has('test'))window.__ar={get G(){return G},S,net,sens,punch,endGame,receive};
+}
+</script>
+</body>
+</html>
