@@ -233,3 +233,21 @@ html:has(body.s5){background:#fff}
 #cam .say-cam button{width:40px;height:40px}
 #cam .view{border-radius:22px}
 #cam .hint{font-size:14px;font-weight:700}
+
+/* 앱을 켤 때 고르기: 사진 먼저 / 자동 추천 */
+.stc{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.stk{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;transition:transform .15s}
+.stk:active{transform:scale(.98)}
+.stk-ph{display:block;aspect-ratio:16/8;background:#ddd;overflow:hidden}
+.stk-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.stk-t{display:block;padding:14px 16px 16px}
+.stk-t b{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.stk-t b .ic{width:20px;height:20px}
+.stk-t small{display:block;font-size:14px;line-height:1.5;color:var(--sub)}
+.stk-rm{margin-top:0}
+.stset{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:8px}
+.stset>b{display:block;font-size:15px;margin-bottom:10px}
+.stseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stseg button{min-height:48px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px/1.3 inherit;word-break:keep-all}
+.stseg button.on{background:var(--ink);color:var(--accent);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.stk{transition:none}}
