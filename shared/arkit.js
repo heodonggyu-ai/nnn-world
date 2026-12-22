@@ -83,10 +83,14 @@ let vis=null,det=null,pose=null;
 async function loadVision(){if(vis)return vis;const m=await import(MP+'/vision_bundle.mjs');vis={m,fs:await m.FilesetResolver.forVisionTasks(MP+'/wasm')};return vis}
 async function make(fn,o){try{return await fn({...o,baseOptions:{...o.baseOptions,delegate:'GPU'}})}catch(e){return await fn({...o,baseOptions:{...o.baseOptions,delegate:'CPU'}})}}
 const fakeDet={detectForVideo(v){const f=window.__fakeDet;return{detections:f?f.map(b=>({categories:[{categoryName:b.cat||'person'}],boundingBox:{originX:b.x*v.videoWidth,originY:b.y*v.videoHeight,width:b.w*v.videoWidth,height:b.h*v.videoHeight}})):[]}}};
+/* 시험용 가짜 몸 인식: window.__fakePose={d:거리m,h:키cm,cx,cy} */
+const fakePose={detectForVideo(v){const f=window.__fakePose;if(!f)return{landmarks:[]};const vw=v.videoWidth,vh=v.videoHeight,fv=Math.max(vw,vh)/2/Math.tan(32*Math.PI/180),h=(f.h||170)/100,k=fv/f.d,cx=(f.cx??.5)*vw,sy=(f.cy??.4)*vh;
+ const P=[];for(let i=0;i<33;i++)P.push({x:.5,y:.5,visibility:0});const set=(i,x,y)=>P[i]={x:(cx+x*k)/vw,y:(sy+y*k)/vh,visibility:.95};
+ set(0,0,-.115*h);set(11,.11*h,0);set(12,-.11*h,0);set(23,.08*h,.3*h);set(24,-.08*h,.3*h);return{landmarks:[P]}}};
 AR.vision={
  async detector(){if(Q.has('test'))return fakeDet;if(det)return det;const v=await loadVision();
   det=await make(o=>v.m.ObjectDetector.createFromOptions(v.fs,o),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'},runningMode:'VIDEO',scoreThreshold:.4,maxResults:6,categoryAllowlist:['person','car','truck','bus','motorcycle']});return det},
- async poser(){if(pose)return pose;const v=await loadVision();
+ async poser(){if(Q.has('test'))return fakePose;if(pose)return pose;const v=await loadVision();
   pose=await make(o=>v.m.PoseLandmarker.createFromOptions(v.fs,o),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1});return pose},
  /* 기다리다 안 되면 null */
  async tryLoad(kind,ms=20000){try{return await Promise.race([this[kind](),new Promise((_,r)=>setTimeout(()=>r(0),ms))])}catch(e){return null}}};

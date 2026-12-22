@@ -7,7 +7,7 @@
 <title>NNN AR 서바이벌</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/arkit.css?v=2">
+<link rel="stylesheet" href="../shared/arkit.css?v=3">
 <style>
 #home h1{font-size:34px}
 .pv{position:relative;background:linear-gradient(160deg,#262c33,#15181c);border-radius:20px;padding:14px 16px 16px;display:grid;grid-template-columns:1fr;gap:6px;overflow:hidden}
@@ -20,12 +20,13 @@
 .wgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;min-height:78px;border-width:2px;font-size:14px}
 .wgrid button img{width:100%;height:40px;object-fit:contain}
 .wgrid button[aria-pressed=true]{border-color:var(--brand);background:#2a1618}
-#fireBtn{right:18px;bottom:calc(22px + var(--sab));width:108px;height:108px;background:rgba(217,52,58,.4)}
-#aimBtn{left:18px;bottom:calc(22px + var(--sab));width:88px;height:88px}
+#fireBtn{right:calc(18px + var(--sar));bottom:calc(22px + var(--sab));width:108px;height:108px;background:rgba(217,52,58,.4)}
+#aimBtn{left:calc(18px + var(--sal));bottom:calc(22px + var(--sab));width:88px;height:88px}
 #aimBtn.on{background:rgba(255,255,255,.38)}
-#relBtn{left:30px;bottom:calc(124px + var(--sab));width:64px;height:64px;font-size:15px}
+#relBtn{left:calc(30px + var(--sal));bottom:calc(124px + var(--sab));width:64px;height:64px;font-size:15px}
 .glove #aimBtn,.glove #relBtn{display:none}
 #penList{display:grid;gap:8px}#penList div{display:flex;gap:8px}#penList button{min-width:72px}
+@media (orientation:landscape){#relBtn{left:calc(118px + var(--sal));bottom:calc(22px + var(--sab))}#pauseBtn{left:calc(10px + var(--sal))}}
 </style>
 </head>
 <body>
@@ -47,7 +48,7 @@
  <div id="penList"></div><button id="penAdd">벌칙 추가</button><div class="grow"></div><button class="main" id="penSave">저장하기</button></div></section>
 
 <section id="ready" class="scr"><div class="wrap"><h2>드론 사냥 준비</h2>
- <div class="steps"><div><i>1</i><span>폰을 세로로 들고 몸을 돌려 드론을 찾아요. 화살표가 방향을 알려 줘요</span></div><div><i>2</i><span>드론이 쏜 빨간 탄은 쏴서 터뜨릴 수 있어요</span></div><div><i>3</i><span>보급 상자는 조준점을 잠깐 맞추면 주워요</span></div></div>
+ <div class="steps"><div><i>1</i><span>폰을 세로나 가로로 들고 몸을 돌려 드론을 찾아요. 화살표가 방향을 알려 줘요</span></div><div><i>2</i><span>드론이 쏜 빨간 탄은 쏴서 터뜨릴 수 있어요</span></div><div><i>3</i><span>보급 상자는 조준점을 잠깐 맞추면 주워요</span></div></div>
  <div class="safe"><b>안전 먼저!</b> 차가 다니는 길과 계단 근처에서는 하지 마세요. 폰을 보며 뛰면 "멈춰!"가 뜨고 잠깐 쏠 수 없어요.</div>
  <p class="sub" id="readyMsg" role="status"></p><div class="grow"></div>
  <button class="main" id="startBtn">카메라 켜고 시작</button><button data-back>처음으로</button></div></section>
@@ -74,7 +75,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../shared/world.js?v=7"></script>
-<script src="../shared/arkit.js?v=2"></script>
+<script src="../shared/arkit.js?v=3"></script>
 <script>
 if(location.hash==='#box')location.replace('../arbox/');
 {
@@ -196,9 +197,9 @@ async function openCamera(say){sfx.init();await sens.ask();
  return true}
 $('#startBtn').onclick=async()=>{const b=$('#startBtn');b.disabled=true;$('#readyMsg').textContent='카메라를 켜는 중이에요...';
  if(await openCamera(t=>$('#readyMsg').textContent=t))startGame(0);else b.disabled=false};
-function resize(){SAT=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+let SAL=0,SAR=0;function resize(){const cs=getComputedStyle(document.documentElement);SAT=parseInt(cs.getPropertyValue('--sat'))||0;SAL=parseInt(cs.getPropertyValue('--sal'))||0;SAR=parseInt(cs.getPropertyValue('--sar'))||0;DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
  renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);hud.width=W*DPR;hud.height=H*DPR;cam.aspect=vcam.aspect=W/H;cam.updateProjectionMatrix();vcam.updateProjectionMatrix()}
-addEventListener('resize',()=>{if(G)resize()});
+addEventListener('resize',()=>{if(G)resize()});addEventListener('orientationchange',()=>setTimeout(()=>{if(G)resize()},300));
 sens.bindDrag(hud);
 
 /* ---------- 게임 물체 풀 ---------- */
@@ -356,7 +357,7 @@ function loop(now){raf=requestAnimationFrame(loop);if(!G)return;let dt=Math.min(
   updDrones(dt);updCrates(dt);
   if(G.duel){if(G.t>=180)endGame()}}
  /* 연출 값 */
- G.aimK=lerp(G.aimK,G.aim&&G.rel<=0&&G.downT<=0?1:0,Math.min(1,dt*11));G.zoomK=1+(w.zoom-1)*G.aimK;cam.fov=2*Math.atan(Math.tan(31*Math.PI/180)/G.zoomK)*180/Math.PI;cam.updateProjectionMatrix();vid.style.transform=`scale(${G.zoomK})`;
+ G.aimK=lerp(G.aimK,G.aim&&G.rel<=0&&G.downT<=0?1:0,Math.min(1,dt*11));G.zoomK=1+(w.zoom-1)*G.aimK;{const tl=Math.tan(31*Math.PI/180)*(W>H?H/W:1);cam.fov=2*Math.atan(tl/G.zoomK)*180/Math.PI;cam.updateProjectionMatrix();const vf=2*Math.atan(tl)*180/Math.PI;if(Math.abs(vcam.fov-vf)>.01){vcam.fov=vf;vcam.updateProjectionMatrix()}}vid.style.transform=`scale(${G.zoomK})`;
  G.kick=lerp(G.kick,0,Math.min(1,dt*9));G.kickR=lerp(G.kickR,0,Math.min(1,dt*9));G.bloom=Math.max(0,G.bloom-dt*.06);G.raise=Math.max(0,G.raise-dt*2.2);G.punch=Math.max(0,G.punch-dt*4.2);
  G.flash=Math.max(0,G.flash-dt*1.8);G.shake=Math.max(0,G.shake-dt*1.6);G.hitMark=Math.max(0,G.hitMark-dt);G.killMark=Math.max(0,G.killMark-dt);
  G.sway.x=lerp(G.sway.x,clamp(sens.rr.y*.0006,-.03,.03),Math.min(1,dt*8));G.sway.y=lerp(G.sway.y,clamp(sens.rr.x*.0006,-.03,.03),Math.min(1,dt*8));
@@ -368,7 +369,7 @@ function loop(now){raf=requestAnimationFrame(loop);if(!G)return;let dt=Math.min(
 function poseGun(now,dt){const u=gun.userData,k=G.aimK,bob=Math.sin(now/450)*.004*(1-k),relK=G.rel>0?Math.sin(clamp(1-G.rel/WEAPONS[G.w].rel,0,1)*Math.PI):0,down=G.downT>0?1:0;
  if(G.w==='glove'){const p=Math.sin(clamp(G.punch,0,1)*Math.PI),L=u.L,R=u.R,pl=G.punchSide<0?p:0,pr=G.punchSide>0?p:0;
   L.position.set(-.1+pl*.08+G.sway.x,-.2+pl*.16+bob-G.raise*.3-down*.4,-.46-pl*.4);R.position.set(.1-pr*.08+G.sway.x,-.2+pr*.16-bob-G.raise*.3-down*.4,-.46-pr*.4);L.rotation.set(.6-pl*.5,.3,0);R.rotation.set(.6-pr*.5,-.3,0);gun.position.set(0,0,0);gun.rotation.set(0,0,0);return}
- const hp=u.hip,ad=u.ads;gun.position.set(lerp(hp[0],ad[0],k)+G.sway.x*(1-k*.7),lerp(hp[1],ad[1],k)+bob-G.sway.y*(1-k*.7)-relK*.12-G.raise*.35-down*.5,lerp(hp[2],ad[2],k)+G.kick*.035);
+ const hp=u.hip,ad=u.ads,wide=W>H?1.9:1;gun.position.set(lerp(hp[0]*wide,ad[0],k)+G.sway.x*(1-k*.7),lerp(hp[1],ad[1],k)+bob-G.sway.y*(1-k*.7)-relK*.12-G.raise*.35-down*.5,lerp(hp[2],ad[2],k)+G.kick*.035);
  gun.rotation.set(G.kick*.07*(1-k*.5)-relK*.5+G.raise*.9+down*.8,lerp(hp[3],0,k)+G.kickR*.02,relK*.45-G.sway.x*2);
  if(u.mag)u.mag.visible=!(G.rel>0&&G.rel<WEAPONS[G.w].rel*.75&&G.rel>WEAPONS[G.w].rel*.3);if(u.pump)u.pump.position.z=-.32+Math.sin(clamp((now-G.lastShot-200)/350,0,1)*Math.PI)*.09;
  gun.visible=!(G.w==='sniper'&&k>.85);gun.children.forEach(c=>{if(c.position.z>.15&&c.material!==M.hand)c.visible=k<.6});
@@ -380,9 +381,9 @@ function updFx(dt){for(const o of fxRoot.children){if(!o.visible)continue;const 
 
 /* ================= 화면 글자·표시 ================= */
 function arrow(dirCam,col,label){const a=Math.atan2(-dirCam.y,dirCam.x),rx=W/2-34,ry=H/2-150;let x=W/2+Math.cos(a)*rx*1.6,y=H/2+Math.sin(a)*ry*1.6;if(dirCam.z>0&&Math.abs(dirCam.x)<.3)x=W/2+(dirCam.x>=0?rx:-rx)*1.6;
- x=clamp(x,30,W-30);y=clamp(y,SAT+120,H-190);hx.save();hx.translate(x,y);hx.rotate(Math.atan2(y-H/2,x-W/2));hx.beginPath();hx.moveTo(16,0);hx.lineTo(-10,-12);hx.lineTo(-4,0);hx.lineTo(-10,12);hx.closePath();hx.fillStyle=col;hx.fill();hx.strokeStyle='#000';hx.lineWidth=2;hx.stroke();hx.restore();if(label)txt(label,x,y-22,13,col)}
+ x=clamp(x,30+SAL,W-30-SAR);y=clamp(y,SAT+(W>H?70:120),H-(W>H?40:190));hx.save();hx.translate(x,y);hx.rotate(Math.atan2(y-H/2,x-W/2));hx.beginPath();hx.moveTo(16,0);hx.lineTo(-10,-12);hx.lineTo(-4,0);hx.lineTo(-10,12);hx.closePath();hx.fillStyle=col;hx.fill();hx.strokeStyle='#000';hx.lineWidth=2;hx.stroke();hx.restore();if(label)txt(label,x,y-22,13,col)}
 const P2={x:0,y:0,on:false};
-function drawHud(dt){hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);const w=WEAPONS[G.w],top=SAT+40,now=performance.now();qI.copy(cam.quaternion).invert();
+function drawHud(dt){hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);const w=WEAPONS[G.w],top=SAT+(W>H?30:40),now=performance.now(),LX=16+SAL+(W>H?56:0),RX=W-16-SAR;qI.copy(cam.quaternion).invert();
  /* 사람 테두리 */
  if(now-G.detT<500){const tf=AR.cam.cover(vid,W,H,G.zoomK);for(const d of G.dets){const b=mapBox(d.box,tf);if(d.cat==='person'){const on=W/2>b.x&&W/2<b.x+b.w&&H/2>b.y&&H/2<b.y+b.h;hx.strokeStyle=on?'#ff3b3b':'rgba(255,255,255,.6)';hx.lineWidth=on?4:2;AR.corners(hx,b.x,b.y,b.w,b.h,Math.min(24,b.w*.25));
     if(on){hx.strokeStyle='rgba(242,194,48,.9)';hx.lineWidth=2;hx.strokeRect(b.x+b.w*.25,b.y,b.w*.5,b.h*.16)}
@@ -416,17 +417,17 @@ function drawHud(dt){hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);cons
   if(net.info&&net.info.pen)txt('벌칙: '+net.info.pen,W/2,top+74,14,'#F2C230')}
  else{txt(G.score.toLocaleString(),W/2,top,34,'#fff',true);txt('웨이브 '+Math.max(1,G.wave),W/2,top+30,14,'#fff');if(G.chainT>0&&G.chain>1)txt(G.chain+'연속!',W/2,top+52,18,'#F2C230',true)}
  /* 체력 (왼쪽 위) */
- const hy=top+56;txt('체력',16,hy-16,13,'#fff',false,'left');txt(String(Math.ceil(G.hp)),16,hy+6,26,G.hp<120?'#ff5a5a':'#fff',true,'left');hx.fillStyle='rgba(0,0,0,.55)';hx.fillRect(16,hy+24,96,8);hx.fillStyle=G.hp<120?'#ff3b3b':'#fff';hx.fillRect(16,hy+24,96*G.hp/G.maxHp,8);
- if(G.shield>0)txt('보호막 '+Math.ceil(G.shield)+'초',16,hy+46,13,'#7FD4FF',false,'left');if(G.power>0)txt('위력 2배 '+Math.ceil(G.power)+'초',16,hy+(G.shield>0?64:46),13,'#F2C230',false,'left');
+ const hy=W>H?top+6:top+56;txt('체력',LX,hy-16,13,'#fff',false,'left');txt(String(Math.ceil(G.hp)),LX,hy+6,26,G.hp<120?'#ff5a5a':'#fff',true,'left');hx.fillStyle='rgba(0,0,0,.55)';hx.fillRect(LX,hy+24,96,8);hx.fillStyle=G.hp<120?'#ff3b3b':'#fff';hx.fillRect(LX,hy+24,96*G.hp/G.maxHp,8);
+ if(G.shield>0)txt('보호막 '+Math.ceil(G.shield)+'초',LX,hy+46,13,'#7FD4FF',false,'left');if(G.power>0)txt('위력 2배 '+Math.ceil(G.power)+'초',LX,hy+(G.shield>0?64:46),13,'#F2C230',false,'left');
  /* 탄 (오른쪽 위) */
- txt(w.name,W-16,hy-16,13,'#fff',false,'right');
- if(w.mag!==Infinity){const lowA=G.ammo<=Math.ceil(w.mag*.25);txt(String(G.ammo),W-58,hy+6,30,lowA?'#F2C230':'#fff',true,'right');txt('/ '+w.mag,W-16,hy+8,15,'#fff',false,'right');
-  const n=Math.min(w.mag,30),bw=96/n;for(let i=0;i<n;i++){hx.fillStyle=i<Math.ceil(G.ammo*n/w.mag)?(lowA?'#F2C230':'#fff'):'rgba(255,255,255,.22)';hx.fillRect(W-16-96+i*bw,hy+24,Math.max(1,bw-1.5),8)}
-  txt('남은 탄창 '+G.spare,W-16,hy+46,13,'#fff',false,'right');
+ txt(w.name,RX,hy-16,13,'#fff',false,'right');
+ if(w.mag!==Infinity){const lowA=G.ammo<=Math.ceil(w.mag*.25);txt(String(G.ammo),RX-42,hy+6,30,lowA?'#F2C230':'#fff',true,'right');txt('/ '+w.mag,RX,hy+8,15,'#fff',false,'right');
+  const n=Math.min(w.mag,30),bw=96/n;for(let i=0;i<n;i++){hx.fillStyle=i<Math.ceil(G.ammo*n/w.mag)?(lowA?'#F2C230':'#fff'):'rgba(255,255,255,.22)';hx.fillRect(RX-96+i*bw,hy+24,Math.max(1,bw-1.5),8)}
+  txt('남은 탄창 '+G.spare,RX,hy+46,13,'#fff',false,'right');
   if(G.rel>0){txt('장전 중',W/2,H/2+64,18,'#fff');hx.fillStyle='rgba(0,0,0,.5)';hx.fillRect(W/2-50,H/2+80,100,5);hx.fillStyle='#fff';hx.fillRect(W/2-50,H/2+80,100*(1-G.rel/w.rel),5)}
   else if(G.ammo===0&&G.spare===0)txt('총알 없음! 보급 상자를 찾아요',W/2,H/2+64,17,'#ff5a5a');
   else if(lowA&&Math.sin(now/160)>-.3)txt(G.ammo===0?'장전하세요':'총알 부족',W/2,H/2+64,17,'#F2C230')}
- else txt('무제한',W-16,hy+6,20,'#fff',true,'right');
+ else txt('무제한',RX,hy+6,20,'#fff',true,'right');
  /* 안내 띠 */
  if(G.banner){G.banner.t-=dt;if(G.banner.t>0){hx.globalAlpha=clamp(G.banner.t*2,0,1);hx.fillStyle='rgba(0,0,0,.55)';hx.fillRect(0,H*.2-30,W,60);txt(G.banner.v,W/2,H*.2,34,G.banner.c,true);hx.globalAlpha=1}else G.banner=null}
  if(G.stop>0){hx.fillStyle='rgba(217,52,58,.55)';hx.fillRect(0,0,W,H);txt('멈춰!',W/2,H*.4,84,'#fff',true);txt('뛰지 말고 천천히 걸어요',W/2,H*.4+70,20,'#fff')}

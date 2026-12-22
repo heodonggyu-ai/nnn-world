@@ -1,5 +1,5 @@
 /* NNN AR 게임 공통 모양 (ar/, arfight/) */
-:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--bg:#0E1114;--card:#1A1E22;--card2:#23282E;--ink:#F1F3F5;--sub:#A9B3BA;--line:#333B41;--brand:#D9343A;--warn:#F2C230;--ok:#2BB673;--blue:#2E86DE;--r:14px;
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);--bg:#0E1114;--card:#1A1E22;--card2:#23282E;--ink:#F1F3F5;--sub:#A9B3BA;--line:#333B41;--brand:#D9343A;--warn:#F2C230;--ok:#2BB673;--blue:#2E86DE;--r:14px;
 --body:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--title:"Black Han Sans",var(--body)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
