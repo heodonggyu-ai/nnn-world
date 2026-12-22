@@ -72,6 +72,7 @@
 </div></section>
 
 <script src="../shared/lib/three-r128.min.js"></script>
+<script src="../shared/lib/GLTFLoader-r128.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -125,7 +126,49 @@ function mkBot(){const g=new T.Group(),up=new T.Group();g.add(up);
  const sp={},pt=(par,k,x,y,z)=>{const o=new T.Object3D();o.position.set(x,y,z);par.add(o);sp[k]=o};pt(head,'head',0,.05,.1);pt(head,'chin',0,-.1,.09);pt(up,'solar',0,.0,.17);pt(up,'liver',-.13,-.13,.13);pt(up,'body',.13,-.13,.13);
  g.userData={up,head,eye,gL,gR,aL,aR,shL:shL.position,shR:shR.position,sp};return g}
 const bot=mkBot();bot.visible=false;scene.add(bot);
-function heroShot(){const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x40464d,.9));const d=new T.DirectionalLight(0xffffff,1.1);d.position.set(-1,2,2);sc.add(d);const b=mkBot();poseBot(b,{},0);b.rotation.y=-.35;sc.add(b);
+
+/* 사람 비율 로봇 모델(Mixamo X Bot, three.js 예제에 실린 파일). 못 불러오면 위의 기본 로봇을 써요.
+   몸 움직임은 모델의 동작(대기·걷기)을 쓰고, 팔은 글러브 목표 위치로 뻗도록 계산해요 */
+let RB=null;const CH=1.08;/* 로봇 발에서 가슴 원점까지 높이 */
+{const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),dir=new T.Vector3(),pp=new T.Vector3(),qd=new T.Quaternion(),qw=new T.Quaternion(),qp=new T.Quaternion();
+ const rotBone=(bone,from,to)=>{qd.setFromUnitVectors(from.normalize(),to.normalize());bone.getWorldQuaternion(qw);qw.premultiply(qd);bone.parent.getWorldQuaternion(qp);bone.quaternion.copy(qp.invert().multiply(qw));bone.updateMatrixWorld(true)};
+ /* 어깨-팔꿈치-손 두 마디를 목표점으로 */
+ window.__ik=(U,L,Hn,target,pole)=>{U.getWorldPosition(a);L.getWorldPosition(b);Hn.getWorldPosition(c);const l1=a.distanceTo(b),l2=b.distanceTo(c);dir.copy(target).sub(a);const d=clamp(dir.length(),Math.abs(l1-l2)+.01,l1+l2-.005);dir.normalize();
+  const ca=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),h=l1*Math.sqrt(1-ca*ca);pp.copy(pole).addScaledVector(dir,-pole.dot(dir)).normalize();e.copy(a).addScaledVector(dir,l1*ca).addScaledVector(pp,h);
+  rotBone(U,b.sub(a),e.sub(a));L.getWorldPosition(b);Hn.getWorldPosition(c);e.copy(a).addScaledVector(dir,d);rotBone(L,c.sub(b),e.sub(b))};
+ window.__rotBone=rotBone}
+function loadRobot(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('robot.glb',g=>{try{const m=g.scene,rig=new T.Group();const bone=n=>{let r=null;m.traverse(o=>{if(!r&&o.isBone&&o.name==='mixamorig'+n)r=o});return r};
+   /* 뼈 높이로 키를 재서 1.75m 로 맞춰요 */
+   m.updateMatrixWorld(true);{const top=bone('HeadTop_End').getWorldPosition(new T.Vector3()).y,ft=bone('LeftToeBase').getWorldPosition(new T.Vector3()).y,sc=1.75/(top-ft);m.scale.multiplyScalar(sc);m.position.y=-ft*sc+.02}rig.add(m);rig.position.y=-CH;
+   const B={head:bone('Head'),neck:bone('Neck'),chest:bone('Spine2'),abd:bone('Spine'),hips:bone('Hips'),UL:bone('LeftArm'),LL:bone('LeftForeArm'),HL:bone('LeftHand'),UR:bone('RightArm'),LR:bone('RightForeArm'),HR:bone('RightHand')};for(const k in B)if(!B[k])throw new Error('bone '+k);
+   m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const x=o.material;if(/Joints/.test(x.name)){x.color.setHex(0xD9343A);x.roughness=.45;x.metalness=.2}else{x.color.setHex(0x2a303a);x.roughness=.5;x.metalness=.35}if(x.map)x.map=null;x.needsUpdate=true}});
+   const mixer=new T.AnimationMixer(m),acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);['idle','walk'].forEach(n=>{acts[n].play();acts[n].setEffectiveWeight(n==='idle'?1:0)});
+   bot.children.forEach(c=>c.visible=false);const sp={};for(const k of['head','chin','solar','liver','body']){sp[k]=new T.Object3D();bot.add(sp[k])}
+   /* 글러브와 헤드기어 */
+   const gl={L:glove(1,M.blue,false),R:glove(-1,M.blue,false)};gl.L.scale.setScalar(1.2);gl.R.scale.setScalar(1.2);scene.add(gl.L,gl.R);gl.L.visible=gl.R.visible=false;
+   const hg=new T.Group();{const cap=new T.Mesh(new T.SphereGeometry(.118,24,14,0,Math.PI*2,0,Math.PI*.42),M.red);cap.position.set(0,.105,.012);cap.rotation.x=-.25;hg.add(cap);sph(hg,.05,-.098,.075,.02,M.red,.55,1.25,1.1);sph(hg,.05,.098,.075,.02,M.red,.55,1.25,1.1);const bk=new T.Mesh(new T.SphereGeometry(.116,20,12,0,Math.PI*2,Math.PI*.35,Math.PI*.3),M.red);bk.position.set(0,.1,-.02);bk.rotation.x=-1.25;hg.add(bk)}scene.add(hg);hg.visible=false;
+   bot.add(rig);bot.userData.sp=sp;RB={rig,m,B,mixer,acts,gl,hg,pos:{L:new T.Vector3(),R:new T.Vector3()},first:true,wW:0};
+   if(!G)try{$('#pvImg').src=heroShot()}catch(e){}}catch(e){console.warn(e);RB=null}},undefined,e=>console.warn('robot',e))}
+const wv={a:new T.Vector3(),b:new T.Vector3(),c:new T.Vector3(),p:new T.Vector3(),q:new T.Quaternion(),q2:new T.Quaternion(),q3:new T.Quaternion(),ax:new T.Vector3()};
+/* 모델 로봇 자세: tg(글러브 목표, 가슴 기준)를 팔에 적용 */
+function applyRig(st,dist,o,dt){const R=RB,B=R.B,down=st.state==='down'||st.state==='up';
+ const walk=down?0:clamp(Math.abs((st.dT||0)-(st.d||0))*5,0,1);R.wW=lerp(R.wW,walk,.15);R.acts.walk.timeScale=(st.dT||0)>(st.d||0)?-1:1;
+ R.acts.walk.setEffectiveWeight(R.wW);R.acts.idle.setEffectiveWeight(1-R.wW);R.mixer.update(dt||0);
+ /* 쓰러질 땐 발을 축으로 뒤로 넘어가요 */
+ R.rig.rotation.set(o.pitch*.5-o.fall*1.5,0,o.ln*.6);R.rig.position.z=(o.lunge||0)-o.fall*.1;R.rig.position.y=-CH+o.fall*.12;bot.updateMatrixWorld(true);R.off=bot.worldToLocal(B.neck.getWorldPosition(wv.a)).y-.25;
+ if(o.headB){wv.ax.set(1,0,0).applyQuaternion(bot.getWorldQuaternion(wv.q));wv.q.setFromAxisAngle(wv.ax,o.headB*.8);const qw=B.head.getWorldQuaternion(wv.q2).premultiply(wv.q),qp=B.head.parent.getWorldQuaternion(wv.q3);B.head.quaternion.copy(qp.invert().multiply(qw));B.head.updateMatrixWorld(true)}
+ R.gl.L.visible=R.gl.R.visible=R.hg.visible=bot.visible;
+ for(const s of['L','R']){/* tg.L 은 보는 쪽 왼편 = 로봇 오른팔 */const U=s==='L'?B.UR:B.UL,Lo=s==='L'?B.LR:B.LL,Hn=s==='L'?B.HR:B.HL;
+  if(o.fall<.3){wv.p.copy(tg[s]);wv.p.y+=R.off;const t=R.pos[s];if(R.first)t.copy(wv.p);else t.lerp(wv.p,.5);wv.a.copy(t);bot.localToWorld(wv.a);wv.c.set(s==='L'?-.7:.7,-1,-.3).applyQuaternion(bot.getWorldQuaternion(wv.q));window.__ik(U,Lo,Hn,wv.a,wv.c)}
+  Lo.getWorldPosition(wv.a);Hn.getWorldPosition(wv.b);const g=R.gl[s];wv.c.copy(wv.b).sub(wv.a).normalize();g.quaternion.setFromUnitVectors(wv.ax.set(0,0,-1),wv.c);g.position.copy(wv.b).addScaledVector(wv.c,.085)}
+ R.first=false;B.head.getWorldPosition(R.hg.position);B.head.getWorldQuaternion(R.hg.quaternion);
+ /* 급소: 뼈 위치에서 계산 (로봇 기준 좌표) */
+ const L=(bn,out)=>bot.worldToLocal(bn.getWorldPosition(out)),hd=L(B.head,wv.a),ch=L(B.chest,wv.b),ab=L(B.abd,wv.c),sp=bot.userData.sp;
+ sp.head.position.set(hd.x,hd.y+.13,hd.z+.1);sp.chin.position.set(hd.x,hd.y+.02,hd.z+.09);sp.solar.position.set(ch.x,ch.y-.06,ch.z+.12);sp.liver.position.set(ab.x-.12,ab.y+.07,ab.z+.1);sp.body.position.set(ab.x+.12,ab.y+.07,ab.z+.1)}
+loadRobot();
+function heroShot(){if(RB){const keep=[bot.position.clone(),bot.rotation.y,bot.visible];myL.visible=myR.visible=false;bot.visible=true;bot.position.set(0,.3,0);bot.rotation.y=-.35;bot.updateMatrixWorld(true);RB.first=true;poseBot(bot,{gm:'high',d:2,dT:2,_dt:.3},2);
+  const c=new T.PerspectiveCamera(30,640/460,.1,20);c.position.set(0,.5,2.5);c.lookAt(0,.42,0);renderer.setPixelRatio(1);renderer.setSize(640,460,false);renderer.render(scene,c);const u=glc.toDataURL('image/png');bot.position.copy(keep[0]);bot.rotation.y=keep[1];bot.visible=keep[2];myL.visible=myR.visible=true;RB.gl.L.visible=RB.gl.R.visible=RB.hg.visible=false;RB.first=true;return u}
+ const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x40464d,.9));const d=new T.DirectionalLight(0xffffff,1.1);d.position.set(-1,2,2);sc.add(d);const b=mkBot();poseBot(b,{},0);b.rotation.y=-.35;sc.add(b);
  const c=new T.PerspectiveCamera(30,640/460,.1,20);c.position.set(0,.22,1.75);c.lookAt(0,.12,0);renderer.setPixelRatio(1);renderer.setSize(640,460,false);renderer.render(sc,c);return glc.toDataURL('image/png')}
 
 /* ================= 첫 화면 ================= */
@@ -156,7 +199,7 @@ AR.duel.mount({game:'arfight',extra:myX,extraText:p=>'키 '+((p.x&&p.x.h)||170)+
 {const p=document.createElement('div');p.className='safe';p.innerHTML='<b>안전 먼저!</b> 2미터쯤 떨어져 마주 서서 시작해요. 1.5미터 안쪽은 금지 구역이라 펀치가 안 나가요. 키는 첫 화면에서 바꿔요.';$('#akExtra').appendChild(p)}
 function resize(){SAT=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);hud.width=W*DPR;hud.height=H*DPR;cam.aspect=W/H;cam.fov=2*Math.atan(Math.tan(31*Math.PI/180)*(W>H?H/W:1))*180/Math.PI;cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{if(G)resize()});
-function stopGame(keepCam){cancelAnimationFrame(raf);raf=0;if(!keepCam)AR.cam.stop();rec.cancel();bot.visible=false;G=null;try{speechSynthesis.cancel()}catch(e){}}
+function stopGame(keepCam){cancelAnimationFrame(raf);raf=0;if(!keepCam)AR.cam.stop();rec.cancel();bot.visible=false;if(RB)RB.gl.L.visible=RB.gl.R.visible=RB.hg.visible=false;G=null;try{speechSynthesis.cancel()}catch(e){}}
 
 function startGame(startAt){stopGame(true);resize();AR.show('game');$('#pause').classList.remove('on');const duel=S.mode==='duel',D=DIFF[S.diff];
  G={duel,D,startAt,t:0,last:performance.now(),count:duel?99:3.4,dur:150,hp:100,sta:100,downs:0,kd:0,guard:false,guardBreak:0,stun:0,inv:0,downT:0,cd:0,counter:0,
@@ -263,6 +306,7 @@ function poseBot(b,st,dist){const u=b.userData,now=performance.now()/1000,bob=Ma
  if(st.blockT>0){if(st.gm==='low'){tg.L.set(-.08,0,.27);tg.R.set(.08,0,.27)}else{tg.L.set(-.07,.34,.26);tg.R.set(.07,.34,.26)}}
  if(st.react>0){headB=-st.react*1.4;pitch=-Math.min(.3,st.react)*.5}
  if(st.state==='down')fall=ease(clamp(st.t/.5,0,1));if(st.state==='up')fall=1-ease(clamp(st.t/.8,0,1));
+ if(b===bot&&RB){applyRig(st,dist,{ln,pitch,headB,fall,lunge:st.state==='punch'?Math.sin(clamp(st.t/.45,0,1)*Math.PI)*.42:0},st._dt);return}
  u.gL.position.lerp(tg.L,.5);u.gR.position.lerp(tg.R,.5);if(dist===0){u.gL.position.copy(tg.L);u.gR.position.copy(tg.R)}
  limb(u.aL,u.shL,u.gL.position);limb(u.aR,u.shR,u.gR.position);u.up.rotation.set(pitch-fall*1.45,0,ln);u.up.position.y=-fall*.25;u.head.rotation.x=headB;
  u.eye.material.color.setHex(st.state==='wind'||st.state==='step'&&Math.abs(st.d-st.dT)<.3?(Math.sin(now*40)>0?0xff2a2a:0x7a0000):st.state==='down'?0x333333:st.react>0?0xffffff:0xF2C230)}
@@ -284,7 +328,7 @@ function loop(now){raf=requestAnimationFrame(loop);if(!G)return;let dt=Math.min(
   if(!G.duel)updBot(dt);else{const pn=net.peer();if(pn&&pn.s)G.oppHp=pn.s.hp}
   if(G.t>=G.dur)endGame()}
  G.flash=Math.max(0,G.flash-dt*2);G.shake=Math.max(0,G.shake-dt*2);
- if(!G.duel)poseBot(bot,G.B,G.B.d);
+ if(!G.duel){G.B._dt=dt;poseBot(bot,G.B,G.B.d)}else if(RB)RB.gl.L.visible=RB.gl.R.visible=RB.hg.visible=false;
  poseMine(dt);poseIncoming();$$('.pb').forEach(b=>{const on=G.count<=0&&inRange(b.dataset.k)>0&&G.tg&&!!G.tg.spot;if(b._in!==on){b._in=on;b.classList.toggle('in',on)}});
  if(G.shake>0){cam.rotateZ(rand(-1,1)*G.shake*.03);cam.rotateX(rand(-1,1)*G.shake*.02)}
  renderer.render(scene,cam);drawHud(dt);
@@ -344,7 +388,7 @@ function drawHud(dt){hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);cons
 
 /* ================= 끝 ================= */
 function endGame(){if(!G||G.over)return;G.over=true;const g=G;if(g.duel)sync(true);
- setTimeout(()=>{if(G!==g)return;cancelAnimationFrame(raf);raf=0;bot.visible=false;$$('.pb').forEach(b=>{b._in=false;b.classList.remove('in')});const duel=g.duel,pn=net.peer();if(!duel||!net.on)AR.cam.stop();AR.show('res');$('#stampWrap').style.display='none';
+ setTimeout(()=>{if(G!==g)return;cancelAnimationFrame(raf);raf=0;bot.visible=false;if(RB)RB.gl.L.visible=RB.gl.R.visible=RB.hg.visible=false;$$('.pb').forEach(b=>{b._in=false;b.classList.remove('in')});const duel=g.duel,pn=net.peer();if(!duel||!net.on)AR.cam.stop();AR.show('res');$('#stampWrap').style.display='none';
   const oppDown=duel?g.kd:g.B.downs,oppHp=duel?(pn&&pn.s?pn.s.hp:g.oppHp):g.B.hp;let r;
   if(oppDown>=3)r=1;else if(g.downs>=3)r=-1;else if(oppDown!==g.downs)r=oppDown>g.downs?1:-1;else r=Math.abs(g.hp-oppHp)<1?0:g.hp>oppHp?1:-1;
   const ko=oppDown>=3||g.downs>=3;$('#resTitle').textContent=g.peerLeft?'상대가 나갔어요':r===0?'무승부':(ko?'KO ':'판정 ')+(r>0?'승!':'패');
