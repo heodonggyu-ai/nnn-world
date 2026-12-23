@@ -87,6 +87,7 @@ const fakeDet={detectForVideo(v){const f=window.__fakeDet;return{detections:f?f.
 const fakePose={detectForVideo(v){const F=window.__fakePose;if(!F)return{landmarks:[]};const vw=v.videoWidth,vh=v.videoHeight,fv=Math.max(vw,vh)/2/Math.tan(32*Math.PI/180);
  return{landmarks:(Array.isArray(F)?F:[F]).map(f=>{const h=(f.h||170)/100,k=fv/f.d,cx=(f.cx??.5)*vw,sy=(f.cy??.4)*vh,P=[];for(let i=0;i<33;i++)P.push({x:.5,y:.5,visibility:0});const set=(i,x,y)=>P[i]={x:(cx+x*k)/vw,y:(sy+y*k)/vh,visibility:.95};
  set(0,0,-.115*h);set(11,.11*h,0);set(12,-.11*h,0);set(23,.08*h,.3*h);set(24,-.08*h,.3*h);return P})}}};
+AR.fakePose=fakePose;
 AR.vision={
  async detector(){if(Q.has('test'))return fakeDet;if(det)return det;const v=await loadVision();
   det=await make(o=>v.m.ObjectDetector.createFromOptions(v.fs,o),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'},runningMode:'VIDEO',scoreThreshold:.4,maxResults:10,categoryAllowlist:['person','car','truck','bus','motorcycle']});return det},
@@ -99,22 +100,22 @@ AR.vision={
 
 /* ---------- 온라인 1대1 방 ---------- */
 /* arena/<6자리>/{info, p/<uid>, ev} — NNN 아레나와 같은 서버 규칙을 그대로 써요 */
-function fbTransport(){let ref=null,offs=[],off=0,evStart='';const W=window.World;
+function fbTransport(){let ref=null,offs=[],off=0;const W=window.World;
  return{
   async init(){if(!(W&&W.available&&W.available()))throw{msg:'온라인 연결 도구를 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요.'};
    await W.ready().catch(()=>{throw{msg:'인터넷 연결을 확인해 주세요.'}});W.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);return firebase.auth().currentUser.uid},
   now:()=>Date.now()+off,
   async create(code,info){const r=await W.ref('arena/'+code+'/info').transaction(v=>v?undefined:info);return r.committed},
   async open(code){ref=W.ref('arena/'+code);const info=(await ref.child('info').get()).val();const ps=(await ref.child('p').get()).val()||{};return{info,ps}},
-  async setP(uid,o){await ref.child('p/'+uid).set(o);ref.child('p/'+uid).onDisconnect().remove();evStart=ref.child('ev').push().key},
+  async setP(uid,o){await ref.child('p/'+uid).set(o);ref.child('p/'+uid).onDisconnect().remove()},
   updP(uid,patch){return ref.child('p/'+uid).update(patch).catch(()=>{})},
   delP(uid){try{ref.child('p/'+uid).onDisconnect().cancel()}catch(e){}return ref.child('p/'+uid).remove().catch(()=>{})},
   updInfo(patch){return ref.child('info').update(patch).catch(e=>console.warn(e))},
-  pushEv(o){const r=ref.child('ev').push(o);setTimeout(()=>r.remove().catch(()=>{}),5000)},
+  pushEv(o){const r=ref.child('ev').push();r.set(o).catch(e=>console.warn('신호 실패',o.t,e&&e.code));setTimeout(()=>r.remove().catch(()=>{}),5000)},
   listen(h){const on=(r,ev,fn)=>{r.on(ev,fn,err=>h.error(err));offs.push(()=>r.off(ev,fn))};
    on(ref.child('info'),'value',s=>h.info(s.val()));const pr=ref.child('p');
    on(pr,'child_added',s=>h.p(s.key,s.val()));on(pr,'child_changed',s=>h.p(s.key,s.val()));on(pr,'child_removed',s=>h.p(s.key,null));
-   on(ref.child('ev').orderByKey().startAt(evStart),'child_added',s=>{if(s.key!==evStart)h.ev(s.val())})},
+   ref.child('ev').get().catch(()=>null).then(o=>{const old=(o&&o.val())||{};if(ref)on(ref.child('ev'),'child_added',s=>{if(!(s.key in old))h.ev(s.val())})})},
   close(){offs.forEach(f=>f());offs=[];ref=null}}}
 /* 시험용: 같은 브라우저의 두 탭끼리 연결 (?mocknet) */
 function mockTransport(){let code='',bc=null,h=null,uid='m'+Math.random().toString(36).slice(2,8);const key=()=>'armock_'+code,pk=u=>key()+'_p_'+u,get=()=>{const s={info:LS.get(key(),null),p:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pk('')))s.p[k.slice(pk('').length)]=LS.get(k,null)}return s},put=(s,u)=>{if(u){if(s.p[u])LS.set(pk(u),s.p[u]);else localStorage.removeItem(pk(u))}else LS.set(key(),s.info);bc&&bc.postMessage({k:'s'});sync()};
@@ -125,7 +126,7 @@ function mockTransport(){let code='',bc=null,h=null,uid='m'+Math.random().toStri
   async open(c){code=c;bc=new BroadcastChannel(key());bc.onmessage=e=>{if(e.data.k==='s')sync();else if(e.data.k==='e'&&h)h.ev(e.data.o)};const s=get();return{info:s.info,ps:s.p}},
   async setP(u,o){const s=get();s.p[u]=o;put(s,u);addEventListener('pagehide',()=>{const s=get();delete s.p[u];put(s,u)})},
   updP(u,patch){const s=get();if(s.p[u]){Object.assign(s.p[u],patch);put(s,u)}},delP(u){const s=get();delete s.p[u];put(s,u)},
-  updInfo(patch){const s=get();s.info=s.info||{};for(const k in patch){const a=k.split('/');if(a.length>1){(s.info[a[0]]=s.info[a[0]]||{})[a[1]]=patch[k]}else s.info[k]=patch[k]}put(s)},pushEv(o){bc.postMessage({k:'e',o})},
+  updInfo(patch){const s=get();s.info=s.info||{};for(const k in patch){const a=k.split('/');if(a.length>1){(s.info[a[0]]=s.info[a[0]]||{})[a[1]]=patch[k]}else s.info[k]=patch[k]}put(s)},pushEv(o){if(Math.random()>=(+Q.get('loss')||0))bc.postMessage({k:'e',o})},
   listen(hh){h=hh;sync()},close(){h=null;bc&&bc.close();bc=null;lastP={};lastI=''}}}
 const errText=e=>{const c=String((e&&(e.code||e.message))||e||'');if(/PERMISSION|permission/.test(c))return '서버 설정이 아직 안 됐어요. NNN 아레나가 되는지 먼저 확인해 주세요.';return (e&&e.msg)||'잠시 후 다시 해 주세요.'};
 const validNick=n=>/^[가-힣a-zA-Z0-9_ ]{2,8}$/.test(n||'');
@@ -150,10 +151,17 @@ const net=AR.net={max:2,on:false,code:'',uid:'',host:false,info:null,players:{},
     /* 방장이 나가면 먼저 들어온 사람이 방장 */
     if(!v&&this.info&&this.info.host===k){const f=Object.entries(this.players).sort((a,b)=>a[1].j-b[1].j||(a[0]<b[0]?-1:1))[0];if(f&&f[0]===this.uid)this.tr.updInfo({host:this.uid})}
     this.h.players&&this.h.players(k,v,had)},
-   ev:o=>{if(o&&o.by!==this.uid&&(!o.to||o.to===this.uid))this.h.ev&&this.h.ev(o)},error:e=>{this.leave();this.h.lost&&this.h.lost(errText(e))}})},
+   ev:o=>{if(!o||o.by===this.uid||(o.to&&o.to!==this.uid))return;
+    if(o.t==='_a'){const w=this._wait[o.i];if(w){this.lag=Math.round((this.lag||w.n0)*.7+(performance.now()-w.t0)*.3);delete this._wait[o.i]}return}
+    if(o.i){this.ev({t:'_a',to:o.by,i:o.i});if(this._got.has(o.i))return;this._got.add(o.i);if(this._got.size>400)this._got.delete(this._got.values().next().value)}
+    this.h.ev&&this.h.ev(o)},error:e=>{this.leave();this.h.lost&&this.h.lost(errText(e))}})},
  setInfo(p){this.on&&this.tr.updInfo(p)},setMe(p){if(this.on){Object.assign(this.players[this.uid]||{},p);this.tr.updP(this.uid,p)}},
  ev(o){if(this.on){o.by=this.uid;this.tr.pushEv(o)}},
- leave(){if(!this.on)return;this.on=false;try{this.tr.delP(this.uid);this.tr.close()}catch(e){}this.players={};this.info=null}};
+ /* 꼭 전해져야 하는 신호(명중 등). 0.6초 안에 받았다는 답이 없으면 네 번까지 다시 보내요 */
+ _wait:{},_got:new Set(),lag:0,lost:0,
+ sure(o){if(!this.on)return;o.i=this.uid.slice(0,6)+(this._n=(this._n||0)+1)+Math.random().toString(36).slice(2,5);const w=this._wait[o.i]={t0:performance.now(),n0:120};this.ev(o);let k=0;
+  const again=()=>{if(!this.on||!this._wait[o.i])return;if(++k>4||!this.players[o.to]){delete this._wait[o.i];this.lost++;return}this.ev(Object.assign({},o));setTimeout(again,600+k*250)};setTimeout(again,600);return w},
+ leave(){if(!this.on)return;this.on=false;this._wait={};try{this.tr.delP(this.uid);this.tr.close()}catch(e){}this.players={};this.info=null}};
 
 /* ---------- 팀 ---------- */
 const TEAM=AR.TEAM=[{n:'청팀',c:'#58adff'},{n:'홍팀',c:'#ff6464'}];

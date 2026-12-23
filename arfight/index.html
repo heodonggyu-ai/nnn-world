@@ -7,7 +7,7 @@
 <title>NNN AR 스파링</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/arkit.css?v=4">
+<link rel="stylesheet" href="../shared/arkit.css?v=5">
 <style>
 #home h1{font-size:34px}
 .pv{background:linear-gradient(160deg,#2b1a1c,#15181c);border-radius:20px;padding:0 16px 14px;overflow:hidden}
@@ -78,10 +78,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../shared/world.js?v=7"></script>
-<script src="../shared/arkit.js?v=4"></script>
+<script src="../shared/arkit.js?v=5"></script>
+<script src="../shared/arvision.js?v=5"></script>
 <script>
 {
-const {$,$$,rand,clamp,LS,sfx,sens,net,rec}=AR,T=THREE,txt=(...a)=>AR.text(hx,...a);
+const {$,$$,rand,clamp,LS,sfx,sens,net,rec,seer}=AR,T=THREE,txt=(...a)=>AR.text(hx,...a);
 const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
 
 /* ================= 규칙 ================= */
@@ -185,17 +186,17 @@ $('#soloBtn').onclick=()=>{S.mode='solo';sfx.init();$('#readyMsg').textContent='
 $('#duelBtn').onclick=()=>{S.mode='duel';sfx.init();if(net.on)AR.duel.lobby();else AR.duel.open()};
 
 /* ================= 시작 ================= */
-let poser=null,G=null,raf=0,W=0,H=0,DPR=1,SAT=0;
+let G=null,raf=0,W=0,H=0,DPR=1,SAT=0;
 async function openCamera(say,needPose){sfx.init();await sens.ask();
  try{await AR.cam.start(vid,'environment')}catch(e){say(AR.cam.help);return false}
- if(needPose&&!poser){say('몸 인식을 불러오는 중이에요...');poser=await AR.vision.tryLoad('poser',25000);if(!poser){say('몸 인식을 불러오지 못했어요. 인터넷을 확인하고 다시 해 주세요.');AR.cam.stop();return false}}
+ if(needPose&&!seer.ready){say('몸 인식을 불러오는 중이에요. 처음 한 번은 10초쯤 걸려요');if(!await seer.load()){say('몸 인식을 불러오지 못했어요. 인터넷을 확인하고 다시 해 주세요.');AR.cam.stop();return false}}
  return true}
 $('#startBtn').onclick=async()=>{const b=$('#startBtn');b.disabled=true;$('#readyMsg').textContent='카메라를 켜는 중이에요...';if(await openCamera(t=>$('#readyMsg').textContent=t,false))startGame(0);else b.disabled=false};
-const myX=()=>({ready:AR.cam.stream&&poser?1:0,h:myH()});
+const myX=()=>({ready:AR.cam.stream&&seer.ready?1:0,h:myH()});
 AR.duel.mount({game:'arfight',extra:myX,extraText:p=>'키 '+((p.x&&p.x.h)||170)+'cm · '+(p.x&&p.x.ready?'준비 완료':'준비 중'),onBack:()=>{net.leave();goHome()},
- onLobby:()=>{S.mode='duel';if(AR.cam.stream&&poser)return;openCamera(t=>AR.toast(t),true).then(ok=>{if(net.on)net.setMe({x:myX()});if(!ok)AR.toast('카메라와 몸 인식이 켜져야 대결할 수 있어요')})},
- max:6,people:(v,now)=>(poser.detectForVideo(v,now).landmarks||[]).map(l=>AR.look.fromPose(l,v)).filter(Boolean),
- onStart:(at,info)=>{S.mode='duel';if(!(AR.cam.stream&&poser)){AR.toast('카메라가 준비되지 않아 이번 판에 못 들어갔어요');return}AR.vision.poses(Object.keys(info.ros).length>2?Math.min(5,Object.keys(info.ros).length):1);startGame(at,info)}});
+ onLobby:()=>{S.mode='duel';if(AR.cam.stream&&seer.ready)return;openCamera(t=>AR.toast(t),true).then(ok=>{if(net.on)net.setMe({x:myX()});if(!ok)AR.toast('카메라와 몸 인식이 켜져야 대결할 수 있어요')})},
+ max:6,people:v=>{seer.tick(v);return seer.fresh()?seer.ppl.filter(q=>q.L||q.La):[]},
+ onStart:(at,info)=>{S.mode='duel';if(!(AR.cam.stream&&seer.ready)){AR.toast('카메라가 준비되지 않아 이번 판에 못 들어갔어요');return}startGame(at,info)}});
 {const p=document.createElement('div');p.className='safe';p.innerHTML='<b>안전 먼저!</b> 2미터쯤 떨어져 마주 서서 시작해요. 1.5미터 안쪽은 금지 구역이라 펀치가 안 나가요. 여럿이 할 땐 넓은 곳에서, 뒤와 옆 사람과 부딪히지 않게 천천히 움직여요. 키는 첫 화면에서 바꿔요.';$('#akExtra').appendChild(p)}
 function resize(){SAT=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);hud.width=W*DPR;hud.height=H*DPR;cam.aspect=W/H;cam.fov=2*Math.atan(Math.tan(31*Math.PI/180)*(W>H?H/W:1))*180/Math.PI;cam.updateProjectionMatrix()}
 addEventListener('resize',()=>{if(G)resize()});
@@ -207,7 +208,7 @@ function startGame(startAt,info){stopGame(true);resize();AR.show('game');$('#pau
   tg:null,d:2.3,hist:[],stepT:0,thrustT:0,seq:'',seqT:0,combo:0,maxCombo:0,vital:0,
   dealt:0,landed:0,thrown:0,dodges:0,blocks:0,counters:0,oppHp:100,lastSync:0,
   B:duel?null:{hp:100,downs:0,state:'idle',t:0,next:rand(1.6,2.4),k:'j',sd:1,sp:'head',react:0,blockT:0,az:0,combo:0,d:2.5,dT:2.4,moveT:1,gm:'high',gmT:2}};
- bot.visible=!duel;sens.recenter();rec.start(W,H);if(duel){AR.teamInit(G,info);G.ppl=[];G.ms=[];G.outT=0;if(G.multi)G.dur=210;net.setMe({s:{m:G.m,hp:100,dn:0,dm:0,kd:0}})}raf=requestAnimationFrame(loop)}
+ bot.visible=!duel;sens.recenter();rec.start(W,H);if(duel){AR.teamInit(G,info);G.ppl=[];G.ms=[];seer.reset(Math.max(2,Object.keys(G.ros).length-1));seer.onSee=l=>{if(!G||!G.duel)return;const a=l.filter(q=>q.L||q.La);AR.who(G,vid,a);for(const q of a)q.lm=(q.L||q.La).map(p=>({x:p.x/vid.videoWidth,y:p.y/vid.videoHeight,visibility:p.v}));G.ppl=a};G.outT=0;if(G.multi)G.dur=210;net.setMe({s:{m:G.m,hp:100,dn:0,dm:0,kd:0}})}raf=requestAnimationFrame(loop)}
 
 /* ---------- 조작 ---------- */
 const hold=(el,down,up)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();down()});if(up)['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,up))};
@@ -240,7 +241,7 @@ function measureBot(){const B=G.B,d=Math.max(1.2,B.d-(G.stepT>0?.4*Math.sin(Math
  return{d,spots,box:{x0,x1,y0,y1}}}
 const qI=new T.Quaternion();
 /* 친구 대결: 보이는 사람을 모두 재고, 화면 가운데에 가장 가까운 사람을 노려요(적 우선) */
-function pickTarget(){G.ms=[];if(performance.now()-G.poseT<500)for(const q of G.ppl){const o=q.uid&&G.st[q.uid],m=measurePerson(q.lm,o&&o.h);if(!m)continue;m.uid=q.uid||null;m.o=o||null;m.rel=o?(o.tm===G.my?'mate':'foe'):'?';G.ms.push(m)}
+function pickTarget(){G.ms=[];if(seer.fresh())for(const q of G.ppl){if(performance.now()-q.seen>700)continue;const o=q.uid&&G.st[q.uid],m=measurePerson(q.lm,o&&o.h);if(!m)continue;m.uid=q.uid||null;m.o=o||null;m.rel=o?(o.tm===G.my?'mate':'foe'):'?';G.ms.push(m)}
  let best=null,bs=1e9;for(const m of G.ms){const b=m.box,dx=Math.max(b.x0-W/2,0,W/2-b.x1),dy=Math.max(b.y0-H/2,0,H/2-b.y1),q=Math.hypot(dx,dy)+Math.abs((b.x0+b.x1)/2-W/2)*.2+(m.rel==='foe'?(m.o.s.dn>=3?W*.3:0):W*.25);if(q<bs){bs=q;best=m}}
  G.close=G.ms.some(m=>m.d<MIN);if(best){const id=best.uid||'?';if(id!==G.tgId){G.tgId=id;G.d=best.d;G.hist.length=0}if(best.rel==='foe')G.oppU=best.uid}return best}
 function updTarget(dt){qI.copy(cam.quaternion).invert();const t=G.duel?pickTarget():measureBot();G.tg=t;if(!t)return;G.d=G.duel?lerp(G.d,t.d,.3):t.d;t.d=G.d;
@@ -261,7 +262,7 @@ function punch(k){if(!G||G.over||G.paused||G.count>0||G.elim||G.downT>0||G.stun>
  let m=r<0?.45:r===1?1.35:1;const tags=[];if(r===1)tags.push('정타');if(r<0)tags.push('붙었어요');if(step){m*=1.25;tags.push('스텝 인')}if(power){m*=1.2;tags.push('체중')}if(G.counter>0){m*=1.5;G.counters++;G.counter=0;tags.push('카운터')}
  if(G.seqT>0&&G.combo>0)m*=1+Math.min(.4,G.combo*.1);
  const o={k,sd:-hand,m:Math.round(m*100)/100,sp:t.spot,zb:Math.round(b*100)/100,tags};
- if(G.duel){G.pend=o;net.ev({t:'p',to:t.uid,k,sd:o.sd,m:o.m,sp:o.sp,zb:o.zb})}else G.out.push(Object.assign(o,{t:0,T:.13}))}
+ if(G.duel){G.pend=o;net.sure({m2:G.m,t:'p',to:t.uid,k,sd:o.sd,m:o.m,sp:o.sp,zb:o.zb})}else G.out.push(Object.assign(o,{t:0,T:.13}))}
 /* 맞았다고 확인됐을 때(로봇은 바로, 친구는 답이 왔을 때) */
 function landed(o,d,vital){G.dealt+=d;G.landed++;G.seq=(G.seqT>0?G.seq:'')+o.k;G.seqT=1;G.combo=G.seq.length;G.maxCombo=Math.max(G.maxCombo,G.combo);if(vital)G.vital++;
  const cn=COMBO[G.seq.slice(-4)]||COMBO[G.seq.slice(-3)]||COMBO[G.seq.slice(-2)],tags=(o.tags||[]).slice();const label=SPOT[o.sp].name+(tags.length?' '+tags.join('·'):'')+'!';
@@ -283,9 +284,9 @@ function receive(p){const s=SPOT[p.sp]||SPOT.torso,headish=p.sp==='head'||p.sp==
  else if(G.guard&&G.guardBreak<=0){res='blk';d=Math.max(1,Math.round(dmgOf(p,true)));G.sta-=d*2+(headish?0:(s.sta||0)*.4);G.blocks++;sfx.block();AR.buzz(20);G.shake=.2;if(!headish)fx('txt',{x:W/2,y:H*.44,v:s.name+'! 가드 위로 들어와요',c:'#F2C230'});if(G.sta<=0){G.sta=0;G.guardBreak=1;fx('txt',{x:W/2,y:H*.4,v:'가드가 풀렸어요!',c:'#ff5a5a'})}}
  else{d=Math.round(dmgOf(p));G.flash=1;G.shake=.6;G.stun=s.stun||.25;if(s.sta)G.sta=Math.max(0,G.sta-s.sta);sfx.punch(1.4);sfx.hurt();AR.buzz(90);fx('txt',{x:W/2+rand(-30,30),y:H*.45,v:s.name+' -'+d,c:'#ff5a5a'});if(s.stun)fx('txt',{x:W/2,y:H*.36,v:'휘청!',c:'#ff5a5a'})}
  let kd=0;if(d>0){G.hp-=d;const bodyKO=res==='hit'&&!headish&&s.sta&&G.sta<=0;if(G.hp<=0||bodyKO){if(bodyKO&&G.hp>0)fx('txt',{x:W/2,y:H*.3,v:'보디에 무너졌어요',c:'#ff5a5a'});G.hp=Math.max(0,G.hp);G.downs++;kd=1;G.downT=3;G.guard=false;$('#guardBtn').classList.remove('on');G.inc.length=0;sfx.bell();if(G.downs>=3){if(G.multi)G.elim=true;else setTimeout(endGame,1500)}}}
- if(p.from==='peer'){if(kd&&G.multi){net.ev({t:'kf',a:p.by,dn:G.downs});feed(p.by,net.uid,G.downs)}net.ev({t:'r',to:p.by,dn:G.downs,r:res,d,kd,k:p.k,sp:p.sp});sync(true)}else if(kd){G.B.state='idle';G.B.next=3.4}}
+ if(p.from==='peer'){if(kd&&G.multi){net.ev({t:'kf',a:p.by,dn:G.downs});feed(p.by,net.uid,G.downs)}net.sure({m2:G.m,t:'r',to:p.by,dn:G.downs,r:res,d,kd,k:p.k,sp:p.sp});sync(true)}else if(kd){G.B.state='idle';G.B.next=3.4}}
 function feed(a,b,dn){if(G.multi&&G.st[a]&&G.st[b])G.feed.push({a:G.st[a],b:G.st[b],w:dn>=3?' 탈락':' 다운',t:0})}
-net.h.ev=o=>{if(!G||G.over||!G.duel||G.count>0||!(o.by in G.ros))return;
+net.h.ev=o=>{if(!G||G.over||!G.duel||G.count>0||!(o.by in G.ros)||(o.m2&&o.m2!==G.m))return;
  if(o.t==='kf')feed(o.a,o.by,o.dn);
  else if(o.t==='p'){if(G.downT>0||G.elim||G.ros[o.by]===G.my)return;G.inc.push({by:o.by,k:o.k,sd:o.sd,m:o.m,sp:o.sp,zb:o.zb,t:0,T:P[o.k].tr,from:'peer'});sfx.whoosh()}
  else if(o.t==='r'){const mine=G.pend&&G.pend.k===o.k?G.pend:{k:o.k,sp:o.sp,tags:[]};
@@ -320,7 +321,7 @@ function poseBot(b,st,dist){const u=b.userData,now=performance.now()/1000,bob=Ma
 /* ================= 매 프레임 ================= */
 function loop(now){raf=requestAnimationFrame(loop);if(!G)return;let dt=Math.min(.05,(now-G.last)/1000);G.last=now;if(G.paused)dt=0;
  if(!sens.has)sens.dragQ();cam.quaternion.copy(sens.q);
- if(G.duel&&poser&&vid.readyState>=2&&dt>0&&now-(G.detT||0)>(G.multi?85:60)){G.detT=now;try{const r=poser.detectForVideo(vid,now),l=(r.landmarks||[]).map(lm=>{const q=AR.look.fromPose(lm,vid);if(q)q.lm=lm;return q}).filter(Boolean);if(l.length){AR.who(G,vid,l);G.ppl=l;G.poseT=now}}catch(e){}}
+ if(G.duel&&dt>0){seer.turning=Math.hypot(sens.rr.x,sens.rr.y)>25;seer.tick(vid,sens.q)}
  if(G.duel&&G.count>0)G.count=Math.max(0,(G.startAt-net.now())/1000);
  if(!G.duel){const B=G.B;bot.position.set(Math.sin(B.az)*B.d,-.42,-Math.cos(B.az)*B.d);bot.rotation.y=-B.az;bot.updateMatrixWorld(true)}
  cam.updateMatrixWorld(true);updTarget(dt);
