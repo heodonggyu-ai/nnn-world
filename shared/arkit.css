@@ -39,7 +39,21 @@ input[type=text],input:not([type]){min-height:52px;border-radius:var(--r);border
 .ak-pen{background:var(--card);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
 .ak-pen b.v{font:400 26px var(--title);color:var(--warn)}
 #akRou{width:min(70vw,280px);aspect-ratio:1;margin:0 auto;display:none}
+.ak-ps>section{display:flex;flex-direction:column;gap:8px}
+.ak-ps h3{margin:0;font:400 20px var(--title)}
+.ak-ps section>div{min-height:64px}
+.ak-ps span{display:block}
+.ak-ps div button{width:100%;margin-top:8px;min-height:44px;font-size:15px;padding:0 8px}
+.ak-view{position:relative;border-radius:var(--r);overflow:hidden;background:#000;height:52vh;min-height:240px}
+.ak-view video,.ak-view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* 결과 공통 */
+#resTeam{display:grid;gap:10px}
+#resTeam table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden;font-size:15px}
+#resTeam caption{text-align:left;font:400 20px var(--title);padding:0 0 4px}
+#resTeam th,#resTeam td{padding:8px 10px;text-align:right;font-weight:600}
+#resTeam th{font-size:13px;color:var(--sub)}
+#resTeam th:first-child,#resTeam td:first-child{text-align:left}
+#resTeam tr.me td{background:#33301a}
 .big{font:400 64px/1 var(--title);text-align:center}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:var(--card);border-radius:var(--r);padding:10px;text-align:center}
@@ -62,3 +76,5 @@ input[type=text],input:not([type]){min-height:52px;border-radius:var(--r);border
 #pause.on{display:flex}
 #pause button{max-width:400px;width:100%;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#akStart{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px var(--bg)}
