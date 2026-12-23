@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>탕정 엔엔엔복싱 가격 안내</title>
+<meta property="og:title" content="탕정 엔엔엔복싱 가격 안내"><meta property="og:description" content="회원권 · PT · 락커 가격표">
+<style>
+:root{--ink:#111;--mut:#555;--line:#E3E3E3;--red:#E8262B;--bg:#F4F4F2}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;margin:6px 0 0;letter-spacing:-.5px}.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column}
+.card h2{font-size:15px;margin:0 0 6px;color:var(--mut);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.card h2+.row{border-top:0}
+.nm{font-size:17px;font-weight:600}.pr{font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.per{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-top:2px}
+.note{font-size:14px;line-height:1.6;color:#333}.note b{color:var(--red)}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:700;padding:13px 16px;min-height:48px;text-align:center;text-decoration:none;display:block}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:13px;color:var(--mut);line-height:1.5}.center{text-align:center}
+</style></head><body><main>
+<div><h1>🥊 탕정 엔엔엔복싱 가격 안내</h1><p class="sub">충남 아산시 탕정면 · 문의 010-9226-6321</p></div>
+<div id="list"></div>
+<section class="card note"><h2>알아두세요</h2>
+<div>· <b>가족 할인</b>: 가족이 같은 날 같은 개월 수로 등록하면 1인 월 1만원 할인</div>
+<div>· <b>정지(연기)</b>: 3개월 등록 2주 · 6개월 등록 1개월 무료 / 1개월권·주회권은 1주 1만원 (최대 2주)</div>
+<div>· 주N회권은 등록할 때 정한 요일에만 운동해요</div>
+<div>· 결제: 계좌이체 · 현금 · 아산페이 · 온누리상품권 · 카드</div></section>
+<div class="two"><a class="btn" href="tel:01092266321">📞 전화 문의</a><a class="btn ghost" href="sms:01092266321">💬 문자 문의</a></div>
+<a class="btn ghost" href="../member.html?join=1">무료 체험·가입 신청하기</a>
+<p class="small center">가격은 바뀔 수 있어요. 등록 전에 한 번 더 확인해 주세요.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DEF=[{n:'1개월 회원권',p:'190000'},{n:'3개월 회원권',p:'480000'},{n:'6개월 회원권',p:'900000'},{n:'주3회',p:'170000'},{n:'주2회',p:'160000'},{n:'주1회',p:'110000'},{n:'1:1 PT 1회',p:'60000'},{n:'락커',p:'10000'},{n:'캐비넷',p:'20000'},{n:'글러브·핸드랩 세트',p:'55000'}];
+const GR=[['회원권 (자유 이용)',n=>/개월/.test(n)&&!/특강/.test(n)],['주N회권 (요일 고정 · 1개월)',n=>/주\s*\d\s*회/.test(n)],['특강',n=>/특강/.test(n)],['PT',n=>/PT|피티/i.test(n)],['락커 · 캐비넷 (월)',n=>/락커|캐비넷/.test(n)],['용품',n=>true]];
+function per(x){const m=String(x.n).match(/(\d+)\s*개월/);const p=+x.p||0;if(m&&+m[1]>1&&!/특강/.test(x.n))return`월 ${Math.round(p/+m[1]).toLocaleString()}원꼴`;if(x.per){const a=x.per.split('~');return`${a[0].slice(5).replace('-','/')} ~ ${(a[1]||'').trim().slice(5).replace('-','/')}${x.dw?' · '+x.dw:''}`}return''}
+function show(L){if(!L||!L.length)return;const used=new Set();const out=[];
+  GR.forEach(([t,f])=>{const it=L.filter((x,i)=>!used.has(i)&&x&&x.n&&f(x.n)&&(used.add(i),true));if(it.length)out.push(`<section class="card"><h2>${esc(t)}</h2>${it.map(x=>`<div class="row"><div class="nm">${esc(x.n)}${per(x)?`<span class="per">${esc(per(x))}</span>`:''}</div><div class="pr">${x.p?(+x.p).toLocaleString()+'원':'문의'}</div></div>`).join('')}</section>`)});
+  $('#list').innerHTML=out.join('');try{localStorage.setItem('nnn_pricecache',JSON.stringify(L))}catch(e){}}
+let c=null;try{c=JSON.parse(localStorage.getItem('nnn_pricecache')||'null')}catch(e){}show(c||DEF);
+(async()=>{try{firebase.initializeApp({apiKey:"AIzaSyDw7t6dzGDMJM-EvNsnE0IcEpluI8OqAMs",authDomain:"nnn-world.firebaseapp.com",databaseURL:"https://nnn-world-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"nnn-world",storageBucket:"nnn-world.firebasestorage.app",messagingSenderId:"511664724682",appId:"1:511664724682:web:41ef735c3d4b4ed03ff233"});await firebase.auth().signInAnonymously();const v=(await firebase.database().ref('gym/meta/pay/products').get()).val();const L=Array.isArray(v)?v:Object.values(v||{});if(L.length)show(L)}catch(e){console.warn(e)}})();
+</script></body></html>

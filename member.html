@@ -1358,7 +1358,7 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
     <div class="field"><label for="gpAddr">주소 · 오시는 길</label><input id="gpAddr" placeholder="예: 충남 아산시 탕정면 ○○로 00, 2층"></div>
     <button class="btn red" id="gpSave">게스트 내용 저장</button><button class="btn ghost sm" id="gpPreview">게스트 화면 미리보기</button>
   </div>
-  <div class="card" data-atab="today" style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:20px">무료 체험 신청 <span class="small num" id="trN"></span></h3><div id="trRows"></div></div>
+  <div class="card" data-atab="today" style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:20px">무료 체험 신청 <span class="small num" id="trN"></span></h3><button class="btn sm ghost" id="trPrice" type="button">💰 가격표 보내기</button><div id="trRows"></div></div>
   <div class="card" data-atab="ops" style="display:flex;flex-direction:column;gap:8px;border:2px solid var(--ink)">
     <h3 style="font-size:20px">승급심사 <span class="small num" id="exN"></span></h3>
     <div id="exInfo" class="small"></div>
@@ -4422,8 +4422,9 @@ $('#gpPreview').onclick=()=>{local.meta.guest={prog:$('#gpProg').value.trim(),vi
 async function renderTrials(){const box=$('#trRows');if(!box)return;let o={};if(FB_ON()){try{o=(await gref('trials').get()).val()||{}}catch(e){box.innerHTML='<div class="small">체험 신청을 읽지 못했어요. 보안 규칙을 최신으로 붙여 넣어 주세요.</div>';return}}else o=local.trials||{};
   const L=Object.entries(o).sort((a,b)=>(b[1].at||0)-(a[1].at||0));const nw=L.filter(([k,v])=>v.status==='new');$('#trN').textContent=nw.length?`새 신청 ${nw.length}건`:'';
   box.innerHTML=L.slice(0,12).map(([k,v])=>`<div class="hrrow" style="flex-wrap:wrap"><div class="grow"><b>${esc(v.name)}</b> ${v.status==='new'?'<span class="hrst absent">새 신청</span>':'<span class="hrst ok">연락함</span>'}<div class="small num">${esc(v.phone)} · ${new Date(v.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} 신청${v.when?' · 희망 '+esc(v.when):''}</div>${v.q?`<div class="small">${esc(v.q)}</div>`:''}</div>
-    <a class="btn sm ghost" href="tel:${esc(String(v.phone).replace(/\D/g,''))}" style="text-decoration:none">전화</a><a class="btn sm ghost" href="${smsHref({phone:v.phone},`[탕정 엔엔엔복싱] ${v.name}님, 무료 체험 신청 감사합니다! 편하신 날짜·시간 알려 주시면 예약해 드릴게요.`)}" style="text-decoration:none">문자</a>${v.status==='new'?`<button class="btn sm red" data-trd="${k}">연락함</button>`:`<button class="btn sm ghost" data-trx="${k}" style="color:var(--red)">삭제</button>`}</div>`).join('')||'<div class="small">아직 신청이 없어요. 게스트 화면에서 신청할 수 있어요.</div>';
+    <a class="btn sm ghost" href="tel:${esc(String(v.phone).replace(/\D/g,''))}" style="text-decoration:none">전화</a><a class="btn sm ghost" href="${smsHref({phone:v.phone},`[탕정 엔엔엔복싱] ${v.name}님, 무료 체험 신청 감사합니다! 편하신 날짜·시간 알려 주시면 예약해 드릴게요.`)}" style="text-decoration:none">문자</a><button class="btn sm ghost" data-trp="${esc(v.phone)}">가격표</button>${v.status==='new'?`<button class="btn sm red" data-trd="${k}">연락함</button>`:`<button class="btn sm ghost" data-trx="${k}" style="color:var(--red)">삭제</button>`}</div>`).join('')||'<div class="small">아직 신청이 없어요. 게스트 화면에서 신청할 수 있어요.</div>';
   const upd=async(k,v)=>{if(FB_ON()){try{await gref('trials/'+k).set(v)}catch(e){}}else{if(v)local.trials[k]=v;else delete local.trials[k];persist()}renderTrials()};
+  box.querySelectorAll('[data-trp]').forEach(b=>b.onclick=()=>openPriceSend(b.dataset.trp));{const tp=document.getElementById('trPrice');if(tp)tp.onclick=()=>openPriceSend('')}
   box.querySelectorAll('[data-trd]').forEach(b=>b.onclick=()=>upd(b.dataset.trd,Object.assign({},o[b.dataset.trd],{status:'done'})));
   box.querySelectorAll('[data-trx]').forEach(b=>b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더';return}upd(b.dataset.trx,null)})}
 
@@ -6880,6 +6881,17 @@ function msgText(m,kind,pay){if(String(kind).startsWith('c:')){const c=customTpl
     const lkl=kind==='pay'&&!raw.includes('{락커}')?lkMsgLine(m):'';if(lkl){const ls=tx.split('\n');let i=ls.findIndex(l=>/^▶\s*결제/.test(l));if(i<0)i=ls.findIndex(l=>/^▶\s*기간/.test(l));ls.splice(i>=0?i+1:1,0,'▶ 락커·캐비넷: '+lkl);tx=ls.join('\n')}}
   if(['exp','after','unpaid','rejoin'].includes(kind)&&!tx.includes('payqr=1')&&!tx.includes('/pay/')){const P=local.meta.pay||{};if(P.asanQR||P.onnuriQR){const ql='▶ 아산페이·온누리 QR·계좌: '+payPageUrl();const ls=tx.split('\n');let i=ls.findIndex(l=>/입금\s*계좌/.test(l));ls.splice(i>=0?i+1:ls.length,0,ql);tx=ls.join('\n')}}
   return tx}
+function pricePageUrl(){return appBase().replace(/member\.html.*$/,'')+'price/'}
+function priceText(){const L=((local.meta.pay||{}).products||[]).filter(x=>x&&x.n);const won=x=>x.p?(+x.p).toLocaleString()+'원':'문의';
+  return['[탕정 엔엔엔복싱] 가격 안내',...L.map(x=>`• ${x.n} ${won(x)}`),'','· 가족이 같은 날 같은 개월 수로 등록하면 1인 월 1만원 할인','· 3개월 등록 시 2주 정지 무료','',`자세히 보기: ${pricePageUrl()}`,'문의 010-9226-6321'].join('\n')}
+function openPriceSend(phone){const tx=priceText();sheet(`<h2>💰 가격표 보내기</h2><div class="terms" style="max-height:220px;white-space:pre-wrap">${esc(tx)}</div>
+    <div class="field"><label for="psP">받는 번호</label><input id="psP" inputmode="tel" placeholder="010-0000-0000" value="${esc(phone||'')}"></div>
+    <button class="btn red" id="psSms">💬 문자로 보내기</button><button class="btn" id="psKko">카톡으로 보내기</button>
+    <div class="row"><button class="btn ghost sm grow" id="psTx">문구 복사</button><button class="btn ghost sm grow" id="psUrl">가격표 링크 복사</button></div>
+    <p class="small" style="margin:0">가격은 관장 메뉴 → 설정 → 결제 안내의 상품 목록을 그대로 써요. 링크를 누르면 가격표 페이지가 열려요.</p><button class="btn ghost" data-close>닫기</button>`,(el,close)=>{
+    el.querySelector('#psSms').onclick=()=>{const n=el.querySelector('#psP').value.replace(/\D/g,'');if(n.length<10){toast('번호를 확인해 주세요');return}location.href=smsHref({phone:n},tx)};
+    el.querySelector('#psKko').onclick=async()=>{if(!(await kakaoShare(tx)))copyText(tx,'문구를')};
+    el.querySelector('#psTx').onclick=()=>copyText(tx,'문구를');el.querySelector('#psUrl').onclick=()=>copyText(pricePageUrl(),'링크를')})}
 function payPageUrl(){return appBase().replace(/member\.html.*$/,'')+'pay/'}
 async function payQrFiles(){const P=local.meta.pay||{};const out=[];for(const [src,nm] of [[P.asanQR,'NNN복싱_아산페이QR.png'],[P.onnuriQR,'NNN복싱_온누리QR.png']]){if(!src)continue;try{const b=await (await fetch(src)).blob();out.push(new File([b],nm,{type:b.type||'image/png'}))}catch(e){}}return out}
 const customTpls=()=>Array.isArray(local.meta.tplCustom)?local.meta.tplCustom:[];
