@@ -1,0 +1,71 @@
+/* 저장소: 서버(팀 공유) + 폰 안 보관(인터넷이 없어도 기록이 안 사라지게) */
+"use strict";
+const FB={apiKey:"AIzaSyDw7t6dzGDMJM-EvNsnE0IcEpluI8OqAMs",authDomain:"nnn-world.firebaseapp.com",databaseURL:"https://nnn-world-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"nnn-world",appId:"1:511664724682:web:41ef735c3d4b4ed03ff233"};
+const LS={get(k,d){try{const v=localStorage.getItem('nnnrun_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v===null?localStorage.removeItem('nnnrun_'+k):localStorage.setItem('nnnrun_'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const pad=n=>String(n).padStart(2,'0'),dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const kdate=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},addDay=(k,n)=>{const d=kdate(k);d.setDate(d.getDate()+n);return dkey(d)};
+const rid=n=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(n));return[...b].map(x=>a[x%a.length]).join('')};
+const DEMO=!/github\.io$/.test(location.hostname)||/[?&]demo/.test(location.search);
+const S={team:'',me:'',admin:false,meta:null,members:{},runs:{},days:{},cheers:{},live:{},ready:false,err:'',on:()=>{}};
+const Store=DEMO?demoStore():fireStore();
+
+function fireStore(){
+  let db,uid,offs=[];
+  const base=()=>'run/'+S.team+'/';
+  const connect=async()=>{if(uid)return;if(typeof firebase==='undefined')throw Error('인터넷 연결을 확인해 주세요.');
+    if(!firebase.apps.length)firebase.initializeApp(FB);const a=firebase.auth();
+    uid=await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('서버 응답이 늦어요. 잠시 뒤 다시 열어 주세요.')),12000);
+      const un=a.onAuthStateChanged(u=>{un();(u?Promise.resolve(u):a.signInAnonymously().then(c=>c.user)).then(u=>{clearTimeout(t);ok(u.uid)},no)})});
+    db=firebase.database()};
+  const why=e=>/permission/i.test(e.code||e.message||'')?Error('서버가 거절했어요. 비밀번호가 맞는지 확인해 주세요.'):e;
+  /* 못 올린 내용은 폰에 모아 뒀다가 연결되면 순서대로 올림 */
+  let busy=false;
+  const flush=async()=>{if(busy||!uid)return;busy=true;let bad=0;try{for(const it of LS.get('queue',[])){
+      try{await Promise.race([db.ref(it.p).set(it.v),new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),10000))])}
+      catch(e){if(/permission/i.test(e.code||e.message||'')){bad++;continue}break}
+      LS.set('queue',LS.get('queue',[]).filter(x=>x.id!==it.id))}
+      const m=bad?'서버에 올리지 못한 기록이 있어요. 폰에는 저장돼 있어요. 관장님께 알려 주세요.':'';if(m!==S.err){S.err=m;S.on()}}finally{busy=false}};
+  const apply=(p,v)=>{const ks=p.split('/');if(ks[0]==='meta'){S.meta=v;return}let o=S;for(const k of ks.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=v};
+  const put=(p,v)=>{apply(p,v);if(S.team==='solo'){soloSave();return}cache();const full=base()+p;const q=LS.get('queue',[]).filter(x=>x.p!==full);q.push({id:rid(8),p:full,v});LS.set('queue',q);flush().then(()=>{if(LS.get('queue',[]).length)flush()})};
+  addEventListener('online',flush);setInterval(flush,20000);
+  const applyQ=()=>{for(const it of LS.get('queue',[]))if(it.p.startsWith(base()))apply(it.p.slice(base().length),it.v)};
+  const loadCache=()=>{const c=LS.get('cache_'+S.team,null);if(c)Object.assign(S,c)};
+  const soloSave=()=>LS.set('cache_solo',{meta:S.meta,members:S.members,runs:S.runs,days:S.days});
+  let ct;const cache=()=>{clearTimeout(ct);ct=setTimeout(()=>LS.set('cache_'+S.team,{meta:S.meta,members:S.members,runs:S.runs,days:S.days}),800)};
+  const watch=()=>{offs.forEach(f=>f());offs=[];const from=addDay(dkey(),-120);
+    const w=(name,q)=>{const f=q.on('value',s=>{S[name]=s.val()||(name==='meta'?null:{});applyQ();S.ready=true;cache();S.on()},e=>{S.err=why(e).message;S.on()});offs.push(()=>q.off('value',f))};
+    w('meta',db.ref(base()+'meta'));w('members',db.ref(base()+'members'));w('live',db.ref(base()+'live'));
+    w('runs',db.ref(base()+'runs').orderByKey().startAt(from));w('days',db.ref(base()+'days').orderByKey().startAt(from));
+    w('cheers',db.ref(base()+'cheers').orderByKey().startAt(addDay(dkey(),-7)))};
+  return{
+    /* 혼자 쓰기: 가입·서버 없이 이 폰에만 저장 */
+    solo(){S.team='solo';S.me='me';S.admin=false;S.meta={name:'혼자 달리기',goal:3,min:1,until:'23:59'};S.members={me:{n:'나',goal:3,at:Date.now()}};loadCache();S.ready=true;soloSave()},
+    async open(team){Object.assign(S,{meta:null,members:{},runs:{},days:{},cheers:{},live:{}});S.team=team;loadCache();applyQ();S.on();await connect();
+      const m=(await db.ref(base()+'meta').get()).val();if(!m)return false;S.meta=m;S.members=(await db.ref(base()+'members').get()).val()||{};
+      S.admin=(await db.ref(base()+'admins/'+uid).get().catch(()=>null))?.exists()||false;watch();flush();return true},
+    async create(name,pin){await connect();const t=rid(10);
+      try{await db.ref('run/'+t+'/apin').set(pin);await db.ref('run/'+t+'/admins/'+uid).set(pin);await db.ref('run/'+t+'/meta').set({name,goal:5,min:3,until:'09:00',at:Date.now()})}catch(e){throw /permission/i.test(e.code||e.message)?Error('서버 준비가 아직 안 됐어요. 관장님이 서버 규칙을 먼저 등록해야 해요.'):e}
+      return t},
+    async asAdmin(pin){try{await db.ref(base()+'admins/'+uid).set(pin);S.admin=true}catch(e){throw why(e)}},
+    async join(name,goal,pin){const r=rid(8);try{await db.ref(base()+'pins/'+r).set(pin);await db.ref(base()+'dev/'+r+'/'+uid).set(pin);await db.ref(base()+'members/'+r).set({n:name,goal,at:Date.now()})}catch(e){throw why(e)}return r},
+    async login(r,pin){try{await db.ref(base()+'dev/'+r+'/'+uid).set(pin)}catch(e){throw why(e)}},
+    async resetPin(r,pin){try{await db.ref(base()+'pins/'+r).set(pin)}catch(e){throw why(e)}},
+    put,pending:()=>LS.get('queue',[]).length,
+    live(v){if(uid&&S.me&&S.team!=='solo'){const ref=db.ref(base()+'live/'+S.me);ref.set(v).catch(()=>{});}}
+  }}
+
+/* 체험용: 서버 없이 예시 선수 자료로 움직임 */
+function demoStore(){
+  const seed=()=>{S.meta={name:'엔엔엔복싱 선수팀',goal:5,min:3,until:'09:00'};
+    const P=[['me','허동규',5,.8,345],['a','김도윤',7,.95,282],['b','박서준',5,.85,310],['c','이하람',6,.75,298],['d','정민재',5,.6,335],['e','최유나',4,.8,352]];
+    let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;S.members={};S.runs={};S.days={};const t=dkey();
+    P.forEach(([id,n,goal])=>S.members[id]={n,goal,at:1});
+    for(let i=60;i>=0;i--){const d=addDay(t,-i);P.forEach(([id,,goal,p,pace],j)=>{const x=r(),y=r(),z=r();
+      if(i===0&&['me','d','e'].includes(id))return;
+      if(i>0&&x>p){if(z>.55)(S.days[d]=S.days[d]||{})[id]={s:'rest'};return}
+      const m=Math.round((goal+(y-.35)*2)*1000),sec=Math.round(m/1000*(pace+(z-.5)*24+i*.35)),at=+kdate(d)+(5.6+y*1.6)*36e5;
+      const sp=[];for(let k=1;k<=m/1000;k++)sp.push(Math.round(sec*k*1000/m+Math.sin(k*2+j)*5));
+      ((S.runs[d]=S.runs[d]||{})[id]={})['r'+i]={m,s:sec,at,src:'gps',sp}})}
+    (S.days[t]=S.days[t]||{}).e={s:'rest'};S.live={d:{at:Date.now(),m:2140,s:712}};S.cheers={[t]:{a:{b:1,c:1}}};S.ready=true};
+  return{demo:true,async open(){S.team='demo';S.me='me';S.admin=true;seed();S.on();return true},async create(){return'demo'},async asAdmin(){S.admin=true},async join(){return'me'},async login(){},async resetPin(){},
+    put(p,v){const a=p.split('/');let o=S;for(const k of a.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=v;S.on()},pending:()=>0,live(){}}}
