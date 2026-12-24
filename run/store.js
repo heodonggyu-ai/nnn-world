@@ -26,10 +26,11 @@ function fireStore(){
       LS.set('queue',LS.get('queue',[]).filter(x=>x.id!==it.id))}
       const m=bad?'서버에 올리지 못한 기록이 있어요. 폰에는 저장돼 있어요. 관장님께 알려 주세요.':'';if(m!==S.err){S.err=m;S.on()}}finally{busy=false}};
   const apply=(p,v)=>{const ks=p.split('/');if(ks[0]==='meta'){S.meta=v;return}let o=S;for(const k of ks.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=v};
-  const put=(p,v)=>{apply(p,v);cache();const full=base()+p;const q=LS.get('queue',[]).filter(x=>x.p!==full);q.push({id:rid(8),p:full,v});LS.set('queue',q);flush().then(()=>{if(LS.get('queue',[]).length)flush()})};
+  const put=(p,v)=>{apply(p,v);if(S.team==='solo'){soloSave();return}cache();const full=base()+p;const q=LS.get('queue',[]).filter(x=>x.p!==full);q.push({id:rid(8),p:full,v});LS.set('queue',q);flush().then(()=>{if(LS.get('queue',[]).length)flush()})};
   addEventListener('online',flush);setInterval(flush,20000);
   const applyQ=()=>{for(const it of LS.get('queue',[]))if(it.p.startsWith(base()))apply(it.p.slice(base().length),it.v)};
   const loadCache=()=>{const c=LS.get('cache_'+S.team,null);if(c)Object.assign(S,c)};
+  const soloSave=()=>LS.set('cache_solo',{meta:S.meta,members:S.members,runs:S.runs,days:S.days});
   let ct;const cache=()=>{clearTimeout(ct);ct=setTimeout(()=>LS.set('cache_'+S.team,{meta:S.meta,members:S.members,runs:S.runs,days:S.days}),800)};
   const watch=()=>{offs.forEach(f=>f());offs=[];const from=addDay(dkey(),-120);
     const w=(name,q)=>{const f=q.on('value',s=>{S[name]=s.val()||(name==='meta'?null:{});applyQ();S.ready=true;cache();S.on()},e=>{S.err=why(e).message;S.on()});offs.push(()=>q.off('value',f))};
@@ -37,7 +38,9 @@ function fireStore(){
     w('runs',db.ref(base()+'runs').orderByKey().startAt(from));w('days',db.ref(base()+'days').orderByKey().startAt(from));
     w('cheers',db.ref(base()+'cheers').orderByKey().startAt(addDay(dkey(),-7)))};
   return{
-    async open(team){S.team=team;loadCache();applyQ();S.on();await connect();
+    /* 혼자 쓰기: 가입·서버 없이 이 폰에만 저장 */
+    solo(){S.team='solo';S.me='me';S.admin=false;S.meta={name:'혼자 달리기',goal:3,min:1,until:'23:59'};S.members={me:{n:'나',goal:3,at:Date.now()}};loadCache();S.ready=true;soloSave()},
+    async open(team){Object.assign(S,{meta:null,members:{},runs:{},days:{},cheers:{},live:{}});S.team=team;loadCache();applyQ();S.on();await connect();
       const m=(await db.ref(base()+'meta').get()).val();if(!m)return false;S.meta=m;S.members=(await db.ref(base()+'members').get()).val()||{};
       S.admin=(await db.ref(base()+'admins/'+uid).get().catch(()=>null))?.exists()||false;watch();flush();return true},
     async create(name,pin){await connect();const t=rid(10);
@@ -48,7 +51,7 @@ function fireStore(){
     async login(r,pin){try{await db.ref(base()+'dev/'+r+'/'+uid).set(pin)}catch(e){throw why(e)}},
     async resetPin(r,pin){try{await db.ref(base()+'pins/'+r).set(pin)}catch(e){throw why(e)}},
     put,pending:()=>LS.get('queue',[]).length,
-    live(v){if(uid&&S.me){const ref=db.ref(base()+'live/'+S.me);ref.set(v).catch(()=>{});}}
+    live(v){if(uid&&S.me&&S.team!=='solo'){const ref=db.ref(base()+'live/'+S.me);ref.set(v).catch(()=>{});}}
   }}
 
 /* 체험용: 서버 없이 예시 선수 자료로 움직임 */

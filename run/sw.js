@@ -1,5 +1,5 @@
 /* 인터넷이 약한 곳에서도 앱이 열리게: 최신 우선, 안 되면 저장본 */
-const C='nnn-run-v2',S=['./','index.html','style.css','engine.js','store.js','app.js','manifest.webmanifest','icon-192.png'];
+const C='nnn-run-v3',S=['./','index.html','style.css','engine.js','store.js','app.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(S)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('nnn-run-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;

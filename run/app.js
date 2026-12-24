@@ -4,6 +4,7 @@ const km=(m,n=1)=>(Math.floor(m/10**(3-n))/10**n).toFixed(n),hms=s=>{s=Math.max(
 const pace=p=>p&&isFinite(p)&&p<1800?Math.floor(Math.round(p)/60)+"'"+pad(Math.round(p)%60)+'"':'-';
 const paceSay=p=>`${Math.floor(Math.round(p)/60)}분 ${Math.round(p)%60}초`;
 const WD='일월화수목금토',dtxt=k=>{const d=kdate(k);return`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`},clock=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const solo=()=>S.team==='solo';
 let tab='today',calM=0,rankBy='days',span='week',tt;
 function toast(t,undo){clearTimeout(tt);const b=$('#toast');b.innerHTML=`<div><span>${esc(t)}</span>${undo?'<button class="link">되돌리기</button>':''}</div>`;if(undo)$('button',b).onclick=()=>{undo();toast('되돌렸어요')};tt=setTimeout(()=>b.innerHTML='',undo?6000:2200)}
 
@@ -29,19 +30,20 @@ function total(r,ds){const o={m:0,s:0,n:0,rest:0,due:0};const born=dkey(new Date
 const IC={today:'<path d="M9 21 7 3M15 21l2-18M12 5v2M12 11v2M12 17v2"/>',mine:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',rank:'<path d="M4 21v-8h5v8M9 21V4h6v17M15 21v-11h5v11M2 21h20"/>',boss:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4.5a4 4 0 0 1 0 7M18 14.500c2.500 1 4 3.500 4 6.500"/>'};
 function draw(){if(!S.meta||(!S.me&&!S.admin))return;
   if(!S.me&&tab==='mine')tab='today';if(tab==='boss'&&!S.admin)tab='today';
-  const T=[['today','오늘'],...(S.me?[['mine','내 기록']]:[]),['rank','순위'],...(S.admin?[['boss','관리']]:[])];
+  const T=[['today','오늘'],...(S.me?[['mine','내 기록']]:[]),...(solo()?[]:[['rank','순위']]),...(S.admin?[['boss','관리']]:[])];
   const y=scrollY;$('#app').className=tab==='boss'?'wide':'';
   $('#app').innerHTML=V[tab]()+`<nav class="tabs" aria-label="메뉴">${T.map(([k,n])=>`<button data-go="tab:${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}</button>`).join('')}</nav>`;scrollTo(0,y)}
 const V={
 today(){const d=dkey(),P=people().map(p=>({...p,st:stat(p.id,d)})),ord={go:0,ok:1,part:2,no:3,rest:4};P.sort((a,b)=>ord[a.st.k]-ord[b.st.k]||b.st.m-a.st.m);
   const n=P.filter(p=>p.st.k==='ok').length,due=P.filter(p=>p.st.k!=='rest').length,my=S.me&&stat(S.me,d),q=Store.pending(),L=LS.get('live',null);
   return`<main class="page">${Store.demo?'<div class="demo">체험판이에요. 이름과 기록은 예시이고, 달리기는 모의로 움직여요.</div>':''}
-  <header class="row sp"><div><p class="sub">${dtxt(d)} · ${esc(S.meta.name)}${P.length>due?` · 휴식 ${P.length-due}명`:''}</p><h1>${P.length?`${due}명 중 ${n}명 뛰었어요`:'아직 선수가 없어요'}</h1></div><button class="btn sq" data-go="help" aria-label="사용법 보기">?</button></header>
+  <header class="row sp"><div><p class="sub">${dtxt(d)} · ${esc(S.meta.name)}${P.length>due?` · 휴식 ${P.length-due}명`:''}</p><h1>${solo()?(my.k==='ok'?'오늘 뛰었어요':'오늘도 달려 볼까요?'):P.length?`${due}명 중 ${n}명 뛰었어요`:'아직 선수가 없어요'}</h1></div><button class="btn sq" data-go="help" aria-label="사용법 보기">?</button></header>
   ${S.err?`<p class="note">${esc(S.err)}</p>`:q?`<p class="note">인터넷에 연결되면 기록 ${q}건을 자동으로 올려요.</p>`:''}
   ${P.length?`<section class="road" aria-label="오늘 선수별 현황">${P.map(p=>{const s=p.st,w=Math.min(100,s.m/goalOf(p.id)*100),c=Object.keys(S.cheers[d]?.[p.id]||{}).length;
     return`<button class="lane" data-go="who:${p.id}"><span class="top"><span class="name">${esc(p.n)}</span><span class="badge ${s.k}">${s.t}</span><span class="num km">${s.m?km(s.m):'0'}<small> / ${goalOf(p.id)/1000}km</small></span></span><span class="strip" style="display:block"><i style="width:${w}%"></i><b></b></span>${s.s||c?`<span class="st">${s.s?`페이스 ${pace(s.s/s.m*1000)} · 시간 ${hms(s.s)}`:''}${c?`${s.s?' · ':''}응원 ${c}`:''}</span>`:''}</button>`}).join('')}</section>`
    :`<div class="card"><p>초대 링크를 보내면 선수들이 들어와요.</p><button class="btn" data-go="invite">초대 링크 보내기</button></div>`}
-  ${S.me?`<div class="row"><button class="btn" data-go="${rest(S.me,d)?'unrest':'rest'}">${rest(S.me,d)?'휴식 취소하기':'오늘은 쉬어요'}</button><button class="btn" data-go="manual">직접 입력하기</button></div>`:''}</main>
+  ${S.me?`<div class="row"><button class="btn" data-go="${rest(S.me,d)?'unrest':'rest'}">${rest(S.me,d)?'휴식 취소하기':'오늘은 쉬어요'}</button><button class="btn" data-go="manual">직접 입력하기</button></div>`:''}
+  ${solo()?`<button class="btn w" data-go="mygoal">하루 목표 ${goalOf(S.me)/1000}km 바꾸기</button><section class="card"><h2>팀과 같이 보기</h2><p>지금 기록은 이 폰에만 저장돼요. 관장님께 초대 링크를 받으면 서로의 기록을 볼 수 있어요.</p><button class="btn" data-go="gate:code">초대 링크 넣기</button></section>`:''}</main>
   <div class="dock"><div>${S.me?`<button class="btn main" data-go="start">${L?'달리던 기록 이어 하기':my.k==='ok'?'한 번 더 달리기':'달리기 시작'}</button>`:'<button class="btn main" data-go="joinme">나도 선수로 들어가기</button>'}</div></div>`},
 mine(){const r=S.me,t=dkey(),b=kdate(t),f=new Date(b.getFullYear(),b.getMonth()+calM,1),y=f.getFullYear(),mo=f.getMonth(),last=new Date(y,mo+1,0).getDate(),ds=[];for(let i=1;i<=last;i++)ds.push(dkey(new Date(y,mo,i)));
   const o=total(r,ds.filter(d=>d<=t)),wk=[];for(let i=7;i>=0;i--){const mon=addDay(t,-((b.getDay()+6)%7)-i*7),w=total(r,[0,1,2,3,4,5,6].map(j=>addDay(mon,j)));wk.push({mon,...w})}const mx=Math.max(1,...wk.map(w=>w.m));
@@ -74,7 +76,7 @@ const splitBars=(sp,all)=>{if(!sp?.length)return'';const a=sp.map((x,i)=>x-(i?sp
 function routeSvg(p){if(!p||p.length<3)return'';const c=Math.cos(p[0][0]*Math.PI/180),X=p.map(q=>q[1]*c),Y=p.map(q=>-q[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0||1e-6,h=Math.max(...Y)-y0||1e-6,k=Math.min(300/w,140/h),ox=(340-w*k)/2,oy=(170-h*k)/2;const P=p.map((q,i)=>(i&&!q[2]?'L':'M')+((X[i]-x0)*k+ox).toFixed(1)+' '+((Y[i]-y0)*k+oy).toFixed(1));
   return`<svg class="route" viewBox="0 0 340 170" role="img" aria-label="달린 길 모양"><path d="${P.join('')}" fill="none" stroke="#F7C600" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg><p class="sub">달린 길은 이 폰에만 저장되고 다른 사람에게 보이지 않아요.</p>`}
 const stats3=(m,s)=>`<div class="stats"><div><span class="num">${km(m,2)}</span>거리(km)</div><div><span class="num">${hms(s)}</span>시간</div><div><span class="num">${pace(s/m*1000)}</span>평균 페이스</div></div>`;
-const HELP=[['<path d="M20 60 30 12M52 60 42 12M36 16v8M36 32v8M36 48v8" stroke="#fff"/><path d="M28 44h16" stroke="#F7C600"/>','<b>달리기 시작</b>을 누르고 뛰어요. 1km마다 소리로 알려 줘요.'],['<rect x="22" y="10" width="28" height="52" rx="5" stroke="#fff"/><path d="M30 36v-4a6 6 0 0 1 12 0v4M28 36h16v11H28z" stroke="#F7C600"/>','뛰는 동안 <b>화면을 켜 두고</b> 주머니 잠금을 눌러요. 화면을 끄면 거리가 끊겨요.'],['<path d="M14 24h44M14 38h44M14 52h44" stroke="#ffffff70" stroke-dasharray="6 5"/><path d="M14 24h40M14 38h26M14 52h14" stroke="#F7C600" stroke-width="6"/>','끝나면 팀 화면에 올라가고 <b>서로의 기록</b>을 볼 수 있어요.']];
+const HELP=[['<path d="M20 60 30 12M52 60 42 12M36 16v8M36 32v8M36 48v8" stroke="#fff"/><path d="M28 44h16" stroke="#F7C600"/>','<b>달리기 시작</b>을 누르고 뛰어요. 1km마다 소리로 알려 줘요.'],['<rect x="22" y="10" width="28" height="52" rx="5" stroke="#fff"/><path d="M30 36v-4a6 6 0 0 1 12 0v4M28 36h16v11H28z" stroke="#F7C600"/>','뛰는 동안 <b>화면을 켜 두고</b> 주머니 잠금을 눌러요. 화면을 끄면 거리가 끊겨요.'],['<path d="M14 24h44M14 38h44M14 52h44" stroke="#ffffff70" stroke-dasharray="6 5"/><path d="M14 24h40M14 38h26M14 52h14" stroke="#F7C600" stroke-width="6"/>','끝나면 달력에 기록이 쌓여요. 팀에 들어가면 <b>서로의 기록</b>도 볼 수 있어요.']];
 const helpHtml=()=>HELP.map(([s,t])=>`<div class="how"><svg viewBox="0 0 72 72" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg><p>${t}</p></div>`).join('');
 const numv=x=>parseFloat(String(x).replace(',','.'));
 async function share(text,url){const t=url?text+'\n'+url:text;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('복사했어요. 단톡방에 붙여 넣어 주세요.')}catch(e){sheet(`<h2>길게 눌러 복사해 주세요</h2><p class="note" style="user-select:text;-webkit-user-select:text;white-space:pre-wrap">${esc(t)}</p>${closeB}`)}}
@@ -97,7 +99,8 @@ invite(){if(Store.demo)return toast('실제 앱에서 초대 링크를 보내요
 chk(d,p,id){setRun(d,p,id,{...raw(d,p,id),chk:1});draw();toast('기록을 인정했어요')},no(d,p,id){const o=raw(d,p,id);setRun(d,p,id,{...o,no:1});draw();toast('기록을 제외했어요',()=>{setRun(d,p,id,o);draw()})},
 edit(r){const p=S.members[r];sheet(`<h2>${esc(p.n)} 선수 수정하기</h2><form data-form="member" data-r="${r}"><label>이름<input name="n" maxlength="10" required value="${esc(p.n)}"></label><label>하루 목표(km)<input name="goal" inputmode="decimal" required value="${p.goal||S.meta.goal}"></label><label>새 비밀번호 6자리 (바꿀 때만)<input name="pin" inputmode="numeric" maxlength="6" autocomplete="off"></label><button class="btn main">선수 정보 저장하기</button></form><button class="btn" data-go="off:${r}">${p.off?'다시 명단에 넣기':'명단에서 빼기'}</button><p class="sub">명단에서 빼도 기록은 남아 있고 언제든 다시 넣을 수 있어요.</p>${closeB}`)},
 off(r){const o={...S.members[r]},v={...o,off:o.off?null:1};if(!v.off)delete v.off;Store.put('members/'+r,v);S.members[r]=v;shut();draw();toast(v.off?'명단에서 뺐어요':'명단에 넣었어요',()=>{Store.put('members/'+r,o);S.members[r]=o;draw()})},
-joinme(){gate('new')},gate(k){gate(k)}};
+mygoal(){sheet(`<h2>하루 목표 바꾸기</h2><form data-form="goal"><label>목표(km)<input name="goal" inputmode="decimal" required value="${goalOf(S.me)/1000}"></label><button class="btn main">목표 저장하기</button></form>${closeB}`)},
+solo(){goSolo()},joinme(){gate('new')},gate(k){gate(k)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const[k,...a]=b.dataset.go.split(':');G[k]?.(...a)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.back'))shut()});
 
@@ -105,6 +108,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.back'))shut()})
 const F={
 async meta(f){const goal=numv(f.goal.value),min=numv(f.min.value);if(!(goal>0&&goal<=50&&min>0&&min<=goal))throw Error('목표는 50km 이하, 출석 인정 거리는 목표보다 짧게 넣어 주세요.');const v={...S.meta,name:f.name.value.trim(),goal,min,until:f.until.value};Store.put('meta',v);S.meta=v;toast('기준을 저장했어요');draw()},
 async member(f){const r=f.dataset.r,goal=numv(f.goal.value),pin=f.pin.value;if(!(goal>0&&goal<=50))throw Error('목표는 0보다 크고 50km 이하로 넣어 주세요.');if(pin){needPin(pin);await Store.resetPin(r,pin)}const v={...S.members[r],n:f.n.value.trim(),goal};Store.put('members/'+r,v);S.members[r]=v;shut();draw();toast('선수 정보를 저장했어요')},
+async goal(f){const g=numv(f.goal.value);if(!(g>=1&&g<=50))throw Error('목표는 1km에서 50km 사이로 넣어 주세요.');Store.put('members/me',{...S.members.me,goal:g});shut();draw();toast('목표를 저장했어요')},
 async manual(f){const m=Math.round(numv(f.m.value)*1000),s=(parseInt(f.a.value)||0)*60+(parseInt(f.b.value)||0),d=f.d.value;if(!(m>=100&&m<=60000))throw Error('거리는 0.1km에서 60km 사이로 넣어 주세요.');if(!(s>=30&&s<36000))throw Error('시간을 다시 확인해 주세요.');if(s/m*1000<160)throw Error('1km를 2분 40초보다 빨리 뛴 기록이에요. 거리와 시간을 다시 확인해 주세요.');
   const od=f.dataset.d,id=f.dataset.id||'h'+rid(8),old=f.dataset.id&&raw(od,S.me,id);if(old&&od!==d){setRun(od,S.me,id,null);delete S.runs[od][S.me][id]}
   const v={m,s,src:'hand',at:old&&od===d?old.at:d===dkey()?Date.now()-s*1000:+kdate(d)+7*36e5};setRun(d,S.me,id,v);((S.runs[d]=S.runs[d]||{})[S.me]=S.runs[d][S.me]||{})[id]=v;shut();draw();toast('기록을 저장했어요')},
@@ -119,13 +123,16 @@ document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault()
 /* ---------- 들어오기 ---------- */
 const PIN='<label>비밀번호 숫자 6자리<input name="pin" type="password" inputmode="numeric" maxlength="6" required autocomplete="off"></label>';
 function gate(k){let h;
-  if(k==='code')h=`<header><h1>NNN 로드워크</h1><p>매일 아침 달린 거리를 재고 팀과 함께 확인해요.</p></header><section class="card"><form data-form="code"><label>초대 링크 또는 코드<input name="c" required autocomplete="off" autocapitalize="off"></label><button class="btn main">팀에 들어가기</button></form></section><button class="link" data-go="gate:make">관장·코치예요. 새 팀 만들기</button>`;
+  if(k==='code')h=`<header><h1>NNN 로드워크</h1><p>매일 아침 달린 거리를 재고 팀과 함께 확인해요.</p></header><section class="card"><form data-form="code"><label>초대 링크 또는 코드<input name="c" required autocomplete="off" autocapitalize="off"></label><button class="btn main">팀에 들어가기</button></form></section><button class="link" data-go="gate:make">관장·코치예요. 새 팀 만들기</button><button class="link" data-go="solo">혼자 쓰기로 돌아가기</button>`;
   if(k==='make')h=`<header><h1>새 팀 만들기</h1></header><section class="card"><form data-form="make"><label>팀 이름<input name="name" maxlength="20" required value="엔엔엔복싱 선수팀"></label>${PIN.replace('비밀번호','관리 비밀번호')}<button class="btn main">팀 만들기</button></form></section><button class="link" data-go="gate:code">뒤로 가기</button>`;
   if(k==='new')h=`<header><p class="sub">${esc(S.meta.name)}</p><h1>처음 오셨나요?</h1></header><section class="card"><form data-form="join"><label>이름<input name="n" maxlength="10" required autocomplete="name"></label><label>하루 목표(km)<input name="goal" inputmode="decimal" required value="${S.meta.goal}"></label>${PIN}<button class="btn main">선수로 들어가기</button></form></section>${people().length?'<button class="link" data-go="gate:pick">이미 등록했어요</button>':''}${S.admin?'<button class="link" data-go="tab:today">뒤로 가기</button>':'<button class="link" data-go="gate:boss">관장·코치로 들어가기</button>'}`;
   if(k==='pick')h=`<header><p class="sub">${esc(S.meta.name)}</p><h1>누구신가요?</h1></header><section class="card"><form data-form="login"><label>이름<select name="r">${people().map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select></label>${PIN}<button class="btn main">내 기록 열기</button></form><p class="sub">비밀번호를 잊었으면 관장님께 바꿔 달라고 해 주세요.</p></section><button class="link" data-go="gate:new">처음이에요</button>`;
   if(k==='boss')h=`<header><h1>관장·코치로 들어가기</h1></header><section class="card"><form data-form="boss">${PIN.replace('비밀번호','관리 비밀번호')}<button class="btn main">관리 화면 열기</button></form></section><button class="link" data-go="gate:new">뒤로 가기</button>`;
   $('#app').className='';$('#app').innerHTML=`<main class="page short">${h}</main>`;scrollTo(0,0);gate.on=k}
-function setMe(r){S.me=r;LS.set('me_'+S.team,r);tab='today';gate.on=null;draw();if(!LS.get('seen',0)){LS.set('seen',1);G.help()}}
+function goSolo(){Store.solo();LS.set('team','solo');try{history.replaceState(null,'',location.pathname)}catch(e){}tab='today';gate.on=null;draw();if(!LS.get('seen',0)){LS.set('seen',1);G.help()}}
+/* 혼자 쌓은 기록을 팀에 처음 들어올 때 한 번 옮김 */
+function bring(){const c=LS.get('cache_solo',null);if(!c||c.moved)return;let n=0;for(const[d,o]of Object.entries(c.runs||{}))for(const[id,v]of Object.entries(o.me||{}))if(!S.runs[d]?.[S.me]?.[id]){Store.put(`runs/${d}/${S.me}/${id}`,v);n++}c.moved=1;c.runs={};c.days={};LS.set('cache_solo',c);if(n)toast(`혼자 뛴 기록 ${n}건을 팀으로 옮겼어요`)}
+function setMe(r){S.me=r;if(!Store.demo)bring();LS.set('me_'+S.team,r);tab='today';gate.on=null;draw();if(!LS.get('seen',0)){LS.set('seen',1);G.help()}}
 async function enter(t){if(!await Store.open(t))throw Error('팀을 찾지 못했어요. 초대 코드를 다시 확인해 주세요.');LS.set('team',t);if(!Store.demo)try{history.replaceState(null,'',location.pathname+'?t='+t)}catch(e){}
   if(!Store.demo)S.me=LS.get('me_'+t,'');if(S.me||S.admin){gate.on=null;draw()}else gate(people().length?'pick':'new')}
 
@@ -177,6 +184,6 @@ setInterval(()=>S.on(),60000);
 (async()=>{const t=(location.search.match(/[?&]t=([a-z0-9]{10})/)||[])[1]||LS.get('team','');
   if(Store.demo){await enter('demo');return}
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(!t)return gate('code');
+  if(!t||t==='solo')return goSolo();
   S.team=t;S.me=LS.get('me_'+t,'');
   try{await enter(t)}catch(e){if(S.meta&&S.me){S.err='인터넷 연결이 안 돼요. 달리기는 할 수 있고, 연결되면 자동으로 올려요.';draw()}else{gate('code');toast(e.message)}}})();
