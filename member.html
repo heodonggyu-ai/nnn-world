@@ -5413,7 +5413,7 @@ async function admDetail(id,_fresh){const tk=++ADT;let m=_fresh||null,syncing=fa
     ${m.phone?`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><a class="btn sm ghost" style="text-align:center;text-decoration:none" href="sms:${String(m.phone).replace(/[^\d]/g,'')}">문자 대화</a><a class="btn sm ghost" style="text-align:center;text-decoration:none" href="tel:${String(m.phone).replace(/[^\d]/g,'')}">전화</a><a class="btn sm ghost" style="text-align:center;text-decoration:none" href="kakaotalk://">카톡 열기</a></div>`:''}
 
     <button class="btn ghost" id="admVcf">이 회원 연락처 저장(.vcf)</button>
-    <button class="btn ghost" id="admPro">${m.pro?"🥊 프로선수 해제":"🥊 프로선수로 등록 (등록비 면제 · 기간 없이 출석)"}</button><button class="btn ghost" id="admRefund" style="color:var(--red)">💸 환불 처리 (만료로 바꾸기)</button>
+    <button class="btn ghost" id="admXfer">🔁 회원권 양도 (남은 기간 넘기기)</button><button class="btn ghost" id="admPro">${m.pro?"🥊 프로선수 해제":"🥊 프로선수로 등록 (등록비 면제 · 기간 없이 출석)"}</button><button class="btn ghost" id="admRefund" style="color:var(--red)">💸 환불 처리 (만료로 바꾸기)</button>
     <button class="btn ghost" id="admDel" style="color:var(--red)">회원 삭제</button>
     <button class="btn ghost" data-close>닫기</button>`,(el,close)=>{
     if(syncing){el.classList.add('syncing');setTimeout(()=>el.classList.remove('syncing'),5000)}
@@ -5436,7 +5436,8 @@ async function admDetail(id,_fresh){const tk=++ADT;let m=_fresh||null,syncing=fa
     el.querySelector('#admSend').onclick=()=>{close();openSendPicker(m)};
     el.querySelector('#admCps').onclick=()=>{close();admCoupons(m.id)};el.querySelector('#admGrp').onclick=()=>{close();openGrape(m,true,()=>{renderAdmRows();admDetail(m.id)})};
     el.querySelector('#admGuard').onclick=()=>{close();openGuardSheet(m)};
-    el.querySelector('#admPro').onclick=async()=>{const on=!m.pro;if(!confirm(on?`${m.name} 님을 프로선수로 등록할까요?\n등록비 없이 기간 상관없이 출석할 수 있어요.`:`${m.name} 님의 프로선수 등록을 풀까요?\n다시 등록 기간 기준으로 출석해요.`))return;m.pro=on?true:null;if(on)m.proAt=TODAY();const ok=await DB.savePriv(m);toast(on?'🥊 프로선수로 등록했어요':'프로선수 등록을 풀었어요');close();renderAdmRows();try{renderDue()}catch(e){}admDetail(m.id)};
+    el.querySelector('#admXfer').onclick=()=>{close();openTransfer(m)};
+ el.querySelector('#admPro').onclick=async()=>{const on=!m.pro;if(!confirm(on?`${m.name} 님을 프로선수로 등록할까요?\n등록비 없이 기간 상관없이 출석할 수 있어요.`:`${m.name} 님의 프로선수 등록을 풀까요?\n다시 등록 기간 기준으로 출석해요.`))return;m.pro=on?true:null;if(on)m.proAt=TODAY();const ok=await DB.savePriv(m);toast(on?'🥊 프로선수로 등록했어요':'프로선수 등록을 풀었어요');close();renderAdmRows();try{renderDue()}catch(e){}admDetail(m.id)};
  el.querySelector('#admRefund').onclick=()=>refundMember(m,()=>{close();renderAdmRows();try{renderDue()}catch(e){}});
     el.querySelector('#admDel').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제돼요 (되돌릴 수 없어요)';return}if(await deleteMember(m)){close();renderAdmRows()}};
     el.querySelector('#admVcf').onclick=()=>download(`NNN_${m.id}_${m.name}.vcf`,vcard(m),'text/vcard')});
@@ -6340,7 +6341,7 @@ function openMemEditor(m,pre={},onDone){
 function memShort(m){const st=memStatus(m);if(st.state==='none')return '<span class="small">미등록</span>';
   if(st.state==='pt')return `<span class="pill">PT ${m.mem.pt.left}회</span>`;
   const c=st.state==='expired'?'#D9343A':st.state==='soon'?'#E9A91F':st.state==='upcoming'?'#2E5AAC':st.state==='hold'?'#66676D':'#2B9B66';
-  return `<span class="pill" style="background:${c};color:#fff">${st.state==='expired'?(m.mem.refund?'환불·만료':'만료'):st.state==='upcoming'?'시작 전':st.state==='hold'?'정지 중':(st.pro?'🥊 프로':'D-'+st.left)}</span>${m.mem.weekly?' <span class="small">주'+m.mem.weekly+'</span>':''}`}
+  return `<span class="pill" style="background:${c};color:#fff">${st.state==='expired'?(m.mem.refund?'환불·만료':m.mem.transfer?'양도·만료':'만료'):st.state==='upcoming'?'시작 전':st.state==='hold'?'정지 중':(st.pro?'🥊 프로':'D-'+st.left)}</span>${m.mem.weekly?' <span class="small">주'+m.mem.weekly+'</span>':''}`}
 function padMemLine(m){const st=memStatus(m);if(!m.approvedAt)return{t:'가입 승인 대기 중 · 관장님께 확인해 주세요',warn:true};if(st.state==='none')return{t:'등록 정보 없음 · 카운터에서 확인해 주세요',warn:true};
   if(st.state==='expired')return{t:`등록 기간 만료 (${md(m.mem.end)}) · 재등록이 필요해요`,warn:true};
   const w=weekInfo(m);const dow=new Date().getDay();let t=st.state==='pt'?`PT ${m.mem.pt.left}회 남음`:`등록 ${st.pro?'🥊 프로':(st.pro?'🥊 프로':'D-'+st.left)} · ${md(m.mem.end)}까지`;let warn=st.state==='soon';
@@ -6677,6 +6678,31 @@ function openRules(){sheet(`<h2>이용수칙</h2><div class="terms" style="max-h
 /* ================= 정지(연기) ================= */
 const HOLD_RS=['부상·질병','출장·여행','개인 사정','기타'];
 const EXT_RS=['휴관 보상','부상 보상','이벤트·서비스','기타'];
+/* ---- 양도: 남은 기간을 다른 회원에게 넘김 ----
+   양도하는 날(from)부터 종료일까지 남은 일수를 받는 회원 종료일 뒤에 붙임(받는 회원이 만료·미등록이면 from부터 시작) */
+function xferCalc(a,b,from){const am=a.mem||{};const days=Math.max(0,dDiff(am.end,from)+1);const bm=b&&b.mem||{};const bAct=bm.end&&bm.end>=from&&!(bm.refund);
+  const start=bAct?dAdd(bm.end,1):from;return{days,start,end:days?dAdd(start,days-1):start,aEnd:dAdd(from,-1),bAct}}
+async function doTransfer(a,b,from,memo){const c=xferCalc(a,b,from);if(c.days<1){toast('남은 기간이 없어요');return false}const T=TODAY();const id='x'+Date.now().toString(36);
+  const am=a.mem;const La=holdList(am).slice();La.push(clean({id,type:'xout',days:c.days,who:b.name,toId:b.id,from,memo,at:T,status:'done',before:am.end,after:c.aEnd}));am.holds=La;am.end=c.aEnd;am.transfer={to:b.id,name:b.name,days:c.days,d:T};
+  if(!b.mem||!c.bAct){const keep=b.mem?Object.assign({},b.mem):null;if(keep&&keep.end)b.memHist=funArr(b.memHist).concat([keep]);b.mem={start:c.start,end:c.end,months:Math.max(1,Math.round(c.days/30)),item:'양수 ('+a.name+'님께 받음)',weekly:am.weekly||0,days:am.days||[],setAt:T,how:'xfer',holds:[]}}
+  const bm=b.mem;const Lb=holdList(bm).slice();Lb.push(clean({id,type:'xin',days:c.days,who:a.name,fromId:a.id,start:c.start,end:c.end,memo,at:T,status:'done',before:c.bAct?bm.end:'',after:c.end}));bm.holds=Lb;
+  if(c.bAct){bm.segs=(Array.isArray(bm.segs)&&bm.segs.length?bm.segs:[{start:bm.start,end:bm.end,months:bm.months||0,at:bm.setAt||T}]).concat([{start:c.start,end:c.end,months:0,item:'양수',at:T}]);bm.end=c.end}
+  await DB.savePriv(a);await DB.savePriv(b);return{c}}
+function openTransfer(a){if(!a.mem||!a.mem.end){toast('등록 기간이 없어요');return}const T=TODAY();let pick=null;
+  sheet(`<h2>🔁 ${esc(a.name)} 님 회원권 양도</h2><div class="memsum">지금 기간 ${md(a.mem.start)} ~ <b>${md(a.mem.end)}</b></div>
+    <div class="field"><label for="xfD">양도하는 날 <span class="small">(이날부터 남은 기간을 넘겨요)</span></label><input id="xfD" type="date" value="${T}" max="${a.mem.end}"></div>
+    <div class="field"><label for="xfQ">받는 회원 (이름·번호 검색)</label><input id="xfQ" placeholder="예: 홍길동 또는 1234"></div><div id="xfL" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto"></div>
+    <div id="xfP"></div><div class="field"><label for="xfM">메모 (선택)</label><input id="xfM" maxlength="80" placeholder="예: 환불 대신 지인에게 양도"></div>
+    <button class="btn red" id="xfGo" disabled>양도하기</button><button class="btn ghost" data-close>취소</button>`,async(el,close)=>{
+    const all=(await DB.all()).filter(m=>m.id!==a.id&&!m.demo);
+    const pv=()=>{const P=el.querySelector('#xfP');const from=el.querySelector('#xfD').value||T;if(!pick){P.innerHTML='';el.querySelector('#xfGo').disabled=true;return}const c=xferCalc(a,pick,from);
+      P.innerHTML=`<div class="memsum" style="display:flex;flex-direction:column;gap:4px"><div><b>${esc(a.name)}</b>: 종료일 ${md(a.mem.end)} → <b>${md(c.aEnd)}</b> (남은 ${c.days}일 넘김)</div><div><b>${esc(pick.name)}</b>: ${c.bAct?`지금 기간 끝(${md(pick.mem.end)}) 다음 날부터 이어서 `:''}<b>${md(c.start)} ~ ${md(c.end)}</b> (${c.days}일)</div></div>`;el.querySelector('#xfGo').disabled=c.days<1};
+    const list=()=>{const q=el.querySelector('#xfQ').value.trim();const L=q?all.filter(m=>(m.name||'').includes(q)||String(m.id).includes(q)||String(m.phone||'').replace(/\D/g,'').endsWith(q)).slice(0,12):[];
+      el.querySelector('#xfL').innerHTML=L.map(m=>`<button type="button" class="btn sm ghost" style="text-align:left${pick&&pick.id===m.id?';border-color:var(--red)':''}" data-xf="${esc(m.id)}"><b>${esc(m.name)}</b> <span class="small num">${esc(m.id)}</span> · ${m.mem&&m.mem.end?'~'+md(m.mem.end):'기간 없음'}</button>`).join('');
+      el.querySelectorAll('[data-xf]').forEach(b=>b.onclick=()=>{pick=all.find(m=>m.id===b.dataset.xf);list();pv()})};
+    el.querySelector('#xfQ').oninput=list;el.querySelector('#xfD').onchange=pv;
+    el.querySelector('#xfGo').onclick=async()=>{if(!pick)return;const from=el.querySelector('#xfD').value||T;const c=xferCalc(a,pick,from);if(!confirm(`${a.name} 님의 남은 ${c.days}일을 ${pick.name} 님께 양도할까요?\n${pick.name}: ${c.start} ~ ${c.end}`))return;
+      const r=await doTransfer(a,pick,from,el.querySelector('#xfM').value.trim());if(r){toast(`양도 완료 · ${pick.name} 님 ${md(r.c.start)}~${md(r.c.end)}`,3500);close();try{renderAdmRows();renderDue()}catch(e){}}}})}
 function holdList(mem){if(!mem)return[];if(Array.isArray(mem.holds))return mem.holds.filter(Boolean);return mem.hold?[Object.assign({id:'h0',type:'hold',status:'done'},mem.hold)]:[]}
 const holdsDone=mem=>holdList(mem).filter(h=>(h.type||'hold')==='hold'&&h.status!=='cancelled');
 function holdPolicy(mem){if(!mem||!mem.end)return null;const a=mem.holdAllow;
@@ -6693,7 +6719,7 @@ function syncHold(mem){const t=TODAY();const L=holdsDone(mem).sort((a,b)=>a.star
 function holdLine(mem){const p=holdPolicy(mem);const u=holdUsed(mem);const L=holdsDone(mem);const last=L.length?` · 최근 ${md(L[L.length-1].start)}~${md(L[L.length-1].end)}`:'';
   if(!p)return u.n?`정지 ${u.n}회 사용${last}`:'정지(연기) 불가 (3개월 이상 등록 시 가능)';
   return `정지 규정 ${p.label} · ${u.n}/${p.n}회 사용${u.days?` (${u.days}일)`:''}${last}`}
-const ADJ_T={hold:'정지',extend:'연장',set:'종료일 수정'};
+const ADJ_T={hold:'정지',extend:'연장',set:'종료일 수정',xout:'양도함',xin:'양수받음'};
 /* 관장: 정지·연장·종료일 수정 (기록이 남고 취소·조기 복귀 가능) */
 function openAdjSheet(m,pre={},onDone){const mem=m.mem;if(!mem||!mem.end){toast('기간 회원권이 있어야 조정할 수 있어요');return}
   const rq=pre.req||null;let tab=pre.tab||'hold';const T=TODAY();
@@ -6762,7 +6788,7 @@ function openAdjSheet(m,pre={},onDone){const mem=m.mem;if(!mem||!mem.end){toast(
     // 기록
     const hist=holdList(mem).slice().reverse();const hb=el.querySelector('#adHist');
     hb.innerHTML=hist.length?'<div class="label">기간 조정 기록</div>'+hist.map(x=>{const ty=x.type||'hold';const can=x.status!=='cancelled'&&ty!=='set';const act=ty==='hold'&&x.start<=T&&x.end>=T;
-      return `<div class="qrow" style="${x.status==='cancelled'?'opacity:.5':''}"><div class="grow small"><b>${ADJ_T[ty]}</b> ${ty==='hold'?`${md(x.start)}~${md(x.end)} · ${x.days}일`:ty==='extend'?`+${x.days}일`:`${md(x.before)} → ${md(x.after)}`} · ${esc(x.reason||'')}${x.memo?' · '+esc(x.memo):''}${x.exc?' · <span style="color:var(--red)">예외</span>':''}${x.req?' · 회원 신청':''}<br><span class="num">${x.at?md(x.at)+' 처리':''}</span>${x.status==='cancelled'?' · 취소됨':''}${x.early?' · '+md(x.early)+' 조기 복귀':''}</div>${can?`<button class="btn sm ghost" data-ac="${esc(x.id)}">${act?'조기 복귀':'취소'}</button>`:''}</div>`}).join(''):'';
+      return `<div class="qrow" style="${x.status==='cancelled'?'opacity:.5':''}"><div class="grow small"><b>${ADJ_T[ty]}</b> ${ty==='hold'?`${md(x.start)}~${md(x.end)} · ${x.days}일`:ty==='extend'?`+${x.days}일`:ty==='xout'?`${esc(x.who||'')}님께 ${x.days}일 · 종료일 ${md(x.before)} → ${md(x.after)}`:ty==='xin'?`${esc(x.who||'')}님께 ${x.days}일 받음 · ${md(x.start)}~${md(x.end)}`:`${md(x.before)} → ${md(x.after)}`} · ${esc(x.reason||'')}${x.memo?' · '+esc(x.memo):''}${x.exc?' · <span style="color:var(--red)">예외</span>':''}${x.req?' · 회원 신청':''}<br><span class="num">${x.at?md(x.at)+' 처리':''}</span>${x.status==='cancelled'?' · 취소됨':''}${x.early?' · '+md(x.early)+' 조기 복귀':''}</div>${can?`<button class="btn sm ghost" data-ac="${esc(x.id)}">${act?'조기 복귀':'취소'}</button>`:''}</div>`}).join(''):'';
     hb.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더';return}
       const L=holdList(mem).slice();const x=L.find(y=>y.id===b.dataset.ac);if(!x)return;const ty=x.type||'hold';
       if(ty==='hold'&&x.start<=T&&x.end>=T){const unused=dDiff(x.end,T)+1;x.days-=unused;x.end=dAdd(T,-1);x.early=T;if(x.days<=0)x.status='cancelled';mem.end=dAdd(mem.end,-unused);mem.holds=L;close();await save(m,`오늘부터 다시 출석 · 남은 ${unused}일을 돌려받아 종료일 ${md(mem.end)}`);openSendSheet(m,'hold',null,`[탕정 엔엔엔복싱] ${toGuard(m,'hold')?(m.gName||'보호자')+'님, '+m.name+' 회원의':m.name+'님,'} 정지가 일찍 끝나 ${mdw(T)}부터 다시 출석할 수 있어요.\n▶ 변경된 종료일: ${mdw(mem.end)}\n다시 만나서 반가워요!`)}
@@ -7104,7 +7130,7 @@ function dueItems(all){
     if(recent(m.approvedAt)&&!wasSent(m,'welcome'))out.push({m,kind:'welcome'});
     if(mem&&mem.setAt&&!mem.refund&&recent(mem.paidAt)&&!wasSent(m,'pay'))out.push({m,kind:'pay'});
     if(mem&&mem.hold&&!wasSent(m,'hold'))out.push({m,kind:'hold'});
-    const payIn=!!m.payPend||!!(mem&&mem.refund);
+    const payIn=!!m.payPend||!!(mem&&(mem.refund||mem.transfer));
     if(mem&&mem.end&&st.state!=='hold'&&!payIn){const L=st.left;if(((L===7&&rc.d7)||(L===3&&rc.d3)||(L===2&&rc.d2)||(L===1&&rc.d1)||(L===0&&rc.d0))&&!wasSent(m,'exp'))out.push({m,kind:'exp',tag:L?`D-${L}`:'오늘 종료'});
       const u=(m.unpaid||[]).slice(-1)[0];const unpaidNow=st.state==='expired'&&u&&dDiff(TODAY(),u.d)<=7&&!wasSent(m,'unpaid');
       if(unpaidNow)out.push({m,kind:'unpaid',tag:'만료 후 출석'});
@@ -7118,7 +7144,7 @@ async function renderDue(){
   const all=(await DB.all()).filter(m=>!m.demo);const list=dueItems(all);
   $('#dueCnt').textContent=list.length?`${list.length}건`:'';
   $('#dueBanner').hidden=!list.length;const nUp=list.filter(x=>x.kind==='unpaid').length;$('#dueBanner').style.background=nUp?'#5A1E22':'';$('#dueBanner').style.color=nUp?'#FFD9D9':'';if(list.length)$('#dueBanner').innerHTML=`<b${nUp?' style="color:#fff"':''}>${nUp?`만료 후 출석 ${nUp}명 · `:''}오늘 보낼 안내 ${list.length}건</b><span>아래 '보낼 안내'에서 버튼 한 번으로 보내세요</span>`;
-  {const ue=$('#urgentExp');if(ue){const U=all.filter(m=>{if(!m.phone||!m.mem||!m.mem.end||m.mem.refund)return false;const st=memStatus(m);return st.state!=='hold'&&(st.left===1||st.left===0)}).map(m=>({m,L:memStatus(m).left,sent:wasSent(m,'exp')})).sort((p,q)=>p.L-q.L||(p.sent-q.sent));
+  {const ue=$('#urgentExp');if(ue){const U=all.filter(m=>{if(!m.phone||!m.mem||!m.mem.end||m.mem.refund||m.mem.transfer)return false;const st=memStatus(m);return st.state!=='hold'&&(st.left===1||st.left===0)}).map(m=>({m,L:memStatus(m).left,sent:wasSent(m,'exp')})).sort((p,q)=>p.L-q.L||(p.sent-q.sent));
     ue.hidden=!U.length;
     if(U.length){const left=U.filter(u=>!u.sent).length;
       ue.innerHTML=`<div class="row" style="align-items:center"><h3 style="font-size:20px;color:#B0242A" class="grow">🔔 오늘 꼭 보낼 만료 안내</h3><b class="num" style="color:#B0242A">${left?`남은 ${left}명`:'다 보냈어요 ✓'}</b></div><div class="small">만료 하루 전(D-1)·만료일 회원이에요. 문자를 누르면 문구가 채워진 대화창이 열리고 보낸 기록이 남아요.</div>`+U.map((u,i)=>`<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #F3C9CB"><div class="grow"><b>${esc(u.m.name)}</b> <span class="pill" style="background:${u.L?'#E9A91F':'#D9343A'};color:#fff">${u.L?'D-1':'오늘 만료'}</span><div class="small num">${esc(msgPhone(u.m,'exp'))} · ${md(u.m.mem.end)} 종료</div></div>${u.sent?'<span class="small" style="font-weight:900;color:#2E7D32">보냄 ✓</span>':`<a class="btn sm red" style="text-decoration:none" href="${smsHref(u.m,msgText(u.m,'exp'),'exp')}" data-uesms="${i}">문자 보내기</a>`}</div>`).join('');
