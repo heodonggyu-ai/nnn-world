@@ -1,5 +1,89 @@
 {
  "rules": {
+  "run": {
+   "$t": {
+    ".validate": "$t.matches(/^[a-z0-9]{10}$/)",
+    "apin": {
+     ".read": false,
+     ".write": "auth != null && (!data.exists() || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()))",
+     ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6}$/)"
+    },
+    "admins": {
+     "$uid": {
+      ".read": "auth != null && auth.uid === $uid",
+      ".write": "auth != null && auth.uid === $uid && newData.val() === root.child('run').child($t).child('apin').val()"
+     }
+    },
+    "meta": {
+     ".read": "auth != null",
+     ".write": "auth != null && (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()) && newData.exists()",
+     ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('goal').isNumber() && newData.child('goal').val() >= 0 && newData.child('goal').val() <= 50 && newData.child('min').isNumber() && newData.child('min').val() >= 0 && newData.child('min').val() <= 50"
+    },
+    "pins": {
+     "$r": {
+      ".read": false,
+      ".write": "auth != null && ((!data.exists() && root.child('run').child($t).child('meta').exists()) || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()))",
+      ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6}$/)"
+     }
+    },
+    "dev": {
+     "$r": {
+      "$uid": {
+       ".read": "auth != null && auth.uid === $uid",
+       ".write": "auth != null && auth.uid === $uid && newData.val() === root.child('run').child($t).child('pins').child($r).val()"
+      }
+     }
+    },
+    "members": {
+     ".read": "auth != null",
+     "$r": {
+      ".write": "auth != null && ((root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val()) || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val())) && newData.exists()",
+      ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 10 && newData.child('goal').isNumber() && newData.child('goal').val() >= 0 && newData.child('goal').val() <= 50"
+     }
+    },
+    "runs": {
+     ".read": "auth != null",
+     "$d": {
+      ".validate": "$d.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+      "$r": {
+       ".write": "auth != null && ((root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val()) || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()))",
+       "$i": {
+        ".validate": "newData.child('m').isNumber() && newData.child('m').val() >= 1 && newData.child('m').val() <= 100000 && newData.child('s').isNumber() && newData.child('s').val() >= 1 && newData.child('s').val() <= 86400 && newData.child('at').isNumber()"
+       }
+      }
+     }
+    },
+    "days": {
+     ".read": "auth != null",
+     "$d": {
+      ".validate": "$d.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+      "$r": {
+       ".write": "auth != null && ((root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val()) || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()))",
+       ".validate": "newData.child('s').val() === 'rest'"
+      }
+     }
+    },
+    "cheers": {
+     ".read": "auth != null",
+     "$d": {
+      ".validate": "$d.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+      "$to": {
+       "$r": {
+        ".write": "auth != null && (root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val())",
+        ".validate": "newData.val() === 1"
+       }
+      }
+     }
+    },
+    "live": {
+     ".read": "auth != null",
+     "$r": {
+      ".write": "auth != null && (root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val())",
+      ".validate": "newData.child('m').isNumber() && newData.child('m').val() >= 0 && newData.child('m').val() <= 100000 && newData.child('at').isNumber()"
+     }
+    }
+   }
+  },
   "pins": {
    "$k": {
     ".read": false,
