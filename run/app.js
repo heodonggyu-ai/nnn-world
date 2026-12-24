@@ -136,8 +136,8 @@ const Run={
   say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}},
   async awake(){try{if(document.visibilityState==='visible'&&this.st)this.wl=await navigator.wakeLock.request('screen')}catch(e){this.wl=null}},
   open(){const L=LS.get('live',null);this.T=new RunEngine.Tracker(L?.T);this.T.breakLine();this.base=L?.sec||0;this.at=L?.at||0;this.id=L?.id||'g'+rid(8);this.sig=null;this.told=this.T.splits.length;this.st=L?'pause':'ready';this.t0=0;
-    $('#run').innerHTML=`<div class="runv"><div class="sig"><span id="g1" role="status">위치 신호 찾는 중</span><span>${Store.demo?'모의 달리기 20배속':''}</span></div><div class="big"><div class="num" id="g2">0.00</div><span>킬로미터</span></div><div class="three"><div><span class="num" id="g3">0:00</span>시간</div><div><span class="num" id="g4">-</span>지금 페이스</div><div><span class="num" id="g5">-</span>평균 페이스</div></div><div id="g6" style="display:grid;gap:10px"></div></div>`;
-    document.body.style.overflow='hidden';this.btns();this.gps();this.awake();clearInterval(this.iv);this.iv=setInterval(()=>this.tick(),500);this.tick()},
+    $('#run').innerHTML=`<div class="runv"><div class="sig"><span id="g1" role="status">위치 신호 찾는 중</span>${Store.demo?'<button class="link" id="fast" aria-pressed="false">빨리 감기</button>':''}</div><div class="big"><div class="num" id="g2">0.00</div><span>킬로미터</span></div><div class="three"><div><span class="num" id="g3">0:00</span>시간</div><div><span class="num" id="g4">-</span>지금 페이스</div><div><span class="num" id="g5">-</span>평균 페이스</div></div><div id="g6" style="display:grid;gap:10px"></div></div>`;
+    document.body.style.overflow='hidden';this.btns();this.gps();this.awake();clearInterval(this.iv);this.iv=setInterval(()=>this.tick(),200);this.tick()},
   btns(){const b=$('#g6');if(!b)return;b.innerHTML=this.st==='ready'?'<button class="btn main" id="b1">출발하기</button><button class="btn" id="b0">나가기</button>':this.st==='run'?'<div class="row"><button class="btn" id="b2">잠깐 멈추기</button><button class="btn main" id="b3">주머니 잠금</button></div>':'<div class="row"><button class="btn main" id="b1">다시 달리기</button><button class="btn hold" id="b4">길게 눌러 끝내기</button></div>';
     const on=(i,f)=>{const x=$('#'+i);if(x)x.onclick=f};on('b1',()=>this.go());on('b0',()=>this.close());on('b2',()=>this.pause());on('b3',()=>this.lock());const h=$('#b4');if(h)this.hold(h,()=>this.finish())},
   hold(el,f){let t;const off=()=>{clearTimeout(t);el.classList.remove('on')};el.onpointerdown=()=>{el.classList.add('on');t=setTimeout(()=>{off();f()},1200)};el.onpointerup=el.onpointerleave=el.onpointercancel=off;el.oncontextmenu=e=>e.preventDefault();el.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)f()}},
@@ -147,13 +147,16 @@ const Run={
     if(!navigator.geolocation){this.bad='이 폰에서는 위치를 쓸 수 없어요';return}
     this.watch=navigator.geolocation.watchPosition(p=>{this.bad='';this.fix({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:p.timestamp>1e12?p.timestamp:Date.now()})},
       e=>{this.bad=e.code===1?'위치 사용을 허용해 주세요':'위치 신호가 약해요'},{enableHighAccuracy:true,maximumAge:0,timeout:20000})},
-  demo(){let a=0,t=Date.now();const la=36.8,c=Math.cos(la*Math.PI/180);clearInterval(this.dv);this.dv=setInterval(()=>{for(let i=0;i<10;i++){t+=1000;if(this.st==='run'){a+=3.05;this.from-=950}const q=a/420,r=300*(1+.35*Math.sin(2*q)+.15*Math.cos(3*q));this.fix({lat:la+r*Math.sin(q)/111195,lng:127+1.4*r*Math.cos(q)/111195/c,acc:5,t})}},500)},
+  /* 체험판: 실제 시간대로 모의 위치를 보냄. '빨리 감기'를 켰을 때만 20배 */
+  demo(){let a=0,t=Date.now(),prev=t,left=0,x=1;const la=36.8,c=Math.cos(la*Math.PI/180),f=$('#fast');f.onclick=()=>{x=x===1?20:1;f.textContent=x===1?'빨리 감기':'20배속 · 끄기';f.setAttribute('aria-pressed',x>1)};
+    clearInterval(this.dv);this.dv=setInterval(()=>{const now=Date.now(),d=now-prev;prev=now;if(this.st==='run')this.from-=d*(x-1);left+=d*x;
+      while(left>=1000){left-=1000;t+=1000;if(this.st==='run')a+=3.05;const q=a/420,r=300*(1+.35*Math.sin(2*q)+.15*Math.cos(3*q));this.fix({lat:la+r*Math.sin(q)/111195,lng:127+1.4*r*Math.cos(q)/111195/c,acc:5,t})}},250)},
   fix(p){this.sig={acc:p.acc,at:Date.now()};if(this.st!=='run')return;this.T.add(p,this.sec());
     if(this.T.splits.length>this.told){this.told=this.T.splits.length;const n=this.told,s=this.T.splits;this.say(`${n}킬로미터. 이번 구간 ${paceSay(s[n-1]-(s[n-2]||0))}. 평균 ${paceSay(s[n-1]/n)}`);try{navigator.vibrate?.(200)}catch(e){}}
-    if(Date.now()-(this.sv||0)>5000)this.save()},
+    },
   save(){this.sv=Date.now();const T=this.T;LS.set('live',{id:this.id,at:this.at,sec:this.sec(),T:{dist:T.dist,path:T.path,splits:T.splits,gaps:T.gaps,gapM:T.gapM,fastSec:T.fastSec}});
     if(this.st==='run'&&Date.now()-(this.lv||0)>45000){this.lv=Date.now();Store.live({at:Date.now(),m:Math.round(T.dist),s:Math.round(this.sec())})}},
-  tick(){if(!$('#g2'))return;const T=this.T,s=this.sec(),g=this.sig,old=!g||Date.now()-g.at>15000;$('#g2').textContent=km(T.dist,2);$('#g3').textContent=hms(s);$('#g4').textContent=this.st==='run'?pace(T.nowPace()):'-';$('#g5').textContent=pace(T.dist>100?s/T.dist*1000:0);
+  tick(){if(!$('#g2'))return;if(this.st==='run'&&Date.now()-(this.sv||0)>5000)this.save();const T=this.T,s=this.sec(),g=this.sig,old=!g||Date.now()-g.at>15000;$('#g2').textContent=km(T.dist,2);$('#g3').textContent=hms(s);$('#g4').textContent=this.st==='run'?pace(T.nowPace()):'-';$('#g5').textContent=pace(T.dist>100?s/T.dist*1000:0);
     $('#g1').textContent=this.bad||(old?'위치 신호 찾는 중':g.acc<=12?'위치 신호 좋음':g.acc<=35?'위치 신호 보통':'위치 신호 약함 · 하늘이 트인 곳으로 가 주세요');const k=$('#g7');if(k)k.textContent=km(T.dist,2)},
   lock(){$('.runv').insertAdjacentHTML('beforeend','<div class="lock"><div class="num" id="g7"></div><p>화면을 켜 둔 채 주머니에 넣으세요.<br>전원 버튼을 누르면 거리가 끊겨요.</p><button class="btn hold" id="b5">길게 눌러 잠금 풀기</button></div>');this.hold($('#b5'),()=>$('.lock')?.remove());this.tick()},
   finish(){const T=this.T,s=Math.round(this.sec()),m=Math.round(T.dist);this.stop();

@@ -57,7 +57,7 @@ form{display:grid;gap:16px}
 #toast div{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:8px 16px;min-height:48px;display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
 /* 달리는 화면: 햇빛 아래서도 보이게 검정·흰색·노랑 */
 .runv{position:fixed;inset:0;z-index:40;background:#101316;color:#fff;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
-.runv .sig{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#D5DADD}
+.runv .sig .link{color:var(--lane);margin:-10px 0}.runv .sig{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#D5DADD}
 .runv .big{flex:1;display:grid;place-content:center;text-align:center;min-height:0}
 .runv .big .num{font-size:min(44vw,30vh,210px);line-height:.86;color:var(--lane)}
 .runv .big span{font-size:18px;color:#D5DADD}
