@@ -267,3 +267,10 @@ html:has(body.s5){background:#fff}
 .feed.is-empty{columns:auto;display:block}
 .q-off{display:none!important}
 .st-q .fd-s{min-width:0}
+
+/* 인터넷에서 찾은 사진 */
+.live{margin-top:8px}
+.lv-h{margin:6px 0 10px}.lv-h b{display:block;font-size:17px;letter-spacing:-.02em}.lv-h small{display:block;margin-top:2px;font-size:13px;color:var(--sub)}
+.lv-feed .it-ph img{width:100%;height:auto;display:block}
+.lv-by{display:block;margin-top:4px;font-size:12px;color:var(--sub)}.lv-by a{color:inherit}
+.lv-go{margin:6px 0 4px}

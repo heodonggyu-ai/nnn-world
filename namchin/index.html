@@ -171,6 +171,32 @@ const RXF=[];(function(){const PC=window.PhotoCore;if(!PC||!PC.addRef)return;REF
 const XTRA=[['st_golden_backlight','sunset','trip',1],['st_walk_back_couple','couple','couple',0],['st_couple_long_shadow','couple','couple',1],['st_tiny_explorer','travel','trip',0],['st_cafe_hand','cafe','date',0],['st_plane_window','travel','trip',0],['st_puddle_reflect','rain','season',2],['st_snow_footprints','snow','season',0]];
 /* 검색어 묶음: 이 말로 찾아도 그 장소 사진이 나와요 */
 const KW={xmas:'크리스마스 트리 성탄절 산타 연말 전구 조명 일루미네이션 캐롤 선물 겨울 마켓 이브 장식 christmas',snow:'눈 겨울 설경 눈사람 함박눈',cafe:'카페 커피 디저트 창가 실내',ootd:'전신 옷 코디 룩 패션 다리',travel:'여행 풍경 바다 산 기념',walk:'산책 길 거리 골목 데이트',sunset:'노을 석양 해질녘 골든아워 역광',beach:'바다 해변 모래 파도 여름',flower:'꽃 벚꽃 봄 꽃밭 튤립',food:'음식 맛집 식당 밥 디저트',night:'야경 밤 불빛 조명 네온',rain:'비 우산 장마',palace:'궁 한복 고궁 경복궁 한옥',picnic:'피크닉 공원 잔디 돗자리',museum:'전시 미술관 박물관 갤러리',fun:'놀이공원 테마파크 놀이기구 회전목마',couple:'커플 둘이 셀카 연인 남친 여친'};
+/* 인터넷 사진 검색 (언스플래시): 중계 서버 주소를 넣으면 켜져요. 비어 있으면 숨김 */
+const LIVE_URL='';
+const KO_EN={'크리스마스':'christmas','트리':'tree','성탄':'christmas','산타':'santa','눈':'snow','겨울':'winter','야경':'night city lights','카페':'cafe','노을':'sunset','바다':'beach','해변':'beach','꽃':'flowers','벚꽃':'cherry blossom','한복':'hanbok','궁':'palace korea','커플':'couple','전신':'full body','셀카':'selfie','비':'rain umbrella','공원':'park','놀이공원':'amusement park','스키장':'ski','캠핑':'camping','여행':'travel','거리':'street','골목':'alley','계단':'stairs','창가':'window','산':'mountain','숲':'forest','호수':'lake','도서관':'library','서점':'bookstore','전시':'museum','미술관':'art gallery','결혼':'wedding','웨딩':'wedding','생일':'birthday','케이크':'cake','불꽃놀이':'fireworks','조명':'lights','전구':'string lights','마켓':'market','가을':'autumn','단풍':'autumn leaves','봄':'spring','여름':'summer','수영장':'pool','기차':'train','공항':'airport','강아지':'dog','고양이':'cat'};
+const toEn=q=>q.trim().split(/\s+/).map(x=>KO_EN[x]||x).join(' ');
+let live={q:'',st:'',list:[],page:1};
+function liveKey(q){return 'ddong:live:'+norm(q)}
+async function liveSearch(q,more){if(!LIVE_URL)return;q=q.trim();if(!q)return;
+  if(!more){const c=(()=>{try{return JSON.parse(sessionStorage.getItem(liveKey(q))||'null')}catch(e){return null}})();if(c){live={q,st:'ok',list:c,page:1};paintLive();return}live={q,st:'load',list:[],page:1}}else{live.page++;live.st='load'}
+  paintLive();
+  try{const r=await fetch(LIVE_URL+'/search?'+new URLSearchParams({q:toEn(q)+' woman portrait',page:live.page}));const d=await r.json();if(live.q!==q)return;
+    if(!r.ok){live.st=d.error==='limit'?'limit':'fail';paintLive();return}
+    live.list=live.list.concat(d.results||[]);live.st='ok';live.more=(d.total||0)>live.list.length;try{sessionStorage.setItem(liveKey(q),JSON.stringify(live.list))}catch(e){}paintLive()}
+  catch(e){if(live.q===q){live.st='fail';paintLive()}}}
+function paintLive(){const el=document.getElementById('liveRes');if(!el)return;const on=LIVE_URL&&fq.trim();el.classList.toggle('hidden',!on);if(!on)return;
+  if(live.q!==fq.trim()){el.innerHTML=`<button class="btn wide lv-go" data-live="1">${A.I('search')}‘${fq.trim().replace(/[<>&"]/g,'')}’ 사진 인터넷에서 더 찾기</button>`;return}
+  const hd=`<div class="lv-h"><b>인터넷에서 찾은 사진</b><small>누르면 사진 속 포즈 윤곽선을 뽑아 그대로 따라 찍어요</small></div>`;
+  if(live.st==='load'&&!live.list.length){el.innerHTML=hd+'<p class="empty">사진을 찾는 중이에요…</p>';return}
+  if(live.st==='limit'){el.innerHTML=hd+'<p class="empty">지금은 검색이 많아 잠깐 쉬어요. 조금 뒤에 다시 찾아 주세요.</p>';return}
+  if(live.st==='fail'&&!live.list.length){el.innerHTML=hd+'<p class="empty">인터넷 연결을 확인하고 다시 찾아 주세요.</p>';return}
+  if(!live.list.length){el.innerHTML=hd+'<p class="empty">찾은 사진이 없어요. 다른 말로 찾아보세요.</p>';return}
+  el.innerHTML=hd+`<div class="feed lv-feed">${live.list.map((p,i)=>`<div class="it" data-lv="${i}"><div class="it-ph" style="background:${p.color||'#ddd'}"><img src="${p.thumb}" alt="${(p.alt||'').replace(/"/g,'')}" loading="lazy" style="aspect-ratio:${p.w}/${p.h}"><span class="ff">${A.I('camera')}</span></div><small class="lv-by">사진: <a href="${p.byUrl}?utm_source=ojaljjik&utm_medium=referral" target="_blank" rel="noopener">${p.by}</a> / <a href="https://unsplash.com/?utm_source=ojaljjik&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></small></div>`).join('')}</div>`+(live.more?`<button class="btn wide" data-livemore="1">${live.st==='load'?'찾는 중…':'사진 더 보기'}</button>`:'')}
+async function shootLive(p){const MG=window.MyGuide;if(!MG){A.toast('이 기기에서는 아직 쓸 수 없어요');return}
+  A.toast('사진 속 포즈 윤곽선을 뽑는 중…');try{fetch(LIVE_URL+'/dl?'+new URLSearchParams({u:p.dl})).catch(()=>{});
+    const b=await (await fetch(p.full)).blob();const r=await MG.add([b]);if(!r.length){A.toast('사진을 불러오지 못했어요. 다시 해 주세요');return}
+    A.toast(r[0].poly?'윤곽선에 맞춰 찍어 보세요':'사람을 못 찾아 사진만 겹쳐 보여요');setTimeout(()=>A.openCam({ids:window.MyGuide.ids(),first:r[0].id,title:'인터넷 사진 따라 찍기',tab:'my'}),300)}
+  catch(e){A.toast('사진을 불러오지 못했어요. 인터넷 연결을 확인해 주세요')}}
 const SUG=['크리스마스 트리','눈','야경','카페','노을','전신 OOTD','커플'];
 const norm=t=>(t||'').toLowerCase().replace(/\s+/g,'');
 function hit(f,q){const s=SC.find(x=>x.id===f.sc)||{},hay=norm(f.t+s.name+(s.sub||'')+(KW[f.sc]||''));return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(norm(w)))}
@@ -195,8 +221,9 @@ function paintFeed(){const el=document.getElementById('feed');if(!el)return;cons
   el.innerHTML=L.length?L.map(feedCard).join(''):`<div class="fq-none"><b>‘${q.replace(/[<>&"]/g,'')}’ 예시 사진은 아직 없어요</b><p>이런 말로 찾아보거나, 카메라가 장면을 보고 골라 주게 해 보세요</p><div class="fq-sug">${SUG.map(t=>`<button data-sug="${t}">${t}</button>`).join('')}</div><button class="btn pri wide" data-goauto="1">${A.I('spark')}카메라 자동 추천으로 찍기</button></div>`;
   el.querySelectorAll('img[data-fb]').forEach(im=>im.onerror=()=>{im.onerror=null;im.src=A.thumbURL(im.dataset.fb,1)});
   document.getElementById('fch').innerHTML=FCH.map(([k,n])=>`<button class="${fcat===k?'on':''}" data-c="${k}">${n}</button>`).join('');
+  paintLive();
   const pb=document.getElementById('pickBar');if(pb){pb.classList.toggle('hidden',!pick);pb.querySelector('b').textContent=`${picked.size}장 골랐어요`}}
-function setQ(t){fq=t;fcat='all';const i=document.getElementById('fq');if(i)i.value=t;paintFeed();window.scrollTo({top:0,behavior:'smooth'})}
+function setQ(t){fq=t;fcat='all';const i=document.getElementById('fq');if(i)i.value=t;paintFeed();liveSearch(t);window.scrollTo({top:0,behavior:'smooth'})}
 function goShoot(f,extra){const s=SC.find(x=>x.id===f.sc);A.openCam(Object.assign({ids:[f.id,...s.g.filter(i=>i!==f.id)],first:f.id,title:f.t,ments:s.m,tips:s.t,tab:'p_'+s.id},extra||{}))}
 
 /* ---------- F. 데이트 샷리스트 ---------- */
@@ -246,6 +273,7 @@ window.APP_CONFIG={
    <div id="myg" class="mygw"></div>
    <button class="fd-plan hidden" id="fdPlan"></button>
    <div class="feed" id="feed"></div>
+   <div class="live hidden" id="liveRes"></div>
    <div class="pickbar hidden" id="pickBar"><b></b><button class="btn pri" id="pkSend">${I('heart')}이 사진들 찍어달라고 보내기</button></div>
    <p class="foot">사진: Unsplash 작가들의 사진이에요. 설명 그림은 앱에서 직접 그렸어요.</p>`,
   views:{plan:I=>`<div id="plan"></div>`,
@@ -267,7 +295,8 @@ window.APP_CONFIG={
   homeInit(api){A=api;buildFeed();const q=new URLSearchParams(location.search);pick=q.get('pick')==='1';if(pick)document.body.classList.add('picking');
     paintFeed();
     document.getElementById('fch').onclick=e=>{const b=e.target.closest('[data-c]');if(b){fcat=b.dataset.c;paintFeed()}};
-    document.getElementById('fq').oninput=e=>{fq=e.target.value;paintFeed()};document.getElementById('fq').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+    document.getElementById('fq').oninput=e=>{fq=e.target.value;paintFeed()};document.getElementById('fq').onkeydown=e=>{if(e.key==='Enter'){e.target.blur();if(fq.trim())liveSearch(fq)}};
+    document.getElementById('liveRes').onclick=e=>{if(e.target.closest('a'))return;if(e.target.closest('[data-live]')){liveSearch(fq);return}if(e.target.closest('[data-livemore]')){if(live.st!=='load')liveSearch(live.q,true);return}const it=e.target.closest('[data-lv]');if(it)shootLive(live.list[+it.dataset.lv])};
     document.getElementById('feed').onclick=e=>{const sg=e.target.closest('[data-sug]');if(sg){setQ(sg.dataset.sug);return}if(e.target.closest('[data-goauto]')){openAuto();return}const it=e.target.closest('[data-f]');if(!it)return;const f=FEED.find(x=>x.k===it.dataset.f);
       if(pick){picked.has(f.k)?picked.delete(f.k):picked.add(f.k);paintFeed();return}
       if(e.target.closest('[data-add]')){if(planHas(f.id)){A.toast('이미 샷리스트에 있어요');return}addShot(f.id);paintFeed();paintPlan();paintFdPlan();A.toast('샷리스트에 담았어요');return}
