@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>예시 사진 점검</title>
+<body style="font:16px system-ui;padding:16px"><h1>예시 사진 점검</h1><p id="s">확인하는 중…</p><ol id="bad"></ol>
+<script>
+(async()=>{const app=new URLSearchParams(location.search).get('app')||'namchin';
+const t=await (await fetch('../'+app+'/index.html?'+Date.now())).text();
+const ids=[...new Set(t.match(/photo-\d{9,13}-[0-9a-f]{6,14}/g))];let ok=0,bad=[],done=0;
+const s=document.getElementById('s');
+await Promise.all(ids.map(id=>new Promise(r=>{const im=new Image();im.onload=()=>{ok++;r()};im.onerror=()=>{bad.push(id);r()};im.src=`https://images.unsplash.com/${id}?w=120&q=40&auto=format`})).map(p=>p.then(()=>{done++;s.textContent=`확인 중 ${done}/${ids.length}`})));
+s.textContent=`전체 ${ids.length}장 · 정상 ${ok}장 · 안 뜸 ${bad.length}장`;document.getElementById('bad').innerHTML=bad.map(b=>'<li>'+b+'</li>').join('');document.title='점검 끝'})();
+</script></body></html>
