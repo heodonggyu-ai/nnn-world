@@ -6,7 +6,7 @@ const paceSay=p=>`${Math.floor(Math.round(p)/60)}분 ${Math.round(p)%60}초`;
 const WD='일월화수목금토',dtxt=k=>{const d=kdate(k);return`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`},clock=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const solo=()=>S.team==='solo',gym=()=>S.team==='gym',who=()=>Store.demo?null:LS.get('gym',null);
 /* 선수단으로 지정된 사람이 있으면 선수단/전체를 나눠 봄 */
-let scope='';const pros=()=>people().filter(p=>p.pro),byPro=()=>pros().length&&(scope?scope==='pro':S.admin||!!S.members[S.me]?.pro),crew=()=>byPro()?pros():people();
+let scope='';const pros=()=>people().filter(p=>p.pro),byPro=()=>pros().length&&(scope?scope==='pro':!!S.members[S.me]?.pro),crew=()=>byPro()?pros():people();
 const scopeSeg=()=>pros().length?`<div class="seg"><button data-go="scope:pro" aria-pressed="${!!byPro()}">선수단</button><button data-go="scope:all" aria-pressed="${!byPro()}">전체 회원</button></div>`:'';
 let tab='today',calM=0,rankBy='days',span='week',tt;
 function toast(t,undo){clearTimeout(tt);const b=$('#toast');b.innerHTML=`<div><span>${esc(t)}</span>${undo?'<button class="link">되돌리기</button>':''}</div>`;if(undo)$('button',b).onclick=()=>{undo();toast('되돌렸어요')};tt=setTimeout(()=>b.innerHTML='',undo?6000:2200)}
@@ -14,7 +14,7 @@ function toast(t,undo){clearTimeout(tt);const b=$('#toast');b.innerHTML=`<div><s
 /* ---------- 계산 ---------- */
 const goalOf=r=>(S.members[r]?.goal||S.meta?.goal||5)*1000,minM=()=>(S.meta?.min||3)*1000;
 const runsOf=(r,d)=>Object.entries(S.runs[d]?.[r]||{}).map(([id,x])=>({id,d,...x})).sort((a,b)=>a.at-b.at);
-const sum=(r,d)=>runsOf(r,d).filter(x=>!x.no).reduce((a,x)=>({m:a.m+x.m,s:a.s+x.s,at:x.at}),{m:0,s:0,at:0});
+const sum=(r,d,ok)=>runsOf(r,d).filter(x=>!x.no&&!(ok&&needChk(x))).reduce((a,x)=>({m:a.m+x.m,s:a.s+x.s,at:x.at}),{m:0,s:0,at:0});
 const did=(r,d)=>sum(r,d).m>=minM(),rest=(r,d)=>S.days[d]?.[r]?.s==='rest';
 const people=()=>Object.entries(S.members).filter(([,m])=>!m.off).map(([id,m])=>({id,...m}));
 const isLive=r=>{const l=S.live[r];return l&&Date.now()-l.at<18e4?l:null};
@@ -27,7 +27,7 @@ function stat(r,d=dkey()){const l=d===dkey()&&isLive(r),t=sum(r,d);
 /* 연속 기록: 휴식일은 끊지도 더하지도 않음 */
 function streak(r){let n=0,d=dkey();if(!did(r,d))d=addDay(d,-1);for(let i=0;i<120;i++,d=addDay(d,-1)){if(did(r,d))n++;else if(!rest(r,d))break}return n}
 function rangeDays(sp){const t=dkey(),o=[];let d=sp==='week'?addDay(t,-((kdate(t).getDay()+6)%7)):t.slice(0,8)+'01';for(;d<=t;d=addDay(d,1))o.push(d);return o}
-function total(r,ds){const o={m:0,s:0,n:0,rest:0,due:0};const born=dkey(new Date(S.members[r]?.at||0));for(const d of ds){const t=sum(r,d);o.m+=t.m;o.s+=t.s;const y=t.m>=minM();if(y)o.n++;else if(rest(r,d))o.rest++;if(d>=born&&(y||(!rest(r,d)&&d!==dkey())))o.due++}o.rate=o.due?Math.round(o.n/o.due*100):0;return o}
+function total(r,ds,ok){const o={m:0,s:0,n:0,rest:0,due:0};const born=dkey(new Date(S.members[r]?.at||0));for(const d of ds){const t=sum(r,d,ok);o.m+=t.m;o.s+=t.s;const y=t.m>=minM();if(y)o.n++;else if(rest(r,d))o.rest++;if(d>=born&&(y||(!rest(r,d)&&d!==dkey())))o.due++}o.rate=o.due?Math.round(o.n/o.due*100):0;return o}
 
 /* ---------- 화면 틀 ---------- */
 const IC={today:'<path d="M9 21 7 3M15 21l2-18M12 5v2M12 11v2M12 17v2"/>',mine:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',rank:'<path d="M4 21v-8h5v8M9 21V4h6v17M15 21v-11h5v11M2 21h20"/>',boss:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4.5a4 4 0 0 1 0 7M18 14.500c2.500 1 4 3.500 4 6.500"/>'};
@@ -58,14 +58,14 @@ mine(){const r=S.me,t=dkey(),b=kdate(t),f=new Date(b.getFullYear(),b.getMonth()+
   <div class="cal">${[...'월화수목금토일'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat((f.getDay()+6)%7)}${ds.map((d,i)=>{const s=sum(r,d);return`<button class="${s.m>=minM()?'y':rest(r,d)?'r':''} ${d===t?'t':''}" data-go="day:${d}" ${d>t?'disabled':''} aria-label="${dtxt(d)} ${s.m?km(s.m)+'킬로미터':rest(r,d)?'휴식':'기록 없음'}">${i+1}<small>${s.m?km(s.m):rest(r,d)?'휴식':'&nbsp;'}</small></button>`}).join('')}</div></section>
   <section class="card"><h2>주간 거리(km)</h2><div class="bars">${wk.map((w,i)=>`<div class="${i===7?'on':''}">${w.m?km(w.m,0):0}<i style="height:${w.m/mx*78}px"></i>${i===7?'이번주':w.mon.slice(5).replace('-','/').replace(/^0/,'')}</div>`).join('')}</div></section>
   <section class="card" style="gap:0"><h2>${mo+1}월 기록</h2>${list.length?`<button class="btn w" style="margin:12px 0" data-go="table:me">기록표로 보기</button>`+list.map(runRow).join(''):'<p class="sub" style="padding-top:12px">이 달에는 아직 기록이 없어요.</p>'}</section></main>`},
-rank(){const ds=rangeDays(span),L=crew().map(p=>({...total(p.id,ds),id:p.id,nm:p.n}));L.sort((a,b)=>rankBy==='days'?b.rate-a.rate||b.n-a.n||b.m-a.m:b.m-a.m);let no=0,pv=null;
-  return`<main class="page short"><header><h1>${span==='week'?'이번 주':'이번 달'} ${rankBy==='days'?'출석률':'거리'} 순위</h1><p class="sub">${rankBy==='days'?`하루 ${minM()/1000}km 이상 뛰면 출석이에요. 휴식일은 빼고 계산해요.`:'거리를 무리하게 늘리기보다 꾸준히 뛰어요.'}</p></header>
-  ${scopeSeg()}<div class="seg"><button data-go="by:days" aria-pressed="${rankBy==='days'}">출석률</button><button data-go="by:m" aria-pressed="${rankBy==='m'}">거리</button></div>
+rank(){const ds=rangeDays(span),L=crew().map(p=>({...total(p.id,ds,1),id:p.id,nm:p.n}));L.sort((a,b)=>rankBy==='days'?(gym()?0:b.rate-a.rate)||b.n-a.n||b.m-a.m:b.m-a.m);let no=0,pv=null;
+  return`<main class="page short"><header><h1>${span==='week'?'이번 주':'이번 달'} ${rankBy==='days'?(gym()?'뛴 날':'출석률'):'거리'} 순위</h1><p class="sub">${rankBy==='days'?`하루 ${minM()/1000}km 이상 뛰면 하루로 쳐요.${gym()?' 뛴 날이 같으면 거리가 긴 쪽이 앞이에요.':' 휴식일은 빼고 계산해요.'}`:'거리를 무리하게 늘리기보다 꾸준히 뛰어요.'}</p>${gym()?`${who().pz?`<p class="note" style="margin-top:12px"><b>매주 크레딧</b> ${esc(who().pz)}</p>`:''}<p class="sub" style="margin-top:8px">관장님 확인 전인 기록은 순위에서 빠져요.</p>`:''}</header>
+  ${scopeSeg()}<div class="seg"><button data-go="by:days" aria-pressed="${rankBy==='days'}">${gym()?'뛴 날':'출석률'}</button><button data-go="by:m" aria-pressed="${rankBy==='m'}">거리</button></div>
   <div class="seg"><button data-go="span:week" aria-pressed="${span==='week'}">이번 주</button><button data-go="span:month" aria-pressed="${span==='month'}">이번 달</button></div>
-  <section class="card" style="gap:0">${L.length?L.map((p,i)=>{const k=rankBy==='days'?p.rate+'/'+p.n:km(p.m);if(k!==pv){no=i+1;pv=k}return`<button class="li" data-go="who:${p.id}"><span class="num no">${no}</span><span class="g"><b>${esc(p.nm)}</b>${p.id===S.me?' <span class="badge">나</span>':''}<br><span class="sub">뛴 날 ${p.n}일${p.rest?` · 휴식 ${p.rest}일`:''}</span></span><span class="num">${rankBy==='days'?p.rate+'%':km(p.m)+'km'}</span></button>`}).join(''):'<p>아직 선수가 없어요.</p>'}</section></main>`},
+  <section class="card" style="gap:0">${L.length?L.map((p,i)=>{const k=rankBy==='days'?(gym()?p.n+'/'+km(p.m):p.rate+'/'+p.n):km(p.m);if(k!==pv){no=i+1;pv=k}return`<button class="li" data-go="who:${p.id}"><span class="num no">${no}</span><span class="g"><b>${esc(p.nm)}</b>${p.id===S.me?' <span class="badge">나</span>':''}<br><span class="sub">${gym()&&rankBy==='days'?km(p.m)+'km':`뛴 날 ${p.n}일`}${p.rest?` · 휴식 ${p.rest}일`:''}</span></span><span class="num">${rankBy==='days'?(gym()?p.n+'일':p.rate+'%'):km(p.m)+'km'}</span></button>`}).join(''):'<p>아직 선수가 없어요.</p>'}</section></main>`},
 boss(){const d=dkey(),P=people(),no=(pros().length?pros():P).filter(p=>['no','part'].includes(stat(p.id,d).k)),odd=[];for(const x of Object.keys(S.runs).sort().reverse().slice(0,14))for(const p of P)for(const r of runsOf(p.id,x))if(needChk(r))odd.push({p,r});const m=S.meta;
-  return`<main class="page short"><header><h1>선수단 관리</h1></header>
-  <section class="card"><h2>오늘 아직 안 뛴 선수 ${no.length}명</h2>${no.length?`<p style="font-size:18px;font-weight:600">${no.map(p=>esc(p.n)).join(', ')}</p><button class="btn" data-go="nudge">알림 문구 보내기</button>`:'<p>모두 확인됐어요.</p>'}</section>
+  return`<main class="page short"><header><h1>${gym()?'회원 기록 관리':'선수단 관리'}</h1></header>
+  <section class="card"><h2>오늘 아직 안 뛴 ${gym()&&!pros().length?'회원':'선수'} ${no.length}명</h2>${no.length?`<p style="font-size:18px;font-weight:600">${no.map(p=>esc(p.n)).join(', ')}</p><button class="btn" data-go="nudge">알림 문구 보내기</button>`:'<p>모두 확인됐어요.</p>'}</section>
   <section class="card" style="gap:0"><h2>확인할 기록 ${odd.length}건</h2><p class="sub">직접 입력했거나, 사진과 숫자가 다르거나, 너무 빠른 기록이에요.</p>${odd.slice(0,10).map(({p,r})=>`<div class="li"><span class="g"><b>${esc(p.n)}</b> ${dtxt(r.d)}<br><span class="sub">${km(r.m,2)}km · ${hms(r.s)} · ${whyChk(r)}</span></span>${r.src==='photo'?`<button class="btn" data-go="seen:${r.d}:${p.id}:${r.id}">사진</button>`:''}<button class="btn" data-go="chk:${r.d}:${p.id}:${r.id}">인정</button><button class="btn" data-go="no:${r.d}:${p.id}:${r.id}">제외</button></div>`).join('')}</section>
   <section class="card"><h2>기록표</h2><p>모든 선수 기록을 날짜·거리·시간·페이스 같은 형식으로 정리해요.</p><button class="btn" data-go="table:all">팀 기록표 보기</button></section>
   <section class="card"><h2>팀 기준</h2><form data-form="meta"><label>팀 이름<input name="name" maxlength="20" required value="${esc(m.name)}"></label><div class="row"><label style="flex:1">기본 목표(km)<input name="goal" inputmode="decimal" required value="${m.goal}"></label><label style="flex:1">출석 인정(km)<input name="min" inputmode="decimal" required value="${m.min}"></label></div><label>이 시각까지 끝내기<input name="until" type="time" required value="${m.until}"></label><button class="btn">기준 저장하기</button></form></section>
