@@ -63,6 +63,15 @@
       }
      }
     },
+    "shots": {
+     "$r": {
+      ".read": "auth != null && ((root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val()) || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()))",
+      ".write": "auth != null && ((root.child('run').child($t).child('pins').child($r).exists() && root.child('run').child($t).child('dev').child($r).child(auth.uid).val() === root.child('run').child($t).child('pins').child($r).val()) || (root.child('run').child($t).child('apin').exists() && root.child('run').child($t).child('admins').child(auth.uid).val() === root.child('run').child($t).child('apin').val()))",
+      "$i": {
+       ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length < 200000"
+      }
+     }
+    },
     "cheers": {
      ".read": "auth != null",
      "$d": {

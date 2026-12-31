@@ -5,6 +5,10 @@ const LS={get(k,d){try{const v=localStorage.getItem('nnnrun_'+k);return v==null?
 const pad=n=>String(n).padStart(2,'0'),dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const kdate=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},addDay=(k,n)=>{const d=kdate(k);d.setDate(d.getDate()+n);return dkey(d)};
 const rid=n=>{const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(n));return[...b].map(x=>a[x%a.length]).join('')};
+/* 인증 사진은 용량이 커서 폰 안 별도 보관함에 둠 */
+const Pics={db:null,open(){return this.db=this.db||new Promise((ok,no)=>{const r=indexedDB.open('nnnrun',1);r.onupgradeneeded=()=>r.result.createObjectStore('pic');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{this.db=null;throw e})},
+  async run(m,f){const d=await this.open();return new Promise((ok,no)=>{const q=f(d.transaction('pic',m).objectStore('pic'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})},
+  get(k){return this.run('readonly',s=>s.get(k)).catch(()=>null)},set(k,v){return this.run('readwrite',s=>s.put(v,k))}};
 const DEMO=!/github\.io$/.test(location.hostname)||/[?&]demo/.test(location.search);
 const S={team:'',me:'',admin:false,meta:null,members:{},runs:{},days:{},cheers:{},live:{},ready:false,err:'',on:()=>{}};
 const Store=DEMO?demoStore():fireStore();
@@ -21,14 +25,16 @@ function fireStore(){
   /* 못 올린 내용은 폰에 모아 뒀다가 연결되면 순서대로 올림 */
   let busy=false;
   const flush=async()=>{if(busy||!uid)return;busy=true;let bad=0;try{for(const it of LS.get('queue',[])){
-      try{await Promise.race([db.ref(it.p).set(it.v),new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),10000))])}
+      const v=it.img?await Pics.get(it.img):it.v;if(it.img&&!v){LS.set('queue',LS.get('queue',[]).filter(x=>x.id!==it.id));continue}
+      try{await Promise.race([db.ref(it.p).set(v),new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),it.img?40000:10000))])}
       catch(e){if(/permission/i.test(e.code||e.message||'')){bad++;continue}break}
       LS.set('queue',LS.get('queue',[]).filter(x=>x.id!==it.id))}
       const m=bad?'서버에 올리지 못한 기록이 있어요. 폰에는 저장돼 있어요. 관장님께 알려 주세요.':'';if(m!==S.err){S.err=m;S.on()}}finally{busy=false}};
   const apply=(p,v)=>{const ks=p.split('/');if(ks[0]==='meta'){S.meta=v;return}let o=S;for(const k of ks.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=v};
-  const put=(p,v)=>{apply(p,v);if(S.team==='solo'){soloSave();return}cache();const full=base()+p;const q=LS.get('queue',[]).filter(x=>x.p!==full);q.push({id:rid(8),p:full,v});LS.set('queue',q);flush().then(()=>{if(LS.get('queue',[]).length)flush()})};
+  const push=it=>{const q=LS.get('queue',[]).filter(x=>x.p!==it.p);q.push({id:rid(8),...it});LS.set('queue',q);flush().then(()=>{if(LS.get('queue',[]).length)flush()})};
+  const put=(p,v)=>{apply(p,v);if(S.team==='solo'){soloSave();return}cache();push({p:base()+p,v})};
   addEventListener('online',flush);setInterval(flush,20000);
-  const applyQ=()=>{for(const it of LS.get('queue',[]))if(it.p.startsWith(base()))apply(it.p.slice(base().length),it.v)};
+  const applyQ=()=>{for(const it of LS.get('queue',[]))if(!it.img&&!it.p.startsWith(base()+'shots/')&&it.p.startsWith(base()))apply(it.p.slice(base().length),it.v)};
   const loadCache=()=>{const c=LS.get('cache_'+S.team,null);if(c)Object.assign(S,c)};
   const soloSave=()=>LS.set('cache_solo',{meta:S.meta,members:S.members,runs:S.runs,days:S.days});
   let ct;const cache=()=>{clearTimeout(ct);ct=setTimeout(()=>LS.set('cache_'+S.team,{meta:S.meta,members:S.members,runs:S.runs,days:S.days}),800)};
@@ -50,7 +56,11 @@ function fireStore(){
     async join(name,goal,pin){const r=rid(8);try{await db.ref(base()+'pins/'+r).set(pin);await db.ref(base()+'dev/'+r+'/'+uid).set(pin);await db.ref(base()+'members/'+r).set({n:name,goal,at:Date.now()})}catch(e){throw why(e)}return r},
     async login(r,pin){try{await db.ref(base()+'dev/'+r+'/'+uid).set(pin)}catch(e){throw why(e)}},
     async resetPin(r,pin){try{await db.ref(base()+'pins/'+r).set(pin)}catch(e){throw why(e)}},
-    put,pending:()=>LS.get('queue',[]).length,
+    put,
+    async putShot(id,src){if(src)await Pics.set(id,src);if(S.team!=='solo')push({p:base()+'shots/'+S.me+'/'+id,img:id})},
+    delShot(id){if(S.team!=='solo')push({p:base()+'shots/'+S.me+'/'+id,v:null})},
+    async getShot(r,id){const l=await Pics.get(id);if(l||S.team==='solo')return l;const v=(await db.ref(base()+'shots/'+r+'/'+id).get()).val();return v},
+    pending:()=>LS.get('queue',[]).length,
     live(v){if(uid&&S.me&&S.team!=='solo'){const ref=db.ref(base()+'live/'+S.me);ref.set(v).catch(()=>{});}}
   }}
 
@@ -68,4 +78,4 @@ function demoStore(){
       ((S.runs[d]=S.runs[d]||{})[id]={})['r'+i]={m,s:sec,at,src:'gps',sp}})}
     (S.days[t]=S.days[t]||{}).e={s:'rest'};S.live={d:{at:Date.now(),m:2140,s:712}};S.cheers={[t]:{a:{b:1,c:1}}};S.ready=true};
   return{demo:true,async open(){S.team='demo';S.me='me';S.admin=true;seed();S.on();return true},async create(){return'demo'},async asAdmin(){S.admin=true},async join(){return'me'},async login(){},async resetPin(){},
-    put(p,v){const a=p.split('/');let o=S;for(const k of a.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=v;S.on()},pending:()=>0,live(){}}}
+    put(p,v){const a=p.split('/');let o=S;for(const k of a.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=v;S.on()},pending:()=>0,live(){},pic:{},async putShot(id,s){if(s)this.pic[id]=s},delShot(){},async getShot(r,id){return this.pic[id]}}}
