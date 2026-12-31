@@ -2804,7 +2804,7 @@ function openArcade(){let AG=(()=>{try{return localStorage.getItem('nnn_arcgrp')
 /* 아침 로드워크: 별도 달리기 앱(run/)을 맵에서 바로 열기 */
 function openRoadwork(){
   /* 회원번호 로그인을 로드워크에 넘김(이름표만, 비밀번호는 안 넘김) */
-  try{if(ME&&FB_ON()&&!(ME.demo&&!isStaff(ME))&&!isGuest())localStorage.setItem('nnnrun_gym',JSON.stringify({id:String(ME.id),n:(isOwner(ME)?'관장님':isStaff(ME)?ME.name:(ME.nick||maskName(ME.name))).slice(0,10),staff:isStaff(ME),pz:rwCfg().on?rwPzTxt():''}));else localStorage.removeItem('nnnrun_gym')}catch(e){}
+  try{if(ME&&FB_ON()&&!(ME.demo&&!isStaff(ME))&&!isGuest())localStorage.setItem('nnnrun_gym',JSON.stringify({id:String(ME.id),n:(isOwner(ME)?'관장님':isStaff(ME)?ME.name:(ME.nick||maskName(ME.name))).slice(0,10),staff:isStaff(ME),pz:rwCfg().on?rwPzTxt():'',cf:rwCfg()}));else localStorage.removeItem('nnnrun_gym')}catch(e){}
   playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'})}
 function playArcade(g){if(!g)return;stopWorld();let r=$('#arcRoot');if(r)r.remove();r=document.createElement('div');r.id='arcRoot';
   r.innerHTML=`<div class="arch"><b>${esc(g.name)}</b><button id="arcNew" aria-label="새 창으로 열기">새 창</button><button id="arcX">맵으로</button></div><iframe src="${g.href}" title="${esc(g.name)}" allow="fullscreen; autoplay; accelerometer; gyroscope; microphone; geolocation; screen-wake-lock" allowfullscreen></iframe>`;
@@ -4315,7 +4315,7 @@ async function rwAdmin(){const box=$('#rwAdmBox');if(!box||!IS_ADMIN||!FB_ON())r
   const pb=$('#rwPayB');if(pb)pb.onclick=async()=>{if(pb.dataset.sure!=='1'){pb.dataset.sure='1';const o=pb.textContent;pb.textContent=`한 번 더 누르면 ${sum} 크레딧이 나가요`;setTimeout(()=>{if(pb.isConnected&&!pb.disabled){pb.dataset.sure='';pb.textContent=o}},4000);return}
     pb.disabled=true;pb.textContent='지급하는 중…';let r=null;try{r=await rwPay(wk)}catch(e){console.error('rwPay',e)}toast(!r?'지급하지 못했어요. 1분 뒤 다시 눌러 주세요':r.miss?`${r.ok}명 지급, ${r.miss}명은 실패했어요. 다시 눌러 이어서 지급해 주세요`:`${r.ok}명에게 ${r.sum} 크레딧을 지급했어요`,3500);rwAdmin()}}
 /* 관장 메뉴에서 바로 로드워크 관리 열기 */
-function rwOpenAdmin(){try{localStorage.setItem('nnnrun_gym',JSON.stringify({id:OWNER_ID,n:'관장님',staff:true,pz:rwCfg().on?rwPzTxt():''}))}catch(e){}playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'});const x=$('#arcX');if(x)x.addEventListener('click',()=>setTimeout(rwAdmin,300))}
+function rwOpenAdmin(){try{localStorage.setItem('nnnrun_gym',JSON.stringify({id:OWNER_ID,n:'관장님',staff:true,pz:rwCfg().on?rwPzTxt():'',cf:rwCfg()}))}catch(e){}playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'});const x=$('#arcX');if(x)x.addEventListener('click',()=>setTimeout(rwAdmin,300))}
 function rwSetting(){const c=rwCfg();const f=(id,l,v)=>`<div class="field" style="margin:0;flex:1"><label for="${id}">${l}</label><input id="${id}" inputmode="numeric" value="${v}"></div>`;
   sheet(`<h2>로드워크 크레딧 설정</h2><label class="check" style="margin:0"><input type="checkbox" id="rwOn" ${c.on?'checked':''}><span><b>매주 랭킹 크레딧 주기</b></span></label>
     <div class="field" style="margin:0"><label for="rwBy">순위 기준</label><select id="rwBy"><option value="days" ${c.by==='days'?'selected':''}>뛴 날 많은 순 (같으면 거리)</option><option value="dist" ${c.by==='dist'?'selected':''}>거리 긴 순</option></select></div>
