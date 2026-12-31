@@ -3914,7 +3914,7 @@ function openManualAdd(){sheet(`<h2>➕ 회원 직접 등록</h2><p class="small
 $('#manAdd').onclick=()=>openManualAdd();
 /* 앱을 아직 안 쓰는 회원(관장이 직접 등록·엑셀로 가져온 뒤 한 번도 앱에 안 들어온 회원)에게 1명씩 맞춤 문자 */
 const appUnused=m=>!m.demo&&!isStaff(m)&&!m.appSeen&&!m.lvSeen&&!(m.ack&&Object.keys(m.ack).length)&&m.phone&&(()=>{const g=memGroup(m);return g==='active'||g==='soon'||g==='upcoming'})();
-const appInvText=m=>`[탕정 엔엔엔복싱] ${m.name}님, 체육관 앱 NNN WORLD에 회원님 정보가 등록되어 있어요!\n\n출석하면 크레딧·복권, 내 등록 기간 확인, 정지 신청까지 앱에서 할 수 있어요.\n\n▶ 앱 열기: ${appBase()}\n▶ 로그인: 회원번호 ${m.id} / 비밀번호 휴대폰 뒤 4자리\n\n홈 화면에 추가해 두면 편해요 😊 문의 010-9226-6321`;
+const appInvText=m=>`[탕정 엔엔엔복싱] ${m.name}님, 안녕하세요!\nNNN WORLD는 우리 체육관 회원관리 앱이에요. 회원님 정보가 이미 등록되어 있어요.\n\n📢 2027년 1월부터는 체육관에 들어올 때 출석패드에 회원번호를 꼭 입력하고 입장해 주세요.\n\n▶ 회원번호: ${m.id}\n▶ 앱 열기: ${appBase()}\n▶ 로그인: 회원번호 / 비밀번호 휴대폰 뒤 4자리\n\n앱에서 등록 기간 확인, 정지 신청, 출석 크레딧·복권도 받을 수 있어요. 문의 010-9226-6321`;
 async function openAppInvite(){const all=(await DB.all()).filter(appUnused).sort((a,b)=>(a.appInv?1:0)-(b.appInv?1:0)||(+a.id)-(+b.id));
   sheet(`<h2>📲 앱 설치 안내 문자</h2><div class="memsum">앱에 한 번도 안 들어온 회원 <b>${all.length}명</b> · 이름과 회원번호가 들어간 문자를 한 명씩 보내요</div>
     <details><summary class="small">문자 미리보기</summary><div class="terms" style="white-space:pre-wrap">${all[0]?esc(appInvText(all[0])):''}</div></details>
