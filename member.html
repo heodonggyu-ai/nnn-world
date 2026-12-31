@@ -1280,6 +1280,7 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
     <div class="row"><h3 style="font-size:20px" class="grow">회원 <span class="small num" id="admCnt"></span></h3>
       <button class="btn sm ghost" id="expVcf">연락처(.vcf)</button><button class="btn sm ghost" id="expCsv">엑셀(.csv)</button></div>
       <button class="btn sm red" id="crBoardBtn">🪙 회원 크레딧 현황표 (차감·지급)</button>
+      <button class="btn ghost" id="appInvBtn">📲 앱 안 쓰는 회원에게 설치 안내 문자</button>
       <button class="btn red" id="manAdd">➕ 회원 직접 등록 (앱 가입 안 한 분)</button>
       <button class="btn sm gold" id="impBtn">다른 프로그램에서 회원·기간 가져오기 (엑셀·복사 붙여넣기)</button><div id="impLast"></div>
     <div class="stats" id="admStats"></div>
@@ -1552,7 +1553,7 @@ async function fbInit(){
     fuid=u.uid;fdb=firebase.database();return true}catch(e){console.warn(e);FB_ERR=(e&&(e.code||e.message))||'unknown';return false}}
 const gref=x=>fdb.ref('gym/'+x);
 const clean=o=>JSON.parse(JSON.stringify(o));
-const PRIV=['pro','proAt','impBatch','impAct','importedAt','legacy','lockers','holdReq','name','phone','birth','gender','goal','exp','path','note','agreeMkt','mem','memHist','approvedAt','sent','hasFace','sentLog','gName','gPhone','student','unpaid','skillHist'];
+const PRIV=['appInv','pro','proAt','impBatch','impAct','importedAt','legacy','lockers','holdReq','name','phone','birth','gender','goal','exp','path','note','agreeMkt','mem','memHist','approvedAt','sent','hasFace','sentLog','gName','gPhone','student','unpaid','skillHist'];
 function splitM(m){const pub={},prv={};Object.keys(m).forEach(k=>{(PRIV.includes(k)?prv:pub)[k]=m[k]});pub.nick=maskName(m.name);return{pub,prv}}
 /* 동시 저장 충돌 막기: 마지막으로 서버에서 받은 값(base)과 비교해 바뀐 쪽만 합치기 (3-way merge) */
 const _J=x=>JSON.stringify(x===undefined?null:x);
@@ -2291,7 +2292,7 @@ function watchMe(){if(meOff){meOff();meOff=null}if(!ME||!FB_ON()||isLocal(ME.id)
     else if(ME._b&&_J(clean(v))!==_J(ME._b)){try{const loc=clean(splitM(ME).pub);const mg=mergePub(ME._b,loc,v);Object.keys(mg).forEach(k=>{if(k!=='nick')ME[k]=mg[k]});ME._b=clean(v);if(_J(mg)!==_J(v))saveMe();refreshTop()}catch(e){}}};
   const h2=snap=>{const v=snap.val();if(!v||!ME||ME.id!==id)return;ME.mem=v.mem||null;ME.memHist=v.memHist||[];ME.approvedAt=v.approvedAt||'';ME.hasFace=!!v.hasFace;renderMemCard();renderFaceCard()};
   try{r1.on('value',h1);r2.on('value',h2);meOff=()=>{r1.off('value',h1);r2.off('value',h2)}}catch(e){}}
-async function enterWorld(){try{fixDay(ME)}catch(e){}try{await Promise.race([DB.meta(),new Promise(r=>setTimeout(r,5000))])}catch(e){}try{startLive()}catch(e){}try{startSocial()}catch(e){}show('v-world');setTab('map');try{featApply()}catch(e){}setTimeout(()=>{try{shareCheck()}catch(e){}},1400);try{refreshTop()}catch(e){console.error('refreshTop',e)};setTimeout(()=>{try{beatOnline()}catch(e){}},400);watchMe();syncOwnerBar();syncGuestBar();setTimeout(syncOwnerBar,1500);if(isStaff(ME)){setTimeout(()=>{try{onbStart()}catch(e){}},900);return}if(isGuest())return;let pa=null;try{pa=sessionStorage.getItem('nnn_att')}catch(e){}if(pa)setTimeout(()=>qrAttend(pa),300);else setTimeout(showPopups,600);try{renderRaffle()}catch(e){}try{renderPins()}catch(e){}setTimeout(()=>{try{rfAuto()}catch(e){}},2600);setTimeout(()=>{try{crGuideTry()}catch(e){}},3500)}
+async function enterWorld(){try{fixDay(ME)}catch(e){}try{if(ME&&!isStaff(ME)&&ME.id!=='0000'&&ME.appSeen!==TODAY()){ME.appSeen=TODAY();saveMe()}}catch(e){}try{await Promise.race([DB.meta(),new Promise(r=>setTimeout(r,5000))])}catch(e){}try{startLive()}catch(e){}try{startSocial()}catch(e){}show('v-world');setTab('map');try{featApply()}catch(e){}setTimeout(()=>{try{shareCheck()}catch(e){}},1400);try{refreshTop()}catch(e){console.error('refreshTop',e)};setTimeout(()=>{try{beatOnline()}catch(e){}},400);watchMe();syncOwnerBar();syncGuestBar();setTimeout(syncOwnerBar,1500);if(isStaff(ME)){setTimeout(()=>{try{onbStart()}catch(e){}},900);return}if(isGuest())return;let pa=null;try{pa=sessionStorage.getItem('nnn_att')}catch(e){}if(pa)setTimeout(()=>qrAttend(pa),300);else setTimeout(showPopups,600);try{renderRaffle()}catch(e){}try{renderPins()}catch(e){}setTimeout(()=>{try{rfAuto()}catch(e){}},2600);setTimeout(()=>{try{crGuideTry()}catch(e){}},3500)}
 function nagMem(){if(!ME||!ME.mem)return;const st=memStatus(ME);const key='nnn_nag_'+ME.id+'_'+TODAY();try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
   if(st.state==='expired')sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:var(--red)">등록 만료</div><h2>등록 기간이 끝났어요</h2><p style="margin:0">${md(ME.mem.end)}에 등록 기간이 끝났어요.<br><b>재등록 전까지는 출석패드에서 출석이 되지 않아요.</b></p></div><button class="btn red" id="nagPay">지금 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}});
   else if(st.state==='soon'&&st.left<=3)sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:#B07A08">${st.pro?'🥊 프로':st.left?'D-'+st.left:'오늘 종료'}</div><h2>등록 기간이 곧 끝나요</h2><p style="margin:0">${md(ME.mem.end)} 종료 · 종료일이 지나면 출석이 되지 않아요.<br>미리 재등록하면 남은 기간 다음 날부터 이어져요.</p></div><button class="btn red" id="nagPay">미리 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}})}
@@ -3911,6 +3912,16 @@ function openManualAdd(){sheet(`<h2>➕ 회원 직접 등록</h2><p class="small
         await DB.save(m);await DB.savePriv(m);toast(`${nm} 님 등록 · 회원번호 ${id}`,3500);close();try{renderAdmRows()}catch(e){}
         const m2=await DB.get(id)||m;setTimeout(()=>openMemEditor(m2,{},()=>{try{renderAdmRows();renderDue()}catch(e){}}),250)}catch(e){console.error(e);toast('저장하지 못했어요. 다시 해 주세요');bt.disabled=false;bt.textContent='저장하고 기간·결제 등록하기'}}})}
 $('#manAdd').onclick=()=>openManualAdd();
+/* 앱을 아직 안 쓰는 회원(관장이 직접 등록·엑셀로 가져온 뒤 한 번도 앱에 안 들어온 회원)에게 1명씩 맞춤 문자 */
+const appUnused=m=>!m.demo&&!isStaff(m)&&!m.appSeen&&!m.lvSeen&&!(m.ack&&Object.keys(m.ack).length)&&m.phone&&(()=>{const g=memGroup(m);return g==='active'||g==='soon'||g==='upcoming'})();
+const appInvText=m=>`[탕정 엔엔엔복싱] ${m.name}님, 체육관 앱 NNN WORLD에 회원님 정보가 등록되어 있어요!\n\n출석하면 크레딧·복권, 내 등록 기간 확인, 정지 신청까지 앱에서 할 수 있어요.\n\n▶ 앱 열기: ${appBase()}\n▶ 로그인: 회원번호 ${m.id} / 비밀번호 휴대폰 뒤 4자리\n\n홈 화면에 추가해 두면 편해요 😊 문의 010-9226-6321`;
+async function openAppInvite(){const all=(await DB.all()).filter(appUnused).sort((a,b)=>(a.appInv?1:0)-(b.appInv?1:0)||(+a.id)-(+b.id));
+  sheet(`<h2>📲 앱 설치 안내 문자</h2><div class="memsum">앱에 한 번도 안 들어온 회원 <b>${all.length}명</b> · 이름과 회원번호가 들어간 문자를 한 명씩 보내요</div>
+    <details><summary class="small">문자 미리보기</summary><div class="terms" style="white-space:pre-wrap">${all[0]?esc(appInvText(all[0])):''}</div></details>
+    <div id="aiL" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto">${all.map(m=>`<div class="row" style="align-items:center;gap:8px;border-bottom:1px solid var(--mat);padding:4px 0"><div class="grow"><b>${esc(m.name)}</b> <span class="small num">${esc(m.id)} · ${esc(m.phone)}</span>${m.appInv?`<div class="small" style="color:#2E7D5B">✓ ${md(m.appInv)} 보냄</div>`:''}</div><button class="btn sm ${m.appInv?'ghost':'red'}" data-ai="${esc(m.id)}">문자</button></div>`).join('')||'<div class="small">모두 앱을 쓰고 있어요 👍</div>'}</div>
+    <p class="small" style="margin:0">문자를 보내고 돌아오면 ✓ 표시가 남아요. 회원이 앱에 한 번 들어오면 이 목록에서 빠져요.</p><button class="btn ghost" data-close>닫기</button>`,(el)=>{
+    el.querySelectorAll('[data-ai]').forEach(b=>b.onclick=async()=>{const m=all.find(x=>x.id===b.dataset.ai);if(!m)return;const href=smsHref({phone:m.phone},appInvText(m));m.appInv=TODAY();try{await DB.savePriv(m)}catch(e){}b.classList.replace('red','ghost');const row=b.parentElement.querySelector('.grow');if(row&&!row.querySelector('.small[style]'))row.insertAdjacentHTML('beforeend',`<div class="small" style="color:#2E7D5B">✓ 방금 보냄</div>`);location.href=href})})}
+$('#appInvBtn').onclick=()=>openAppInvite();
 $('#impBtn').onclick=()=>openImport();$('#lkImp').onclick=()=>openImport('lk');
 
 async function memoAdd(mid,text,tag='etc'){text=String(text||'').trim().slice(0,500);if(!text)return false;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);return hset(`memos/${mid}/${id}`,{text,tag,at:Date.now()})}
