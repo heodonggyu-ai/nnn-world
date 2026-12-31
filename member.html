@@ -1280,6 +1280,7 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
     <div class="row"><h3 style="font-size:20px" class="grow">회원 <span class="small num" id="admCnt"></span></h3>
       <button class="btn sm ghost" id="expVcf">연락처(.vcf)</button><button class="btn sm ghost" id="expCsv">엑셀(.csv)</button></div>
       <button class="btn sm red" id="crBoardBtn">🪙 회원 크레딧 현황표 (차감·지급)</button>
+      <button class="btn red" id="manAdd">➕ 회원 직접 등록 (앱 가입 안 한 분)</button>
       <button class="btn sm gold" id="impBtn">다른 프로그램에서 회원·기간 가져오기 (엑셀·복사 붙여넣기)</button><div id="impLast"></div>
     <div class="stats" id="admStats"></div>
     <div class="chips" id="admFilt"></div>
@@ -3883,6 +3884,33 @@ function openImport(mode){const LKM=mode==='lk';let rows=null,hi=0,map={},data=n
       snap.done=new Date().toISOString();await hset('backups/import-'+batch,snap);
       close();admFilter='imp:'+batch;if(opt.mode==='lk')snap.lkMode=true;try{renderAdmRows();renderADash();renderLockers()}catch(e){}impResult(res,{made,pays,fail,batch})};
   })}
+/* 관장이 직접 회원 등록: 앱 가입을 안 한 회원을 이름·번호로 바로 만들고 이어서 기간·결제 등록 */
+function openManualAdd(){sheet(`<h2>➕ 회원 직접 등록</h2><p class="small" style="margin:0">앱에 가입하지 않은 회원을 관장님이 바로 등록해요. 저장하면 회원번호가 생기고, 이어서 기간·결제를 넣는 화면이 열려요.</p>
+    <div class="field"><label for="maN">이름</label><input id="maN" maxlength="20" autocomplete="off"></div>
+    <div class="field"><label for="maP">휴대폰 번호</label><input id="maP" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"></div>
+    <div class="field"><span>성별 <span class="small">(선택)</span></span><div class="chips" id="maG"><button type="button" class="chip" data-g="남">남</button><button type="button" class="chip" data-g="여">여</button></div></div>
+    <div class="field"><label for="maB">생년월일 <span class="small">(선택 · 예: 2012-05-01)</span></label><input id="maB" type="date"></div>
+    <label class="check" style="margin:0"><input type="checkbox" id="maS"><span><b>학생</b> (안내 문자는 보호자에게)</span></label>
+    <div id="maGF" hidden style="display:flex;flex-direction:column;gap:8px"><div class="field" style="margin:0"><label for="maGN">보호자 (예: 어머니)</label><input id="maGN" maxlength="20" placeholder="어머니"></div><div class="field" style="margin:0"><label for="maGP">보호자 휴대폰</label><input id="maGP" inputmode="tel" placeholder="010-0000-0000"></div></div>
+    <div class="small" id="maDup" style="color:var(--red)"></div>
+    <button class="btn red" id="maGo">저장하고 기간·결제 등록하기</button><button class="btn ghost" data-close>취소</button>`,async(el,close)=>{let g='';
+    el.querySelectorAll('#maG [data-g]').forEach(b=>b.onclick=()=>{g=g===b.dataset.g?'':b.dataset.g;el.querySelectorAll('#maG [data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===g))});
+    el.querySelector('#maS').onchange=e=>{el.querySelector('#maGF').hidden=!e.target.checked};
+    const all=await DB.all();
+    const dup=()=>{const ph=normPhone(el.querySelector('#maP').value);const nm=el.querySelector('#maN').value.trim();const d=all.filter(m=>(ph.length>=12&&normPhone(m.phone||'')===ph)||(nm&&m.name===nm));
+      el.querySelector('#maDup').innerHTML=d.length?`⚠️ 이미 있는 회원일 수 있어요: ${d.slice(0,3).map(m=>`<button class="link" data-dm="${esc(m.id)}">${esc(m.name)} (${esc(m.id)})</button>`).join(', ')}`:'';
+      el.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{close();admDetail(b.dataset.dm)})};
+    el.querySelector('#maP').oninput=dup;el.querySelector('#maN').oninput=dup;
+    el.querySelector('#maGo').onclick=async()=>{const nm=el.querySelector('#maN').value.trim();const ph=normPhone(el.querySelector('#maP').value);const stu=el.querySelector('#maS').checked;const gp=normPhone(el.querySelector('#maGP').value);
+      if(!nm){toast('이름을 적어 주세요');return}if(ph.replace(/\D/g,'').length<10&&!(stu&&gp.replace(/\D/g,'').length>=10)){toast('휴대폰 번호를 적어 주세요');return}
+      const bt=el.querySelector('#maGo');bt.disabled=true;bt.textContent='저장하는 중…';
+      try{const id=await DB.newId();const m=blankMember({name:nm,phone:ph||gp,birth:el.querySelector('#maB').value||'',gender:g,char:'boxer'},id);m.approvedAt=TODAY();m.joined=TODAY();m.manual=true;
+        if(stu){m.student=true;m.gName=el.querySelector('#maGN').value.trim()||'보호자';if(gp)m.gPhone=gp}
+        const pin=String(ph||gp).replace(/\D/g,'').slice(-4);
+        if(FB_ON()){try{await gref('mpin/'+id).set(pin)}catch(e){}try{await gref('roster/'+id).set({name:nm})}catch(e){}}
+        await DB.save(m);await DB.savePriv(m);toast(`${nm} 님 등록 · 회원번호 ${id}`,3500);close();try{renderAdmRows()}catch(e){}
+        const m2=await DB.get(id)||m;setTimeout(()=>openMemEditor(m2,{},()=>{try{renderAdmRows();renderDue()}catch(e){}}),250)}catch(e){console.error(e);toast('저장하지 못했어요. 다시 해 주세요');bt.disabled=false;bt.textContent='저장하고 기간·결제 등록하기'}}})}
+$('#manAdd').onclick=()=>openManualAdd();
 $('#impBtn').onclick=()=>openImport();$('#lkImp').onclick=()=>openImport('lk');
 
 async function memoAdd(mid,text,tag='etc'){text=String(text||'').trim().slice(0,500);if(!text)return false;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);return hset(`memos/${mid}/${id}`,{text,tag,at:Date.now()})}
