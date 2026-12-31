@@ -294,6 +294,7 @@ button.gt{cursor:pointer;padding:6px 12px;font-size:14px}
 .misbtn .ms{font-size:12px;color:#6B6E76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .misbtn .mbar{height:5px;background:var(--mat);border-radius:9px;overflow:hidden;margin-top:4px}.misbtn .mbar i{display:block;height:100%;background:var(--green)}
 .misbtn .mn{font-family:var(--display);font-size:18px;white-space:nowrap}
+.rwbtn{flex:0 0 auto;min-height:48px;display:flex;align-items:center;gap:4px;background:#F7C600;color:#171B1F;border:0;border-radius:11px;padding:0 12px;font-family:var(--display);font-size:14px}.rwbtn[hidden]{display:none}.rwbtn svg{width:22px;height:22px}
 .misbtn.done{border-color:var(--green);background:#EEF9F2}
 .bellbtn{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--ink);color:#fff;border:0;border-radius:14px;font-family:var(--display);font-size:13px}
 .bellbtn svg{width:24px;height:24px}
@@ -1001,7 +1002,7 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
     <div data-attme style="margin-bottom:10px"></div>
     <div data-fam style="margin-bottom:10px"></div>
     <div class="bring" data-bring hidden style="margin-bottom:10px"></div>
-    <div class="misrow"><button class="misbtn" id="misBtn"></button><button class="bellbtn" id="bellBtn" aria-label="복싱 타임벨"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15V11a6 6 0 0 1 12 0v4l1.5 2.5h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M12 3v2"/></svg><span id="bellLbl">타임벨</span></button></div>
+    <div class="misrow"><button class="misbtn" id="misBtn"></button><button class="bellbtn" id="bellBtn" aria-label="복싱 타임벨"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15V11a6 6 0 0 1 12 0v4l1.5 2.5h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M12 3v2"/></svg><span id="bellLbl">타임벨</span></button><button class="rwbtn" id="rwBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21 7 3M15 21l2-18M12 5v2M12 11v2M12 17v2"/></svg>로드워크</button></div>
     <div class="questbar" id="qbar"></div>
     <div class="mapwrap" style="margin-top:10px">
       <canvas id="map"></canvas>
@@ -2298,6 +2299,7 @@ function nagMem(){if(!ME||!ME.mem)return;const st=memStatus(ME);const key='nnn_n
   if(st.state==='expired')sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:var(--red)">등록 만료</div><h2>등록 기간이 끝났어요</h2><p style="margin:0">${md(ME.mem.end)}에 등록 기간이 끝났어요.<br><b>재등록 전까지는 출석패드에서 출석이 되지 않아요.</b></p></div><button class="btn red" id="nagPay">지금 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}});
   else if(st.state==='soon'&&st.left<=3)sheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="label" style="color:#B07A08">${st.pro?'🥊 프로':st.left?'D-'+st.left:'오늘 종료'}</div><h2>등록 기간이 곧 끝나요</h2><p style="margin:0">${md(ME.mem.end)} 종료 · 종료일이 지나면 출석이 되지 않아요.<br>미리 재등록하면 남은 기간 다음 날부터 이어져요.</p></div><button class="btn red" id="nagPay">미리 재등록하기</button><button class="btn ghost" data-close>나중에</button>`,(el,close)=>{el.querySelector('#nagPay').onclick=()=>{close();openPay()}})}
 function refreshTop(){
+  try{$('#rwBtn').hidden=!FT('run')}catch(e){}
   if(!ME)return;const L=levelOf(ME);fixDay(ME);if(ME.lvSeen&&L.lv>ME.lvSeen)levelUpSheet(L);if(ME.lvSeen!==L.lv){ME.lvSeen=L.lv;saveMe()}
   $('#tName').textContent=ME.name;try{const staff=isStaff(ME)||ME.demo||(typeof isGuest==='function'&&isGuest());$('#tNo').textContent=staff?'':'No.'+ME.id;const st=memStatus(ME),mem=ME.mem||{};const tm=$('#tMem');
     if(staff){tm.textContent='';tm.className='tmem'}else{const cls=st.state==='expired'?'x':st.state==='soon'?'s':st.state==='none'?'n':'';tm.className='tmem '+cls;
@@ -2423,9 +2425,10 @@ function drawWorld(c){
   [[168,'#2E5AAC','#5CC8FF'],[204,'#D9343A','#FFD23F']].forEach(([x,b1,sc],i)=>{ell(c,x,372,13,3.5,'rgba(0,0,0,.18)');c.fillStyle=b1;rr(c,x-12,328,24,44,4);c.fill();c.fillStyle='#1D2433';rr(c,x-9,333,18,14,2);c.fill();
     c.fillStyle=sc;c.globalAlpha=.6+.4*Math.abs(Math.sin(t*3+i));rr(c,x-7,335,14,10,1);c.fill();c.globalAlpha=1;c.fillStyle='#2F2F2F';c.fillRect(x-10,350,20,5);circ(c,x-4,352,1.8,'#FFD23F');circ(c,x+4,352,1.8,'#5CE0A0');c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x-12,328,24,3)});
   // 러닝머신 (아침 로드워크)
+  if(FT('run')){
   ell(c,150,292,22,4,'rgba(0,0,0,.18)');c.fillStyle='#23282D';rr(c,132,252,36,40,4);c.fill();c.fillStyle='#3A4148';c.fillRect(136,262,28,28);
   c.fillStyle='#F7C600';for(let i=0;i<3;i++){const yy=262+((t*16+i*10)%28);c.fillRect(148.5,yy,3,Math.min(6,290-yy))}
-  c.fillStyle='#8A949C';c.fillRect(131,248,3,36);c.fillRect(166,248,3,36);c.fillStyle='#1D2433';rr(c,136,242,28,13,3);c.fill();c.fillStyle='#F7C600';c.fillRect(141,246,18,4);
+  c.fillStyle='#8A949C';c.fillRect(131,248,3,36);c.fillRect(166,248,3,36);c.fillStyle='#1D2433';rr(c,136,242,28,13,3);c.fill();c.fillStyle='#F7C600';c.fillRect(141,246,18,4)}
   // 타임벨
   c.fillStyle='#4A4D55';c.fillRect(312,116,4,22);ell(c,314,138,12,3,'#2F2F2F');
   c.fillStyle='#1D2433';rr(c,286,86,56,32,5);c.fill();
@@ -2458,7 +2461,7 @@ function drawWorld(c){
 
   // 라벨
   c.font='10px "Black Han Sans",sans-serif';
-  ST.forEach(s=>{const ly=s.ly,lx=s.lx||s.x;const w=c.measureText(s.label).width+14;c.fillStyle=s.id==='counter'?'#2F2F2F':'rgba(255,255,255,.94)';rr(c,lx-w/2,ly-8,w,16,8);c.fill();c.fillStyle=s.id==='counter'?'#fff':'#2F2F2F';c.fillText(s.label,lx,ly)});
+  ST.filter(stOn).forEach(s=>{const ly=s.ly,lx=s.lx||s.x;const w=c.measureText(s.label).width+14;c.fillStyle=s.id==='counter'?'#2F2F2F':'rgba(255,255,255,.94)';rr(c,lx-w/2,ly-8,w,16,8);c.fill();c.fillStyle=s.id==='counter'?'#fff':'#2F2F2F';c.fillText(s.label,lx,ly)});
   // 타깃 표시
   if(W.p.moving){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.ellipse(W.p.tx,W.p.ty,8,3,0,0,7);c.stroke()}
   // 떠오르는 글자
@@ -2475,11 +2478,13 @@ $('.mapwrap').addEventListener('click',e=>{if(e.target.id!=='map')return;
   // 링 내부 클릭도 링으로
   if(x>106&&x<254&&y>56&&y<206){go(180,214,{type:'st',id:'ring'});return}
   if(x<70&&y>210&&y<420){go(82,318,{type:'st',id:'bag'});return}
-  const s=ST.find(s=>Math.hypot(s.x-x,s.y-y)<s.r)||(y<48?ST.find(s=>s.go===62&&Math.abs(s.x-x)<26):null);
+  const s=ST.find(s=>stOn(s)&&Math.hypot(s.x-x,s.y-y)<s.r)||(y<48?ST.find(s=>s.go===62&&Math.abs(s.x-x)<26):null);
   if(s){go(s.x,s.go||s.y,{type:'st',id:s.id});return}
   if(walkable(x,y))go(x,y,null);
 });
 function go(x,y,tg){W.p.tx=clamp(x,12,348);W.p.ty=clamp(y,54,526);W.target=tg}
+const stOn=s=>s.id!=='run'||FT('run');
+$('#rwBtn').onclick=()=>openRoadwork();
 function interact(tg){
   if(tg.type==='st'){({ring:openRing,bag:()=>openGame('bag'),rope:()=>openGame('rope'),rest:openRest,notice:openNotice,pad:openPadInfo,tt:openTimetable,counter:openPay,mirror:openShotUpload,mis:openMission,bell:openBell,arcade:openArcade,run:openRoadwork})[tg.id]()}
   if(tg.type==='coach')openCoach();
@@ -2793,7 +2798,10 @@ function openArcade(){let AG=(()=>{try{return localStorage.getItem('nnn_arcgrp')
     const apply=()=>{el.querySelectorAll('#arcGrid [data-ag]').forEach(b=>{b.hidden=!(AG==='all'||b.dataset.grp.split(' ').includes(AG))});el.querySelectorAll('[data-agp]').forEach(c=>{const on=c.dataset.agp===AG;c.setAttribute('aria-selected',String(on));c.style.background=on?'var(--ink)':'#fff';c.style.color=on?'#fff':'var(--ink)'})};
     el.querySelectorAll('[data-agp]').forEach(c=>c.onclick=()=>{AG=c.dataset.agp;try{localStorage.setItem('nnn_arcgrp',AG)}catch(e){}apply()});apply()})}
 /* 아침 로드워크: 별도 달리기 앱(run/)을 맵에서 바로 열기 */
-function openRoadwork(){playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'})}
+function openRoadwork(){
+  /* 회원번호 로그인을 로드워크에 넘김(이름표만, 비밀번호는 안 넘김) */
+  try{if(ME&&FB_ON()&&!(ME.demo&&!isStaff(ME))&&!isGuest())localStorage.setItem('nnnrun_gym',JSON.stringify({id:String(ME.id),n:(isOwner(ME)?'관장님':isStaff(ME)?ME.name:(ME.nick||maskName(ME.name))).slice(0,10),staff:isStaff(ME)}));else localStorage.removeItem('nnnrun_gym')}catch(e){}
+  playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'})}
 function playArcade(g){if(!g)return;stopWorld();let r=$('#arcRoot');if(r)r.remove();r=document.createElement('div');r.id='arcRoot';
   r.innerHTML=`<div class="arch"><b>${esc(g.name)}</b><button id="arcNew" aria-label="새 창으로 열기">새 창</button><button id="arcX">맵으로</button></div><iframe src="${g.href}" title="${esc(g.name)}" allow="fullscreen; autoplay; accelerometer; gyroscope; microphone; geolocation; screen-wake-lock" allowfullscreen></iframe>`;
   document.body.appendChild(r);
@@ -4647,7 +4655,7 @@ function popItems(m){
 /* ================= 새 기능 소식 · 도움말 =================
    새 기능을 만들면 FEAT 맨 위에 한 줄 추가하면 회원들에게 자동으로 안내돼요(가입일 이후 기능만). */
 const FEAT=[
-  {id:'run1',q:'아침 달리기 거리·페이스 재기',d:'2026-12-24',e:'🏃',t:'아침 로드워크',s:'체육관 맵 러닝머신을 누르면 달린 거리와 페이스를 재고 기록해요',go:'run',sel:'#t-map .mapwrap',tab:'map'},
+  {id:'run2',q:'달리기 재고 회원끼리 같이 보기',d:'2026-12-31',e:'🏃',t:'아침 로드워크',s:'노란 로드워크 버튼이나 맵 러닝머신을 눌러요. 달리기를 재거나 러닝앱 캡처를 올리면 기록이 정리돼요',go:'run',sel:'#rwBtn',tab:'map',need:()=>FT('run')},
   {id:'fun1',q:'출석마다 복권 1장 · 빙고 · 도장판 · 연속 상자',d:'2026-10-31',e:'🎟️',t:'출석 복권 · 빙고',s:'출석할 때마다 복권을 긁어 음료 쿠폰 등을 받아요! 빙고 줄을 완성하고 도장판·연속 출석 상자도 채워 보세요',go:'fun',sel:null,need:()=>FT('lotto')||FT('bingo')},
   {id:'grape1',q:'배울 기술이 포도알로',d:'2026-10-31',e:'🍇',t:'커리큘럼 포도판',s:'레벨별 기술이 포도송이로 보여요. 관장님 심사를 통과하면 포도알이 채워져요',go:'grape',sel:null,need:()=>FT('grape')},
   {id:'combo1',q:'관장님 콤비 연습 영상 공유',d:'2026-10-31',e:'🥊',t:'콤비네이션 게시판',s:'인증 탭 맨 위! 콤비를 연습하고 미트 영상을 GIF로 만들어 올려 같이 봐요',go:'combos',sel:null,need:()=>FT('combo')},
@@ -7606,10 +7614,10 @@ const padFloor=()=>{try{return localStorage.getItem('nnn_padfloor')||''}catch(e)
 function applyPadFloor(){const f=padFloor();const v=$('#v-pad');v.dataset.floor=f;$('#padFloorTag').textContent=f?f+'층':'층 선택';document.body.dataset.padfloor=f}
 function choosePadFloor(){sheet(`<h2>이 출석패드는 몇 층인가요?</h2><p class="small" style="margin:0">층마다 배경 색이 달라져요. 이 기기에만 저장돼요.</p><div class="row" style="gap:8px"><button class="btn red grow" data-fl="2" style="font-size:22px">2층</button><button class="btn grow" data-fl="5" style="font-size:22px;background:#1F4E9C;color:#fff">5층</button></div><button class="btn ghost" data-fl="">층 표시 안 함</button>`,(el,close)=>{el.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('nnn_padfloor',b.dataset.fl);localStorage.setItem('nnn_padfloor_set','1')}catch(e){}applyPadFloor();close()})})}
 /* ================= 기능 켜고 끄기 ================= */
-const FEATS=[['lotto','🎟️','출석 복권 · 쿠폰함','출석할 때마다 복권 1장, 앱에서 긁어 쿠폰 당첨'],['bingo','🔢','출석 빙고','출석마다 번호 하나, 줄 완성 보상'],['stamp','🥊','월 도장판','이달 출석 8·12·16개 보상'],['box','🎁','연속 출석 상자','주 2회 이상 연속 주 보상'],
+const FEATS=[['run','🏃','아침 로드워크','맵 러닝머신·홈 버튼 · 달리기 측정, 러닝앱 사진 인증, 서로 기록 보기'],['lotto','🎟️','출석 복권 · 쿠폰함','출석할 때마다 복권 1장, 앱에서 긁어 쿠폰 당첨'],['bingo','🔢','출석 빙고','출석마다 번호 하나, 줄 완성 보상'],['stamp','🥊','월 도장판','이달 출석 8·12·16개 보상'],['box','🎁','연속 출석 상자','주 2회 이상 연속 주 보상'],
   ['celebrate','🎉','당첨 연출','당첨되면 출석패드에 축하 화면 · 공지에 당첨자'],['grape','🍇','커리큘럼 포도판','회원 내 정보에 포도판 · 관장 심사'],['combo','📹','콤비네이션 게시판','인증 탭 맨 위 · 연습 영상 GIF 공유'],['wifi','📶','와이파이 안내','회원 앱 공지 · 출석패드에 와이파이 표시'],['raffle','🎫','응모 이벤트 배너','진행 중인 응모 이벤트 배너·팝업'],['comp','🏅','생체 대회 출전 공지','맵 위 대회 출전 명단 버튼'],['owvid','🎬','오운완 영상·SNS 인증','영상이나 SNS 링크 올리면 관장 확인 후 큰 크레딧'],['store','🛒','크레딧 매점','크레딧으로 음료·용품 쿠폰 교환'],['spar','🥊','스파링 매칭 배너','회원 홈에 스파링 배너 · 출석패드에 오늘의 스파링 대진']];
 const FT=k=>!((local.meta&&local.meta.feat)||{})[k+'_off'];
-function featApply(){try{const cb=$('#cbOpen');if(cb)cb.hidden=!FT('combo')}catch(e){}try{renderPins()}catch(e){}try{funBanner()}catch(e){}try{renderGrapeCard()}catch(e){}try{renderRaffle()}catch(e){}try{if(!$('#v-pad').hidden)wifiPadIdle()}catch(e){}}
+function featApply(){try{$('#rwBtn').hidden=!FT('run')}catch(e){}try{const cb=$('#cbOpen');if(cb)cb.hidden=!FT('combo')}catch(e){}try{renderPins()}catch(e){}try{funBanner()}catch(e){}try{renderGrapeCard()}catch(e){}try{renderRaffle()}catch(e){}try{if(!$('#v-pad').hidden)wifiPadIdle()}catch(e){}}
 function renderFeatAdm(){const box=$('#featBox');if(!box)return;box.innerHTML=FEATS.map(([k,e,t,d])=>`<label class="check" style="margin:0"><input type="checkbox" data-ft="${k}" ${FT(k)?'checked':''}><span><b>${e} ${t}</b><br><span class="small">${d}</span></span></label>`).join('');
   box.querySelectorAll('[data-ft]').forEach(c=>c.onchange=async()=>{const k=c.dataset.ft;if(k==='lotto'&&!c.checked&&!confirm('출석 복권을 끄면 출석해도 복권이 안 나가요. 정말 끌까요?')){c.checked=true;return}local.meta.feat=Object.assign({},local.meta.feat||{});if(c.checked)delete local.meta.feat[k+'_off'];else local.meta.feat[k+'_off']=true;
     if(FB_ON()){try{await gref('meta/feat/'+k+'_off').set(c.checked?null:true)}catch(e){toast('저장하지 못했어요');c.checked=!c.checked;return}}else persist();toast((c.checked?'켰어요: ':'껐어요: ')+FEATS.find(f=>f[0]===k)[2]);featApply()})}

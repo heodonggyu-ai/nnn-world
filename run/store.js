@@ -15,7 +15,7 @@ const Store=DEMO?demoStore():fireStore();
 
 function fireStore(){
   let db,uid,offs=[];
-  const base=()=>'run/'+S.team+'/';
+  const base=()=>S.team==='gym'?'gym/rw/':'run/'+S.team+'/';
   const connect=async()=>{if(uid)return;if(typeof firebase==='undefined')throw Error('인터넷 연결을 확인해 주세요.');
     if(!firebase.apps.length)firebase.initializeApp(FB);const a=firebase.auth();
     uid=await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('서버 응답이 늦어요. 잠시 뒤 다시 열어 주세요.')),12000);
@@ -24,12 +24,12 @@ function fireStore(){
   const why=e=>/permission/i.test(e.code||e.message||'')?Error('서버가 거절했어요. 비밀번호가 맞는지 확인해 주세요.'):e;
   /* 못 올린 내용은 폰에 모아 뒀다가 연결되면 순서대로 올림 */
   let busy=false;
-  const flush=async()=>{if(busy||!uid)return;busy=true;let bad=0;try{for(const it of LS.get('queue',[])){
+  const flush=async()=>{if(busy||!uid)return;busy=true;let bad=0,wait=0;try{for(const it of LS.get('queue',[])){
       const v=it.img?await Pics.get(it.img):it.v;if(it.img&&!v){LS.set('queue',LS.get('queue',[]).filter(x=>x.id!==it.id));continue}
       try{await Promise.race([db.ref(it.p).set(v),new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),it.img?40000:10000))])}
-      catch(e){if(/permission/i.test(e.code||e.message||'')){bad++;continue}break}
+      catch(e){if(/permission/i.test(e.code||e.message||'')){if(it.p.startsWith('gym/rw/'))wait=1;else if(it.p.startsWith(base()))bad++;continue}break}
       LS.set('queue',LS.get('queue',[]).filter(x=>x.id!==it.id))}
-      const m=bad?'서버에 올리지 못한 기록이 있어요. 폰에는 저장돼 있어요. 관장님께 알려 주세요.':'';if(m!==S.err){S.err=m;S.on()}}finally{busy=false}};
+      const m=bad?'서버에 올리지 못한 기록이 있어요. 폰에는 저장돼 있어요. 관장님께 알려 주세요.':'';if(m!==S.err){S.err=m;S.on()}if(wait&&S.team==='gym'&&!S.wait){S.wait=1;S.on()}}finally{busy=false}};
   const apply=(p,v)=>{const ks=p.split('/');if(ks[0]==='meta'){S.meta=v;return}let o=S;for(const k of ks.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=v};
   const push=it=>{const q=LS.get('queue',[]).filter(x=>x.p!==it.p);q.push({id:rid(8),...it});LS.set('queue',q);flush().then(()=>{if(LS.get('queue',[]).length)flush()})};
   const put=(p,v)=>{apply(p,v);if(S.team==='solo'){soloSave();return}cache();push({p:base()+p,v})};
@@ -39,13 +39,17 @@ function fireStore(){
   const soloSave=()=>LS.set('cache_solo',{meta:S.meta,members:S.members,runs:S.runs,days:S.days});
   let ct;const cache=()=>{clearTimeout(ct);ct=setTimeout(()=>LS.set('cache_'+S.team,{meta:S.meta,members:S.members,runs:S.runs,days:S.days}),800)};
   const watch=()=>{offs.forEach(f=>f());offs=[];const from=addDay(dkey(),-120);
-    const w=(name,q)=>{const f=q.on('value',s=>{S[name]=s.val()||(name==='meta'?null:{});applyQ();S.ready=true;cache();S.on()},e=>{S.err=why(e).message;S.on()});offs.push(()=>q.off('value',f))};
+    const w=(name,q)=>{const f=q.on('value',s=>{S[name]=s.val()||(name==='meta'?(S.team==='gym'?S.meta:null):{});if(S.team==='gym')S.wait=0;applyQ();S.ready=true;cache();S.on()},e=>{if(S.team==='gym'&&/permission/i.test(e.code||e.message||''))S.wait=1;else S.err=why(e).message;S.on()});offs.push(()=>q.off('value',f))};
     w('meta',db.ref(base()+'meta'));w('members',db.ref(base()+'members'));w('live',db.ref(base()+'live'));
     w('runs',db.ref(base()+'runs').orderByKey().startAt(from));w('days',db.ref(base()+'days').orderByKey().startAt(from));
     w('cheers',db.ref(base()+'cheers').orderByKey().startAt(addDay(dkey(),-7)))};
   return{
     /* 혼자 쓰기: 가입·서버 없이 이 폰에만 저장 */
-    solo(){S.team='solo';S.me='me';S.admin=false;S.meta={name:'혼자 달리기',goal:3,min:1,until:'23:59'};S.members={me:{n:'나',goal:3,at:Date.now()}};loadCache();S.ready=true;soloSave()},
+    solo(){offs.forEach(f=>f());offs=[];S.err='';S.wait=0;S.team='solo';S.me='me';S.admin=false;S.meta={name:'혼자 달리기',goal:3,min:1,until:'23:59'};S.members={me:{n:'나',goal:3,at:Date.now()}};loadCache();S.ready=true;soloSave()},
+    /* 회원 앱(NNN WORLD) 로그인을 그대로 이어받음: 회원번호가 곧 선수 번호 */
+    async gym(id,staff){offs.forEach(f=>f());offs=[];Object.assign(S,{team:'gym',me:id,admin:!!staff,members:{},runs:{},days:{},cheers:{},live:{},err:'',wait:0,meta:{name:'NNN BOXING',goal:3,min:1,until:'09:00'}});loadCache();applyQ();S.ready=true;
+      const net=(async()=>{await connect();try{const v=(await db.ref('gym/rw/members').get()).val();if(S.team==='gym'){S.members=v||{};applyQ()}}catch(e){if(/permission/i.test(e.code||e.message||''))S.wait=1}if(S.team==='gym'){watch();flush()}})().catch(e=>{S.err='인터넷 연결이 안 돼요. 달리기는 할 수 있고, 연결되면 자동으로 올려요.';S.on()});
+      if(!S.members[id])await Promise.race([net,new Promise(r=>setTimeout(r,6000))])},
     async open(team){Object.assign(S,{meta:null,members:{},runs:{},days:{},cheers:{},live:{}});S.team=team;loadCache();applyQ();S.on();await connect();
       const m=(await db.ref(base()+'meta').get()).val();if(!m)return false;S.meta=m;S.members=(await db.ref(base()+'members').get()).val()||{};
       S.admin=(await db.ref(base()+'admins/'+uid).get().catch(()=>null))?.exists()||false;watch();flush();return true},
