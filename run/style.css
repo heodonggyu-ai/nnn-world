@@ -99,3 +99,8 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:p
 .odd{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.odd .num{font-size:22px;line-height:1.1;text-align:right}.odd small{font-size:16px}
 .fl{display:grid;gap:8px;font-size:14px;font-weight:600}.gs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.gs button{min-height:48px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);font-weight:600;font-size:15px;padding:0;cursor:pointer}.gs button[aria-pressed=true]{background:var(--lane);border-color:var(--lane);color:#171B1F}
 @media(max-width:374px){.two .btn{font-size:16px;gap:4px;padding:0 4px;white-space:nowrap}.two svg{width:18px;height:18px}}
+/* 첫 화면 순위 */
+.hk .num{font-size:64px}.wk{margin-top:14px}.hero{padding:16px}
+.board .li:first-of-type{border-top:0}.board .no{width:32px;flex:none}.board .no small,.board .num small{font-size:14px;margin-left:2px}.board .no small{font-family:var(--body);color:var(--sub);margin:0}.board .pp .num:last-child{font-size:28px}
+.isme{background:var(--soft);margin:0 -12px;width:auto;padding-left:12px;padding-right:12px;border-radius:var(--r)}
+.none{padding:16px 0}.gap{text-align:center;color:var(--sub);line-height:1}.ft{padding-top:8px}

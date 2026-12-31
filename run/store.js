@@ -49,7 +49,12 @@ function fireStore(){
     /* 회원 앱(NNN WORLD) 로그인을 그대로 이어받음: 회원번호가 곧 선수 번호 */
     async gym(id,staff){offs.forEach(f=>f());offs=[];Object.assign(S,{team:'gym',me:id,admin:!!staff,members:{},runs:{},days:{},cheers:{},live:{},err:'',wait:0,meta:{name:'NNN BOXING',goal:3,min:1,until:'09:00'}});loadCache();applyQ();S.ready=true;
       const net=(async()=>{await connect();try{S.owner=(await db.ref('gym/admins/'+uid).get()).exists();LS.set('owner',S.owner?1:null)}catch(e){}try{const v=(await db.ref('gym/rw/members').get()).val();if(S.team==='gym'){S.members=v||{};applyQ()}}catch(e){if(/permission/i.test(e.code||e.message||''))S.wait=1}if(S.team==='gym'){watch();flush()}})().catch(e=>{S.err='인터넷 연결이 안 돼요. 달리기는 할 수 있고, 연결되면 자동으로 올려요.';S.on()});
-      await net},
+      net.then(()=>{if(S.team==='gym')this.older()});await net},
+    /* 누적 거리용: 평소엔 최근 120일만 받으므로, 그보다 오래된 날은 하루 한 번 새로 지난 만큼만 받아 합계로 보관 */
+    async older(){const end=addDay(dkey(),-121);let c=LS.get('old_gym',null)||{to:'2026-12-01',sum:{}};S.old=c.sum;if(c.to>=end)return;
+      try{const v=(await db.ref('gym/rw/runs').orderByKey().startAt(addDay(c.to,1)).endAt(end).get()).val()||{},sum=JSON.parse(JSON.stringify(c.sum)),min=(S.meta?.min||1)*1000;
+        for(const o of Object.values(v))for(const[r,L]of Object.entries(o)){let m=0;for(const x of Object.values(L))if(!x.no&&!needChk(x))m+=x.m;if(m){const q=sum[r]=sum[r]||{m:0,n:0};q.m+=m;if(m>=min)q.n++}}
+        c={to:end,sum};LS.set('old_gym',c);S.old=sum;S.on()}catch(e){}},
     async open(team){Object.assign(S,{meta:null,members:{},runs:{},days:{},cheers:{},live:{}});S.team=team;loadCache();applyQ();S.on();await connect();
       const m=(await db.ref(base()+'meta').get()).val();if(!m)return false;S.meta=m;S.members=(await db.ref(base()+'members').get()).val()||{};
       S.admin=(await db.ref(base()+'admins/'+uid).get().catch(()=>null))?.exists()||false;watch();flush();return true},

@@ -4278,18 +4278,19 @@ const rwSpan=(a,b)=>a.slice(5).replace('-','/')+' ~ '+b.slice(5).replace('-','/'
 const rwNeed=r=>!r.chk&&!!(r.odd||r.src==='hand'||(r.src==='photo'&&(r.fix||r.dup)));
 async function rwLoad(from,to){const q=FB_ON()?(await gref('rw/runs').orderByKey().startAt(from).endAt(to).get()).val():{};
   const mem=FB_ON()?(await gref('rw/members').get()).val():{},meta=FB_ON()?(await gref('rw/meta').get()).val():null;return{runs:q||{},mem:mem||{},min:((meta&&+meta.min)||1)*1000}}
-function rwBoard(D,a,b,by){const M={};let pend=0;for(const d in D.runs){if(d<a||d>b)continue;for(const id in D.runs[d]){const p=D.mem[id];if(!p||p.off||id===OWNER_ID||/^c\d{6}$/.test(id))continue;let day=0;
+function rwBoard(D,a,b,by){const M={};let pend=0;for(const d in D.runs){if(d<a||d>b)continue;for(const id in D.runs[d]){const p=D.mem[id];if(!p||p.off)continue;let day=0;
       for(const r of Object.values(D.runs[d][id]||{})){if(!r||r.no)continue;if(rwNeed(r)){pend++;continue}day+=+r.m||0}
       if(!day)continue;const o=M[id]=M[id]||{id,nick:p.n||'회원',m:0,n:0};o.m+=day;if(day>=D.min)o.n++}}
   const key=by==='days'?o=>[o.n,o.m]:o=>[o.m,o.n];const L=Object.values(M).filter(o=>by!=='days'||o.n>0).sort((x,y)=>{const A=key(x),B=key(y);return B[0]-A[0]||B[1]-A[1]});
   L.forEach((o,i)=>{const q=L[i-1];o.r=q&&key(q).join()===key(o).join()?q.r:i+1});return{L,pend}}
-function rwPrize(L){const c=rwCfg();return L.map(o=>{const a=c.p[o.r-1]||0,j=c.join&&o.n>=c.days?c.join:0;return{id:o.id,nick:o.nick,r:o.r,n:o.n,m:o.m,cr:a+j}}).filter(o=>o.cr>0)}
+/* 순위에는 관장·코치도 들어가지만 크레딧은 회원끼리 다시 매긴 등수로 */
+function rwPrize(L0){const c=rwCfg(),key=o=>o.n+'/'+o.m,L=L0.filter(o=>o.id!==OWNER_ID&&!/^c\d{6}$/.test(o.id)).map(o=>({...o}));L.forEach((o,i)=>{const q=L[i-1];o.r=q&&key(q)===key(o)?q.r:i+1});return L.map(o=>{const a=c.p[o.r-1]||0,j=c.join&&o.n>=c.days?c.join:0;return{id:o.id,nick:o.nick,r:o.r,n:o.n,m:o.m,cr:a+j}}).filter(o=>o.cr>0)}
 const rwKm=m=>(Math.floor(m/100)/10).toFixed(1);
 async function renderRwRank(){const box=$('#rkList'),md0=rkMode,c=rwCfg(),T=TODAY(),mon=rwMon();
   const a=md0==='rw_mm'?T.slice(0,8)+'01':md0==='rw_last'?dAdd(mon,-7):mon,b=md0==='rw_last'?dAdd(mon,-1):T,by=md0==='rw_wd'?'days':md0==='rw_last'?c.by:'dist';
   let R,all;try{const D=await rwLoad(a,b);R=rwBoard(D,a,b,by);all=Object.fromEntries((await DB.all()).filter(m=>m&&m.id).map(m=>[m.id,m]))}catch(e){box.innerHTML='<div class="small">기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>';return}
   if(rkMode!==md0)return;const paid=md0==='rw_last'&&((local.meta.rwpaid||{})[a]);const pz=Object.fromEntries((paid&&paid.done?funArr(paid.list):[]).map(x=>[x.id,x.cr]));
-  box.innerHTML=`<div class="small" style="margin-bottom:8px">${rwSpan(a,b)}${c.on&&md0!=='rw_mm'?`<br><b>매주 크레딧</b> ${esc(rwPzTxt())}`:''}${md0==='rw_last'&&c.on&&R.L.length?`<br>${paid&&paid.done?'크레딧을 지급했어요.':'관장님 확인 뒤 크레딧을 드려요.'}`:''}</div><button class="btn sm" id="rwGo" style="background:#F7C600;color:#171B1F;border:0;margin-bottom:8px;width:100%">달린 기록 올리기</button>`;
+  box.innerHTML=`<div class="small" style="margin-bottom:8px">${rwSpan(a,b)}${c.on&&md0!=='rw_mm'?`<br><b>매주 크레딧</b> ${esc(rwPzTxt())}`:''}${md0==='rw_last'&&c.on&&R.L.length?`<br>${paid&&paid.done?'크레딧을 지급했어요.':'관장님 확인 뒤 크레딧을 드려요.'} 크레딧은 관장님·코치님을 빼고 회원 순서대로 드려요.`:''}</div><button class="btn sm" id="rwGo" style="background:#F7C600;color:#171B1F;border:0;margin-bottom:8px;width:100%">달린 기록 올리기</button>`;
   $('#rwGo').onclick=()=>openRoadwork();
   if(!R.L.length){box.insertAdjacentHTML('beforeend',`<div class="small">${md0==='rw_last'?'지난주 기록이 없어요.':'아직 기록이 없어요. 먼저 뛰고 첫 1등이 되어 보세요!'}</div>`);return}
   R.L.slice(0,30).forEach((o,i)=>{const d=document.createElement('div');d.className='rk'+(ME&&o.id===ME.id?' me':'');const m=all[o.id];d.innerHTML=`<span class="no num" style="color:${o.r<=3?['#D49A00','#8A94A6','#B0693A'][o.r-1]:'var(--muted)'}">${o.r}</span><canvas width="80" height="80"></canvas><div class="grow">${esc(o.nick)}<div class="small">${by==='days'?rwKm(o.m)+'km':'뛴 날 '+o.n+'일'}${pz[o.id]?` · 크레딧 +${pz[o.id]}`:''}</div></div><b class="num">${by==='days'?o.n+'일':rwKm(o.m)+'km'}</b>`;box.appendChild(d);if(m)avatarTo(d.querySelector('canvas'),m.equip,{h:44,noFx:true,pad:3})})}
