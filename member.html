@@ -2804,7 +2804,7 @@ function openArcade(){let AG=(()=>{try{return localStorage.getItem('nnn_arcgrp')
 /* 아침 로드워크: 별도 달리기 앱(run/)을 맵에서 바로 열기 */
 function openRoadwork(){
   /* 회원번호 로그인을 로드워크에 넘김(이름표만, 비밀번호는 안 넘김) */
-  try{if(ME&&FB_ON()&&!(ME.demo&&!isStaff(ME))&&!isGuest())localStorage.setItem('nnnrun_gym',JSON.stringify({id:String(ME.id),n:(isOwner(ME)?'관장님':isStaff(ME)?ME.name:(ME.nick||maskName(ME.name))).slice(0,10),staff:isStaff(ME),pz:rwCfg().on?rwPzTxt():'',cf:rwCfg()}));else localStorage.removeItem('nnnrun_gym')}catch(e){}
+  try{if(ME&&FB_ON()&&!(ME.demo&&!isStaff(ME))&&!isGuest())localStorage.setItem('nnnrun_gym',JSON.stringify({id:String(ME.id),n:(isOwner(ME)?'관장님':isStaff(ME)||ME.pro?ME.name:(ME.nick||maskName(ME.name))).slice(0,10),pt:!isStaff(ME)&&ME.pro?1:0,staff:isStaff(ME),pz:rwCfg().on?rwPzTxt():'',cf:rwCfg()}));else localStorage.removeItem('nnnrun_gym')}catch(e){}
   playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'})}
 function playArcade(g){if(!g)return;stopWorld();let r=$('#arcRoot');if(r)r.remove();r=document.createElement('div');r.id='arcRoot';
   r.innerHTML=`<div class="arch"><b>${esc(g.name)}</b><button id="arcNew" aria-label="새 창으로 열기">새 창</button><button id="arcX">맵으로</button></div><iframe src="${g.href}" title="${esc(g.name)}" allow="fullscreen; autoplay; accelerometer; gyroscope; microphone; geolocation; screen-wake-lock" allowfullscreen></iframe>`;
@@ -4280,7 +4280,7 @@ async function rwLoad(from,to){const q=FB_ON()?(await gref('rw/runs').orderByKey
   const mem=FB_ON()?(await gref('rw/members').get()).val():{},meta=FB_ON()?(await gref('rw/meta').get()).val():null;return{runs:q||{},mem:mem||{},min:((meta&&+meta.min)||1)*1000}}
 function rwBoard(D,a,b,by){const M={};let pend=0;for(const d in D.runs){if(d<a||d>b)continue;for(const id in D.runs[d]){const p=D.mem[id];if(!p||p.off)continue;let day=0;
       for(const r of Object.values(D.runs[d][id]||{})){if(!r||r.no)continue;if(rwNeed(r)){pend++;continue}day+=+r.m||0}
-      if(!day)continue;const o=M[id]=M[id]||{id,nick:p.n||'회원',m:0,n:0};o.m+=day;if(day>=D.min)o.n++}}
+      if(!day)continue;const o=M[id]=M[id]||{id,nick:(p.n||'회원')+(p.pt?' 프로':''),m:0,n:0};o.m+=day;if(day>=D.min)o.n++}}
   const key=by==='days'?o=>[o.n,o.m]:o=>[o.m,o.n];const L=Object.values(M).filter(o=>by!=='days'||o.n>0).sort((x,y)=>{const A=key(x),B=key(y);return B[0]-A[0]||B[1]-A[1]});
   L.forEach((o,i)=>{const q=L[i-1];o.r=q&&key(q).join()===key(o).join()?q.r:i+1});return{L,pend}}
 /* 순위에는 관장·코치도 들어가지만 크레딧은 회원끼리 다시 매긴 등수로 */
@@ -4304,6 +4304,10 @@ async function rwPay(wk){if(!IS_ADMIN||RW_BUSY||!FB_ON())return null;RW_BUSY=tru
     if(m&&has(m)){ok++;sum+=x.cr}else miss++}
   const out=Object.assign({},rec,{lock:null,at:Date.now(),done:miss?null:true});await gref('meta/rwpaid/'+wk).set(clean(out));
   const P=Object.assign({},local.meta.rwpaid||{},{[wk]:clean(out)});for(const k of Object.keys(P).sort().slice(0,-12)){delete P[k];gref('meta/rwpaid/'+k).set(null).catch(()=>{})}local.meta.rwpaid=P;return{ok,miss,sum}}finally{RW_BUSY=false}}
+/* 프로선수 등록·해제를 로드워크 이름에 맞춤 (박혜선 프로). 이미 같이 뛰는 회원만 */
+async function rwPros(only){if(!IS_ADMIN||!FB_ON())return;try{const mem=(await gref('rw/members').get()).val()||{};
+  await Promise.all(Object.keys(mem).filter(id=>(!only||id===only)&&!/^(owner|c\d{6})$/.test(id)).map(async id=>{const v=(await gref('private/'+id).get()).val(),p=mem[id];if(!v||!v.name)return;const nm=String(v.name).slice(0,10);
+    if(v.pro?(!p.pt||p.n!==nm):p.pt){const o={...p,n:v.pro?nm:maskName(v.name).slice(0,10)};if(v.pro)o.pt=1;else delete o.pt;await gref('rw/members/'+id).set(clean(o))}}))}catch(e){console.warn('rwPros',e)}}
 async function rwAdmin(){const box=$('#rwAdmBox');if(!box||!IS_ADMIN||!FB_ON())return;const c=rwCfg(),wk=dAdd(rwMon(),-7),end=dAdd(wk,6);let D,B,paid;
   try{D=await rwLoad(wk,end);B=rwBoard(D,wk,end,c.by);paid=(await gref('meta/rwpaid/'+wk).get()).val()}catch(e){box.textContent='기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
   if(paid)local.meta.rwpaid=Object.assign({},local.meta.rwpaid||{},{[wk]:paid});const list=paid?funArr(paid.list):rwPrize(B.L),sum=list.reduce((a,x)=>a+x.cr,0);
@@ -5447,7 +5451,7 @@ async function openAdmin(){{const rb=$('#admRefresh');if(rb&&!rb.dataset.b){rb.d
 }
 function setATab(k){if(k==='mem')setTimeout(renderAttAdmin,50);if(ALAY!=='old'){if(k==='biz')k='ops';if(k==='lock')k='mem'}if(!['today','mem','biz','staff','lock','ops','set'].includes(k))k='today';if(k==='lock'||(k==='mem'&&ALAY!=='old'))renderLockers();if(k==='staff'){renderStaffAdmin();chatBadge('owner')}$$('#v-admin [data-atab]').forEach(el=>{if(el.id==='dueBanner'||el.id==='hrCard')el.classList.toggle('offtab',el.dataset.atab!==k);else el.hidden=el.dataset.atab!==k});$$('#atabs [data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===k));try{localStorage.setItem('nnn_atab',k)}catch(e){}}
 $$('#atabs [data-at]').forEach(b=>b.onclick=()=>{setATab(b.dataset.at);window.scrollTo({top:0,behavior:'smooth'})});
-async function renderADash(){const box=$('#adash');if(!box)return;try{renderTkReq()}catch(e){}try{sparAutoPay()}catch(e){}try{rwAdmin()}catch(e){}try{renderOvAdm()}catch(e){}const all=(await DB.all()).filter(m=>!m.demo);let pays=[];try{pays=await DB.pays()}catch(e){}
+async function renderADash(){const box=$('#adash');if(!box)return;try{renderTkReq()}catch(e){}try{sparAutoPay()}catch(e){}try{rwPros().then(rwAdmin)}catch(e){}try{renderOvAdm()}catch(e){}const all=(await DB.all()).filter(m=>!m.demo);let pays=[];try{pays=await DB.pays()}catch(e){}
   const pend=all.filter(m=>!m.approvedAt).length,payN=pays.filter(x=>x.status==='pending').length,dueN=dueItems(all).length,today=all.filter(m=>m.last===TODAY()).length,soon=all.filter(m=>memGroup(m)==='soon').length,valid=all.filter(m=>['active','soon'].includes(memGroup(m))).length;
   const mon=TODAY().slice(0,7);const sales=pays.filter(x=>x&&x.status==='done').map(normSale).filter(x=>x.date.startsWith(mon)).reduce((s,x)=>s+x.amount,0);
   const tiles=[['승인 대기',pend,'mem','pending',pend?'hot':''],['결제 확인',payN,'today','pay',payN?'hot':''],['보낼 안내',dueN,'today','due',dueN?'warn':''],['오늘 출석',today,'mem','all',''],['7일 내 만료',soon,'mem','soon',soon?'warn':''],['유효 회원',valid,'mem','valid',''],['이달 매출',manS(sales)+'원','sales','',''],['공지 팝업',noticesAll().filter(n=>nActive(n)).length,'notice','','']];
@@ -5557,7 +5561,7 @@ async function admDetail(id,_fresh){const tk=++ADT;let m=_fresh||null,syncing=fa
     el.querySelector('#admCps').onclick=()=>{close();admCoupons(m.id)};el.querySelector('#admGrp').onclick=()=>{close();openGrape(m,true,()=>{renderAdmRows();admDetail(m.id)})};
     el.querySelector('#admGuard').onclick=()=>{close();openGuardSheet(m)};
     el.querySelector('#admXfer').onclick=()=>{close();openTransfer(m)};
- el.querySelector('#admPro').onclick=async()=>{const on=!m.pro;if(!confirm(on?`${m.name} 님을 프로선수로 등록할까요?\n등록비 없이 기간 상관없이 출석할 수 있어요.`:`${m.name} 님의 프로선수 등록을 풀까요?\n다시 등록 기간 기준으로 출석해요.`))return;m.pro=on?true:null;if(on)m.proAt=TODAY();const ok=await DB.savePriv(m);toast(on?'🥊 프로선수로 등록했어요':'프로선수 등록을 풀었어요');close();renderAdmRows();try{renderDue()}catch(e){}admDetail(m.id)};
+ el.querySelector('#admPro').onclick=async()=>{const on=!m.pro;if(!confirm(on?`${m.name} 님을 프로선수로 등록할까요?\n등록비 없이 기간 상관없이 출석할 수 있어요.`:`${m.name} 님의 프로선수 등록을 풀까요?\n다시 등록 기간 기준으로 출석해요.`))return;m.pro=on?true:null;if(on)m.proAt=TODAY();const ok=await DB.savePriv(m);rwPros(m.id);toast(on?'🥊 프로선수로 등록했어요':'프로선수 등록을 풀었어요');close();renderAdmRows();try{renderDue()}catch(e){}admDetail(m.id)};
  el.querySelector('#admRefund').onclick=()=>refundMember(m,()=>{close();renderAdmRows();try{renderDue()}catch(e){}});
     el.querySelector('#admDel').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제돼요 (되돌릴 수 없어요)';return}if(await deleteMember(m)){close();renderAdmRows()}};
     el.querySelector('#admVcf').onclick=()=>download(`NNN_${m.id}_${m.name}.vcf`,vcard(m),'text/vcard')});
