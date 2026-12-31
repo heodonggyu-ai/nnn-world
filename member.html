@@ -1280,6 +1280,7 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
     <div class="row"><h3 style="font-size:20px" class="grow">회원 <span class="small num" id="admCnt"></span></h3>
       <button class="btn sm ghost" id="expVcf">연락처(.vcf)</button><button class="btn sm ghost" id="expCsv">엑셀(.csv)</button></div>
       <button class="btn sm red" id="crBoardBtn">🪙 회원 크레딧 현황표 (차감·지급)</button>
+      <button class="btn ghost" id="vcfBtn">📇 회원 연락처 폰에 저장하기 (이름 회원님)</button>
       <button class="btn ghost" id="appInvBtn">📲 앱 안 쓰는 회원에게 설치 안내 문자</button>
       <button class="btn red" id="manAdd">➕ 회원 직접 등록 (앱 가입 안 한 분)</button>
       <button class="btn sm gold" id="impBtn">다른 프로그램에서 회원·기간 가져오기 (엑셀·복사 붙여넣기)</button><div id="impLast"></div>
@@ -3922,6 +3923,12 @@ async function openAppInvite(){const all=(await DB.all()).filter(appUnused).sort
     <p class="small" style="margin:0">문자를 보내고 돌아오면 ✓ 표시가 남아요. 회원이 앱에 한 번 들어오면 이 목록에서 빠져요.</p><button class="btn ghost" data-close>닫기</button>`,(el)=>{
     el.querySelectorAll('[data-ai]').forEach(b=>b.onclick=async()=>{const m=all.find(x=>x.id===b.dataset.ai);if(!m)return;const href=smsHref({phone:m.phone},appInvText(m));m.appInv=TODAY();try{await DB.savePriv(m)}catch(e){}b.classList.replace('red','ghost');const row=b.parentElement.querySelector('.grow');if(row&&!row.querySelector('.small[style]'))row.insertAdjacentHTML('beforeend',`<div class="small" style="color:#2E7D5B">✓ 방금 보냄</div>`);location.href=href})})}
 $('#appInvBtn').onclick=()=>openAppInvite();
+/* 회원 연락처를 vCard(.vcf)로: 폰에서 열면 '홍길동 회원님'으로 한 번에 저장 · 보호자 번호는 같은 연락처에 '보호자'로 */
+async function memberVcf(){const all=(await DB.all()).filter(m=>!m.demo&&!isStaff(m)&&m.name&&(m.phone||m.gPhone)&&(()=>{const g=memGroup(m);return g!=='old'})());const D=p=>String(p||'').replace(/\D/g,'');const seen=new Set();const out=[];
+  all.forEach(m=>{const ph=D(m.phone),gp=D(m.gPhone);const nm=m.name.replace(/\d+$/,'')+' 회원님';const k=nm+ph;if(seen.has(k))return;seen.add(k);
+    out.push(['BEGIN:VCARD','VERSION:3.0','FN:'+nm,'N:'+nm+';;;;',ph?'TEL;TYPE=CELL:'+ph:'',gp&&gp!==ph?'TEL;TYPE=보호자:'+gp:'','ORG:탕정 엔엔엔복싱','NOTE:회원번호 '+m.id,'END:VCARD'].filter(Boolean).join('\r\n'))});
+  download(`NNN_회원연락처_${TODAY()}.vcf`,out.join('\r\n'),'text/vcard');toast(`회원 ${out.length}명 연락처 파일을 만들었어요. 폰에서 열면 연락처에 저장돼요`,4500)}
+$('#vcfBtn').onclick=()=>memberVcf();
 $('#impBtn').onclick=()=>openImport();$('#lkImp').onclick=()=>openImport('lk');
 
 async function memoAdd(mid,text,tag='etc'){text=String(text||'').trim().slice(0,500);if(!text)return false;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);return hset(`memos/${mid}/${id}`,{text,tag,at:Date.now()})}
