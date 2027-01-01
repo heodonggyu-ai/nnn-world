@@ -100,7 +100,7 @@ async card(d,id){const x=raw(d,S.me,id);if(!x)return;const H=this.x?.id===id?thi
   g.fillStyle='#fff';g.textAlign='right';fit(myName(),54,800,F,600);g.fillText(myName(),1020,170);g.fillStyle='#C9D0D5';g.font=`600 40px ${F}`;g.fillText(d.replace(/-/g,'. '),1020,232);
   g.textAlign='left';g.fillStyle='#F7C600';g.font=`700 430px ${N}`;const v=km(x.m,2);g.fillText(v,52,700);const w=g.measureText(v).width;g.fillStyle='#fff';g.font=`700 100px ${N}`;if(w<870)g.fillText('km',70+w,700);
   g.fillStyle='#C9D0D5';g.font=`600 40px ${F}`;g.fillText('시간',60,800);g.fillText('1km 페이스',460,800);g.fillStyle='#fff';g.font=`700 120px ${N}`;g.fillText(hms(x.s),56,910);g.fillText(pace(x.s/x.m*1000),456,910);
-  g.fillStyle='#fff';fit(H[0][0],68,800,F);g.fillText(H[0][0],60,1050);g.textAlign='center';g.fillStyle='#fff';g.font=`800 48px ${F}`;g.fillText('탕정 엔엔엔복싱 로드워크',540,1840);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),f=new File([b],`로드워크_${d}.jpg`,{type:'image/jpeg'}),u=URL.createObjectURL(b);
+  g.fillStyle='#fff';fit(H[0][0],68,800,F);g.fillText(H[0][0],60,1050);g.textAlign='center';g.fillStyle='#fff';g.font=`800 48px ${F}`;g.fillText('달려라 NNN · 탕정 엔엔엔복싱',540,1840);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),f=new File([b],`달려라NNN_${d}.jpg`,{type:'image/jpeg'}),u=URL.createObjectURL(b);
   sheet(`<h2>인스타용 사진</h2><img class="shot tall" src="${u}" alt="달린 기록 사진"><button class="btn main" id="sv">공유하거나 저장하기</button><p class="sub">버튼이 안 되면 사진을 길게 눌러 저장해 주세요.</p>${closeB}`);
   $('#sv').onclick=async()=>{try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=u;a.download=f.name;a.click();toast('사진을 저장했어요')}}};
