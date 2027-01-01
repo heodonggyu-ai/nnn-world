@@ -52,7 +52,7 @@ function canvas(i,w,maxH){const k=Math.min(w/i.naturalWidth,maxH/i.naturalHeight
 /* mode: gray=회색(어두우면 뒤집기), white=밝은 글자만, 색 있는 바탕·사진 위 글씨용 */
 function prep(i,w,mode){const c=canvas(i,w,w*2.6),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),a=d.data;let s=0;for(let k=0;k<a.length;k+=4){const y=a[k]*.3+a[k+1]*.59+a[k+2]*.11;a[k+3]=y;s+=y}const inv=s/(a.length/4)<118;
   for(let k=0;k<a.length;k+=4){let y=a[k+3];if(mode==='white')y=y>205?0:255;else if(inv)y=255-y;a[k]=a[k+1]=a[k+2]=y;a[k+3]=255}x.putImageData(d,0,0);return c}
-function small(i){for(const[w,q]of[[720,.62],[600,.5],[480,.42],[360,.35]]){const s=canvas(i,w,w*2.4).toDataURL('image/jpeg',q);if(s.length<190000)return s}return''}
+function small(i,lim=190000){for(const[w,q]of[[720,.62],[600,.5],[480,.42],[360,.35]]){const s=canvas(i,w,w*2.4).toDataURL('image/jpeg',q);if(s.length<lim)return s}const s=canvas(i,300,700).toDataURL('image/jpeg',.3);return s.length<190000?s:''}
 async function hash(file){try{const b=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());return[...new Uint8Array(b)].slice(0,10).map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
 let lib,wk;const say={};
 function worker(){lib=lib||new Promise((ok,no)=>{if(g.Tesseract)return ok();const s=document.createElement('script');s.src='../ocr/tesseract.min.js';s.onload=ok;s.onerror=()=>{lib=null;no(Error('글자 읽기 도구를 받지 못했어요.'))};document.head.append(s)});

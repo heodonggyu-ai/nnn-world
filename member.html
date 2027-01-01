@@ -2890,7 +2890,7 @@ function openRoadwork(){
   try{if(ME&&FB_ON()&&!(ME.demo&&!isStaff(ME))&&!isGuest())localStorage.setItem('nnnrun_gym',JSON.stringify({id:String(ME.id),n:(isOwner(ME)?'관장님':isStaff(ME)||ME.pro?ME.name:(ME.nick||maskName(ME.name))).slice(0,10),pt:!isStaff(ME)&&ME.pro?1:0,staff:isStaff(ME),pz:rwCfg().on?rwPzTxt():'',cf:rwCfg()}));else localStorage.removeItem('nnnrun_gym')}catch(e){}
   playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'})}
 function playArcade(g){if(!g)return;stopWorld();let r=$('#arcRoot');if(r)r.remove();r=document.createElement('div');r.id='arcRoot';
-  r.innerHTML=`<div class="arch"><b>${esc(g.name)}</b><button id="arcNew" aria-label="새 창으로 열기">새 창</button><button id="arcX">맵으로</button></div><iframe src="${g.href}" title="${esc(g.name)}" allow="fullscreen; autoplay; accelerometer; gyroscope; microphone; geolocation; screen-wake-lock" allowfullscreen></iframe>`;
+  r.innerHTML=`<div class="arch"><b>${esc(g.name)}</b><button id="arcNew" aria-label="새 창으로 열기">새 창</button><button id="arcX">맵으로</button></div><iframe src="${g.href}" title="${esc(g.name)}" allow="fullscreen; autoplay; accelerometer; gyroscope; microphone; geolocation; screen-wake-lock; web-share" allowfullscreen></iframe>`;
   document.body.appendChild(r);
   r.querySelector('#arcX').onclick=()=>{r.remove();try{syncGameStats()}catch(e){}if(!$('#v-world').hidden&&!$('#t-map').hidden)startWorld()};
   r.querySelector('#arcNew').onclick=()=>{try{window.open(g.href,'_blank','noopener')}catch(e){location.href=g.href}};
@@ -4372,8 +4372,10 @@ async function renderRank(){try{syncGameStats()}catch(e){}
 
 /* ================= 로드워크 랭킹 · 매주 크레딧 =================
    월~일 한 주. 관장 확인 전(직접 입력·숫자 고친 사진 등)·제외된 기록은 순위에서 빠짐. 지급은 관장 기기에서만, 한 주에 한 번 */
-const RW_DEF={on:true,auto:false,by:'days',p:[500,300,200],join:100,days:3};
-const rwCfg=()=>{const c=Object.assign({},RW_DEF,(local.meta&&local.meta.rwp)||{});c.p=[0,1,2].map(i=>+(funArr(c.p)[i])||0);return c};
+const RW_DEF={on:true,show:false,auto:false,by:'days',p:[500,300,200],join:100,days:3};
+/* 공동 목표: 한 달 동안 다 같이 달린 거리. from=처음 시작한 달 */
+const RW_GOAL={on:true,km:1000,cr:100,from:'2027-01'};
+const rwCfg=()=>{const c=Object.assign({},RW_DEF,(local.meta&&local.meta.rwp)||{});c.p=[0,1,2].map(i=>+(funArr(c.p)[i])||0);c.goal=Object.assign({},RW_GOAL,c.goal||{});return c};
 const rwPzTxt=()=>{const c=rwCfg();return`${c.by==='days'?'뛴 날 많은 순':'거리 긴 순'} · ${c.p.map((v,i)=>v?`${i+1}등 ${v}`:'').filter(Boolean).join(' · ')}${c.join?` · 주 ${c.days}일 이상 뛰면 누구나 ${c.join}`:''}`};
 const rwMon=(d=TODAY())=>dAdd(d,-((new Date(d+'T00:00:00').getDay()+6)%7));
 const rwSpan=(a,b)=>a.slice(5).replace('-','/')+' ~ '+b.slice(5).replace('-','/');
@@ -4382,7 +4384,7 @@ async function rwLoad(from,to){const q=FB_ON()?(await gref('rw/runs').orderByKey
   const mem=FB_ON()?(await gref('rw/members').get()).val():{},meta=FB_ON()?(await gref('rw/meta').get()).val():null;return{runs:q||{},mem:mem||{},min:((meta&&+meta.min)||1)*1000}}
 function rwBoard(D,a,b,by){const M={};let pend=0;for(const d in D.runs){if(d<a||d>b)continue;for(const id in D.runs[d]){const p=D.mem[id];if(!p||p.off)continue;let day=0;
       for(const r of Object.values(D.runs[d][id]||{})){if(!r||r.no)continue;if(rwNeed(r)){pend++;continue}day+=+r.m||0}
-      if(!day)continue;const o=M[id]=M[id]||{id,nick:(p.n||'회원')+(p.pt?' 프로':''),m:0,n:0};o.m+=day;if(day>=D.min)o.n++}}
+      if(!day)continue;const o=M[id]=M[id]||{id,nick:(p.n||'회원')+(p.pt?' 프로':/^c\d{6}$/.test(id)&&!/코치$/.test(p.n||'')?' 코치':''),m:0,n:0};o.m+=day;if(day>=D.min)o.n++}}
   const key=by==='days'?o=>[o.n,o.m]:o=>[o.m,o.n];const L=Object.values(M).filter(o=>by!=='days'||o.n>0).sort((x,y)=>{const A=key(x),B=key(y);return B[0]-A[0]||B[1]-A[1]});
   L.forEach((o,i)=>{const q=L[i-1];o.r=q&&key(q).join()===key(o).join()?q.r:i+1});return{L,pend}}
 /* 순위에는 관장·코치도 들어가지만 크레딧은 회원끼리 다시 매긴 등수로 */
@@ -4392,20 +4394,33 @@ async function renderRwRank(){const box=$('#rkList'),md0=rkMode,c=rwCfg(),T=TODA
   const a=md0==='rw_mm'?T.slice(0,8)+'01':md0==='rw_last'?dAdd(mon,-7):mon,b=md0==='rw_last'?dAdd(mon,-1):T,by=md0==='rw_wd'?'days':md0==='rw_last'?c.by:'dist';
   let R,all;try{const D=await rwLoad(a,b);R=rwBoard(D,a,b,by);all=Object.fromEntries((await DB.all()).filter(m=>m&&m.id).map(m=>[m.id,m]))}catch(e){box.innerHTML='<div class="small">기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>';return}
   if(rkMode!==md0)return;const paid=md0==='rw_last'&&((local.meta.rwpaid||{})[a]);const pz=Object.fromEntries((paid&&paid.done?funArr(paid.list):[]).map(x=>[x.id,x.cr]));
-  box.innerHTML=`<div class="small" style="margin-bottom:8px">${rwSpan(a,b)}${c.on&&md0!=='rw_mm'?`<br><b>매주 크레딧</b> ${esc(rwPzTxt())}`:''}${md0==='rw_last'&&c.on&&R.L.length?`<br>${paid&&paid.done?'크레딧을 지급했어요.':'관장님 확인 뒤 크레딧을 드려요.'} 크레딧은 관장님·코치님을 빼고 회원 순서대로 드려요.`:''}</div><button class="btn sm" id="rwGo" style="background:#F7C600;color:#171B1F;border:0;margin-bottom:8px;width:100%">달린 기록 올리기</button>`;
+  box.innerHTML=`<div class="small" style="margin-bottom:8px">${rwSpan(a,b)}${c.show&&c.on&&md0!=='rw_mm'?`<br><b>매주 크레딧</b> ${esc(rwPzTxt())}`:''}${md0==='rw_last'&&c.show&&c.on&&R.L.length?`<br>${paid&&paid.done?'크레딧을 지급했어요.':'관장님 확인 뒤 크레딧을 드려요.'} 크레딧은 관장님·코치님을 빼고 회원 순서대로 드려요.`:''}</div><button class="btn sm" id="rwGo" style="background:#F7C600;color:#171B1F;border:0;margin-bottom:8px;width:100%">달린 기록 올리기</button>`;
   $('#rwGo').onclick=()=>openRoadwork();
   if(!R.L.length){box.insertAdjacentHTML('beforeend',`<div class="small">${md0==='rw_last'?'지난주 기록이 없어요.':'아직 기록이 없어요. 먼저 뛰고 첫 1등이 되어 보세요!'}</div>`);return}
-  R.L.slice(0,30).forEach((o,i)=>{const d=document.createElement('div');d.className='rk'+(ME&&o.id===ME.id?' me':'');const m=all[o.id];d.innerHTML=`<span class="no num" style="color:${o.r<=3?['#D49A00','#8A94A6','#B0693A'][o.r-1]:'var(--muted)'}">${o.r}</span><canvas width="80" height="80"></canvas><div class="grow">${esc(o.nick)}<div class="small">${by==='days'?rwKm(o.m)+'km':'뛴 날 '+o.n+'일'}${pz[o.id]?` · 크레딧 +${pz[o.id]}`:''}</div></div><b class="num">${by==='days'?o.n+'일':rwKm(o.m)+'km'}</b>`;box.appendChild(d);if(m)avatarTo(d.querySelector('canvas'),m.equip,{h:44,noFx:true,pad:3})})}
+  R.L.slice(0,30).forEach((o,i)=>{const d=document.createElement('div');d.className='rk'+(ME&&o.id===ME.id?' me':'');const m=all[o.id];d.innerHTML=`<span class="no num" style="color:${o.r<=3?['#D49A00','#8A94A6','#B0693A'][o.r-1]:'var(--muted)'}">${o.r}</span><canvas width="80" height="80"></canvas><div class="grow">${esc(o.nick)}<div class="small">${by==='days'?rwKm(o.m)+'km':'뛴 날 '+o.n+'일'}${c.show&&pz[o.id]?` · 크레딧 +${pz[o.id]}`:''}</div></div><b class="num">${by==='days'?o.n+'일':rwKm(o.m)+'km'}</b>`;box.appendChild(d);if(m)avatarTo(d.querySelector('canvas'),m.equip,{h:44,noFx:true,pad:3})})}
 /* 지급: 명단을 먼저 서버에 확정해 두고 한 명씩 지급. 끊겨도 이어서, 두 번은 안 나감 */
 let RW_BUSY=false;
+async function rwPayout(path,tag,list,whyOf){
+  const tx=await gref(path).transaction(cur=>{if(cur&&(cur.done||Date.now()-(+cur.lock||0)<60000))return;return Object.assign({},cur||{list:clean(list)},{lock:Date.now()})});
+  if(!tx.committed)return null;const rec=tx.snapshot.val();let ok=0,miss=0,sum=0;const has=m=>funArr(m.crLog).some(x=>x&&x.rw===tag);
+  for(const x of funArr(rec.list)){let m=await DB.get(x.id);if(!m)continue;if(!has(m)){m.credits=(+m.credits||0)+x.cr;m.earned=(+m.earned||0)+x.cr;m.crLog=funArr(m.crLog).concat([{a:x.cr,why:whyOf(x),rw:tag,at:Date.now()}]).slice(-30);await DB.save(m);m=await DB.get(x.id)}
+    if(m&&has(m)){ok++;sum+=x.cr}else miss++}
+  const out=clean(Object.assign({},rec,{lock:null,at:Date.now(),done:miss?null:true}));await gref(path).set(out);return{ok,miss,sum,out}}
 async function rwPay(wk){if(!IS_ADMIN||RW_BUSY||!FB_ON())return null;RW_BUSY=true;try{
   const end=dAdd(wk,6);if(end>=TODAY())return null;const D=await rwLoad(wk,end),list=rwPrize(rwBoard(D,wk,end,rwCfg().by).L);if(!list.length)return null;
-  const tx=await gref('meta/rwpaid/'+wk).transaction(cur=>{if(cur&&(cur.done||Date.now()-(+cur.lock||0)<60000))return;return Object.assign({},cur||{list:clean(list)},{lock:Date.now()})});
-  if(!tx.committed)return null;const rec=tx.snapshot.val();let ok=0,miss=0,sum=0;const why=`로드워크 ${rwSpan(wk,end)}`,has=m=>funArr(m.crLog).some(x=>x&&x.rw===wk);
-  for(const x of funArr(rec.list)){let m=await DB.get(x.id);if(!m)continue;if(!has(m)){m.credits=(+m.credits||0)+x.cr;m.earned=(+m.earned||0)+x.cr;m.crLog=funArr(m.crLog).concat([{a:x.cr,why:`${why} ${x.r}등`,rw:wk,at:Date.now()}]).slice(-30);await DB.save(m);m=await DB.get(x.id)}
-    if(m&&has(m)){ok++;sum+=x.cr}else miss++}
-  const out=Object.assign({},rec,{lock:null,at:Date.now(),done:miss?null:true});await gref('meta/rwpaid/'+wk).set(clean(out));
-  const P=Object.assign({},local.meta.rwpaid||{},{[wk]:clean(out)});for(const k of Object.keys(P).sort().slice(0,-12)){delete P[k];gref('meta/rwpaid/'+k).set(null).catch(()=>{})}local.meta.rwpaid=P;return{ok,miss,sum}}finally{RW_BUSY=false}}
+  const r=await rwPayout('meta/rwpaid/'+wk,wk,list,x=>`로드워크 ${rwSpan(wk,end)} ${x.r}등`);if(!r)return null;
+  const P=Object.assign({},local.meta.rwpaid||{},{[wk]:r.out});for(const k of Object.keys(P).sort().slice(0,-12)){delete P[k];gref('meta/rwpaid/'+k).set(null).catch(()=>{})}local.meta.rwpaid=P;return r}finally{RW_BUSY=false}}
+/* 공동 목표: 한 달이 끝난 뒤, 목표를 채웠으면 그 달에 하루라도 뛴 회원 모두에게 */
+const ymEnd=ym=>dAdd(mAdd(ym+'-01',1),0),ymPrev=()=>dAdd(TODAY().slice(0,8)+'01',-1).slice(0,7),ymTxt=ym=>+ym.slice(5)+'월';
+async function rwGoal(ym){const a=ym+'-01',b=ymEnd(ym),D=await rwLoad(a,b),B=rwBoard(D,a,b,'dist'),c=rwCfg().goal,m=B.L.reduce((s,o)=>s+o.m,0);
+  const list=B.L.filter(o=>o.n>0&&o.id!==OWNER_ID&&!/^c\d{6}$/.test(o.id)).map(o=>({id:o.id,nick:o.nick,n:o.n,m:o.m,cr:c.cr}));return{km:m/1000,list,pend:B.pend,hit:m/1000>=c.km}}
+async function rwGoalPay(ym){if(!IS_ADMIN||RW_BUSY||!FB_ON()||ymEnd(ym)>=TODAY())return null;RW_BUSY=true;try{const G=await rwGoal(ym),c=rwCfg().goal;if(!G.hit||!c.cr||!G.list.length)return null;return await rwPayout('meta/rwgoal/'+ym,'g'+ym,G.list,()=>`로드워크 ${ymTxt(ym)} 공동 목표 달성`)}finally{RW_BUSY=false}}
+async function rwGoalBox(){const c=rwCfg();if(!c.on||!c.goal.on)return'';const now=TODAY().slice(0,7),pv=ymPrev();let h='';try{const N=await rwGoal(now);h=`<p style="margin:0"><b style="font-size:16px;color:var(--ink)">${ymTxt(now)} 다 같이</b> ${rwKm(N.km*1000)} / ${c.goal.km.toLocaleString()}km · 채우면 모두 ${c.goal.cr} 크레딧</p>`;
+  if(pv>=c.goal.from){const paid=(await gref('meta/rwgoal/'+pv).get()).val(),G=await rwGoal(pv);
+    if(paid&&paid.done)h+=`<p style="margin:0">${ymTxt(pv)} 공동 목표 <b>지급 완료</b> · ${funArr(paid.list).length}명</p>`;
+    else if(!G.hit&&!paid)h+=`<p style="margin:0">${ymTxt(pv)}은 ${rwKm(G.km*1000)}km로 목표를 못 채웠어요.</p>`;
+    else if(c.goal.cr&&G.list.length){if(c.auto&&!G.pend){const r=await rwGoalPay(pv);if(r&&!r.miss){toast(`${ymTxt(pv)} 공동 목표 크레딧을 ${r.ok}명에게 지급했어요`,3500);return h+`<p style="margin:0">${ymTxt(pv)} 공동 목표 <b>지급 완료</b> · ${r.ok}명</p>`}}
+      h+=`${G.pend?`<p style="margin:0;color:var(--red)">${ymTxt(pv)}에 확인 안 한 기록이 ${G.pend}건 있어요.</p>`:''}<button class="btn red" id="rwGoalB" data-ym="${pv}" data-t="${ymTxt(pv)} 공동 목표 · ${G.list.length}명에게 ${c.goal.cr} 크레딧씩 지급하기">${ymTxt(pv)} 공동 목표 · ${G.list.length}명에게 ${c.goal.cr} 크레딧씩 지급하기</button>`}}}catch(e){console.warn('rwGoal',e)}return h}
 /* 프로선수 등록·해제를 로드워크 이름에 맞춤 (박혜선 프로). 이미 같이 뛰는 회원만 */
 async function rwPros(only){if(!IS_ADMIN||!FB_ON())return;try{const mem=(await gref('rw/members').get()).val()||{};
   await Promise.all(Object.keys(mem).filter(id=>(!only||id===only)&&!/^(owner|c\d{6})$/.test(id)).map(async id=>{const v=(await gref('private/'+id).get()).val(),p=mem[id];if(!v||!v.name)return;const nm=String(v.name).slice(0,10);
@@ -4417,20 +4432,25 @@ async function rwAdmin(){const box=$('#rwAdmBox');if(!box||!IS_ADMIN||!FB_ON())r
   const done=paid&&paid.done;box.innerHTML=`<p style="margin:0">${c.on?esc(rwPzTxt()):'지금은 크레딧을 안 줘요. 랭킹만 보여요.'}</p>
     <p style="margin:8px 0 0"><b style="font-size:16px;color:var(--ink)">지난주 ${rwSpan(wk,end)}</b></p>${list.length&&c.on||done?`<div>${list.map(x=>`<div class="row" style="align-items:center;gap:8px;padding:6px 0;border-top:1px solid #ddd;font-size:15px;color:var(--ink)"><b style="width:34px">${x.r}등</b><span class="grow">${esc(x.nick)} <span class="small">${x.n}일 · ${rwKm(x.m)}km</span></span><b class="num">+${x.cr}</b></div>`).join('')}</div>`:`<p style="margin:0">${B.L.length?'크레딧을 받을 회원이 없어요.':'지난주 기록이 없어요.'}</p>`}
     ${done?`<p style="margin:0"><b>지급 완료</b> · 모두 ${sum} 크레딧</p>`:list.length&&c.on?`${B.pend?`<p style="margin:0;color:var(--red)">확인 안 한 기록이 ${B.pend}건 있어요. 로드워크 → 관리에서 먼저 인정하거나 제외해 주세요.</p>`:''}<button class="btn red" id="rwPayB">${paid?'이어서 지급하기':B.pend?'확인 안 한 기록 빼고 지급하기':`${list.length}명에게 ${sum} 크레딧 지급하기`}</button>`:''}
+    ${await rwGoalBox()}
     <div class="row" style="gap:8px"><button class="btn sm ghost grow" id="rwOpen">기록 확인하기</button><button class="btn sm ghost grow" id="rwSet">크레딧 설정</button></div>`;
   $('#rwOpen').onclick=()=>rwOpenAdmin();$('#rwSet').onclick=()=>rwSetting();
+  const gb=$('#rwGoalB');if(gb)gb.onclick=async()=>{if(gb.dataset.sure!=='1'){gb.dataset.sure='1';gb.textContent='한 번 더 누르면 지급해요';setTimeout(()=>{if(gb.isConnected&&!gb.disabled){gb.dataset.sure='';gb.textContent=gb.dataset.t}},4000);return}gb.disabled=true;gb.textContent='지급하는 중…';let r=null;try{r=await rwGoalPay(gb.dataset.ym)}catch(e){console.error('rwGoalPay',e)}toast(!r?'지급하지 못했어요. 1분 뒤 다시 눌러 주세요':r.miss?`${r.ok}명 지급, ${r.miss}명 실패. 다시 눌러 이어서 지급해 주세요`:`${r.ok}명에게 ${r.sum} 크레딧을 지급했어요`,3500);rwAdmin()};
   const pb=$('#rwPayB');if(pb)pb.onclick=async()=>{if(pb.dataset.sure!=='1'){pb.dataset.sure='1';const o=pb.textContent;pb.textContent=`한 번 더 누르면 ${sum} 크레딧이 나가요`;setTimeout(()=>{if(pb.isConnected&&!pb.disabled){pb.dataset.sure='';pb.textContent=o}},4000);return}
     pb.disabled=true;pb.textContent='지급하는 중…';let r=null;try{r=await rwPay(wk)}catch(e){console.error('rwPay',e)}toast(!r?'지급하지 못했어요. 1분 뒤 다시 눌러 주세요':r.miss?`${r.ok}명 지급, ${r.miss}명은 실패했어요. 다시 눌러 이어서 지급해 주세요`:`${r.ok}명에게 ${r.sum} 크레딧을 지급했어요`,3500);rwAdmin()}}
 /* 관장 메뉴에서 바로 로드워크 관리 열기 */
 function rwOpenAdmin(){try{localStorage.setItem('nnnrun_gym',JSON.stringify({id:OWNER_ID,n:'관장님',staff:true,pz:rwCfg().on?rwPzTxt():'',cf:rwCfg()}))}catch(e){}playArcade({id:'run',app:1,name:'아침 로드워크',href:GHUB+'run/'});const x=$('#arcX');if(x)x.addEventListener('click',()=>setTimeout(rwAdmin,300))}
 function rwSetting(){const c=rwCfg();const f=(id,l,v)=>`<div class="field" style="margin:0;flex:1"><label for="${id}">${l}</label><input id="${id}" inputmode="numeric" value="${v}"></div>`;
   sheet(`<h2>로드워크 크레딧 설정</h2><label class="check" style="margin:0"><input type="checkbox" id="rwOn" ${c.on?'checked':''}><span><b>매주 랭킹 크레딧 주기</b></span></label>
+    <label class="check" style="margin:0"><input type="checkbox" id="rwSh" ${c.show?'checked':''}><span><b>회원 화면에 크레딧 안내 보이기</b></span></label>
     <div class="field" style="margin:0"><label for="rwBy">순위 기준</label><select id="rwBy"><option value="days" ${c.by==='days'?'selected':''}>뛴 날 많은 순 (같으면 거리)</option><option value="dist" ${c.by==='dist'?'selected':''}>거리 긴 순</option></select></div>
     <div class="row" style="gap:8px">${f('rwP1','1등',c.p[0])}${f('rwP2','2등',c.p[1])}${f('rwP3','3등',c.p[2])}</div><div class="row" style="gap:8px">${f('rwD','참여상: 주 며칠 이상',c.days)}${f('rwJ','참여상 크레딧',c.join)}</div>
+    <label class="check" style="margin:0"><input type="checkbox" id="rwGo2" ${c.goal.on?'checked':''}><span><b>이달의 공동 목표</b><br><span class="small">다 같이 채우면, 그달에 하루라도 뛴 회원 모두에게 줘요.</span></span></label>
+    <div class="row" style="gap:8px">${f('rwGk','한 달 목표(km)',c.goal.km)}${f('rwGc','한 명당 크레딧',c.goal.cr)}</div>
     <label class="check" style="margin:0"><input type="checkbox" id="rwAu" ${c.auto?'checked':''}><span><b>자동 지급</b><br><span class="small">관장 메뉴를 열 때 지난주 크레딧이 바로 나가요. 확인 안 한 기록이 있으면 기다려요.</span></span></label>
-    <button class="btn red" id="rwSv">설정 저장</button><button class="btn ghost" data-close>닫기</button>`,(el,close)=>{el.querySelector('#rwSv').onclick=async()=>{const n=k=>parseInt(el.querySelector(k).value),P=['#rwP1','#rwP2','#rwP3'].map(n),j=n('#rwJ'),d=n('#rwD');
+    <button class="btn red" id="rwSv">설정 저장</button><button class="btn ghost" data-close>닫기</button>`,(el,close)=>{el.querySelector('#rwSv').onclick=async()=>{const n=k=>parseInt(el.querySelector(k).value),P=['#rwP1','#rwP2','#rwP3'].map(n),j=n('#rwJ'),d=n('#rwD'),gk=n('#rwGk'),gc=n('#rwGc');if(!(gk>=1&&gk<=100000&&gc>=0&&gc<=10000)){toast('공동 목표 거리와 크레딧을 다시 확인해 주세요');return}
       if([...P,j].some(v=>!(v>=0&&v<=10000))){toast('크레딧은 0에서 10000 사이로 적어 주세요');return}if(!(d>=1&&d<=7)){toast('참여상 날수는 1에서 7 사이로 적어 주세요');return}
-      const v={on:el.querySelector('#rwOn').checked,auto:el.querySelector('#rwAu').checked,by:el.querySelector('#rwBy').value,p:P,join:j,days:d};try{await gref('meta/rwp').set(v)}catch(e){toast('저장하지 못했어요');return}local.meta.rwp=v;toast('설정을 저장했어요');close();rwAdmin()}})}
+      const v={on:el.querySelector('#rwOn').checked,show:el.querySelector('#rwSh').checked,auto:el.querySelector('#rwAu').checked,by:el.querySelector('#rwBy').value,p:P,join:j,days:d,goal:{on:el.querySelector('#rwGo2').checked,km:gk,cr:gc,from:c.goal.from}};try{await gref('meta/rwp').set(v)}catch(e){toast('저장하지 못했어요');return}local.meta.rwp=v;toast('설정을 저장했어요');close();rwAdmin()}})}
 
 /* ================= 내 정보 ================= */
 function renderMore(){voiceBadge();renderFaceCard();renderMemCard();renderExamCard();$('#blogOk').checked=!!ME.blogOk;renderSNS();renderInvite();{const L=levelOf(ME);$('#mNext').textContent=L.next?`Lv.${L.next}까지 XP ${L.needXp.toLocaleString()}${L.needAtt?` · 출석 ${L.needAtt}회`:''}`:'최고 레벨';}$('#noticeTxt').textContent=[...noticesAll().filter(n=>nActive(n)).map(n=>'['+NKIND[n.kind]+'] '+n.title+'\n'+nBody(n)),local.meta.notice].filter(Boolean).join('\n\n');$('#mId').textContent=ME.id;$('#mAtt').textContent=ME.attend.length+'회';$('#mJoin').textContent=ME.joined;kakaoLink($('#kakaoBtn2'))}
@@ -4826,7 +4846,7 @@ function popItems(m){
 /* ================= 새 기능 소식 · 도움말 =================
    새 기능을 만들면 FEAT 맨 위에 한 줄 추가하면 회원들에게 자동으로 안내돼요(가입일 이후 기능만). */
 const FEAT=[
-  {id:'run3',q:'로드워크 랭킹 · 매주 크레딧',d:'2026-12-31',e:'🏆',t:'로드워크 랭킹',s:'달리기를 재거나 러닝앱 캡처를 올리면 누구나 랭킹에 올라요. 매주 순위와 참여로 크레딧을 드려요',go:'rwrank',sel:'#rwBtn',tab:'map',need:()=>FT('run')},
+  {id:'run3',q:'로드워크 랭킹',d:'2026-12-31',e:'🏆',t:'로드워크 랭킹',s:'달리기를 재거나 러닝앱 캡처를 올리면 누구나 랭킹에 올라요. 코치·프로 기록과도 비교해 봐요',go:'rwrank',sel:'#rwBtn',tab:'map',need:()=>FT('run')},
   {id:'run2',q:'달리기 재고 회원끼리 같이 보기',d:'2026-12-31',e:'🏃',t:'아침 로드워크',s:'노란 로드워크 버튼이나 맵 러닝머신을 눌러요. 달리기를 재거나 러닝앱 캡처를 올리면 기록이 정리돼요',go:'run',sel:'#rwBtn',tab:'map',need:()=>FT('run')},
   {id:'fun1',q:'출석마다 복권 1장 · 빙고 · 도장판 · 연속 상자',d:'2026-10-31',e:'🎟️',t:'출석 복권 · 빙고',s:'출석할 때마다 복권을 긁어 음료 쿠폰 등을 받아요! 빙고 줄을 완성하고 도장판·연속 출석 상자도 채워 보세요',go:'fun',sel:null,need:()=>FT('lotto')||FT('bingo')},
   {id:'grape1',q:'배울 기술이 포도알로',d:'2026-10-31',e:'🍇',t:'커리큘럼 포도판',s:'레벨별 기술이 포도송이로 보여요. 관장님 심사를 통과하면 포도알이 채워져요',go:'grape',sel:null,need:()=>FT('grape')},
