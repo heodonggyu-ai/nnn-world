@@ -1024,11 +1024,12 @@ body.alay-t #atabs button{min-width:0;padding:8px 2px;font-size:14px}
         <div class="label">내 복서</div>
         <div id="eqList" class="small"></div>
         <span class="coin num" id="shopCoin"></span>
+        <button class="btn sm ghost" id="rndCoordi" style="align-self:flex-start">🎲 랜덤 코디</button>
       </div>
     </div>
     <div class="cats" id="cats" style="margin-top:12px"></div>
     <div class="grid" id="shopGrid" style="margin-top:10px"></div>
-    <p class="small">전설 아이템: 위닝 글러브 · 위닝 헤드기어 · 미즈노 복싱화. 챔피언 벨트는 100회 출석으로만 얻어요.</p>
+    <p class="small">전설 아이템: 위닝 글러브 · 위닝 헤드기어 · 미즈노 복싱화 · 무지개 링 오라. 챔피언 벨트는 100회 출석으로만 얻어요. 입은 장비는 🎨 색 바꾸기로 원하는 색으로 염색할 수 있어요.</p>
   </div>
 
   <div class="tab" id="t-feed" hidden>
@@ -1701,13 +1702,62 @@ const ITEMS=[
   {id:'t_korea',slot:'trunks',name:'태극 트렁크',col:['#FFFFFF','#C8102E'],price:700,r:'e',pat:'split'},
   {id:'t_champ',slot:'trunks',name:'NNN 챔피언 트렁크',col:['#1D2433','#E9A91F'],price:900,r:'e'},
 
+  /* --- 2027 새해 꾸미기 확장 --- */
+  {id:'g_sakura',slot:'glove',name:'벚꽃 글러브',col:['#FFD3E0','#E8537A'],price:450,r:'r',pat:'dot'},
+  {id:'g_check',slot:'glove',name:'체크 글러브',col:['#1D2433','#E9EDF3'],price:400,r:'r',pat:'check'},
+  {id:'g_rainbow',slot:'glove',name:'무지개 글러브',col:['#FFFFFF','#FF5A5A'],price:1300,r:'e',pat:'rainbow'},
+  {id:'g_choco',slot:'glove',name:'초코 글러브',col:['#6B3F26','#F4E1C6'],price:250,r:'n',pat:'dot'},
+  {id:'g_neon',slot:'glove',name:'네온 글러브',col:['#C8FF3D','#1D2433'],price:350,r:'n'},
+  {id:'h_neon',slot:'head',name:'헤드기어 네온',col:['#C8FF3D','#1D2433'],price:250,r:'n'},
+  {id:'h_pink',slot:'head',name:'헤드기어 핑크',col:['#F07AA8','#FFFFFF'],price:200,r:'n'},
+  {id:'h_bunny',slot:'head',name:'토끼 귀 헤드기어',col:['#FFFFFF','#F6B7C3'],price:700,r:'e',hg:'bunny'},
+  {id:'h_horn',slot:'head',name:'뿔 헤드기어',col:['#D9343A','#FFE9A8'],price:800,r:'e',hg:'horn'},
+  {id:'h_halo',slot:'head',name:'천사 링',col:['#FFE27A','#FFFFFF'],price:1500,r:'e',hg:'halo'},
+  {id:'h_santa',slot:'head',name:'산타 모자',col:['#D9343A','#FFFFFF'],price:400,r:'r',hg:'santa'},
+  {id:'s_pink',slot:'shoes',name:'하이탑 핑크',col:['#F07AA8','#FFFFFF'],price:250,r:'n',high:1},
+  {id:'s_mint',slot:'shoes',name:'하이탑 민트',col:['#5ED1B4','#FFFFFF'],price:250,r:'n',high:1},
+  {id:'s_navy',slot:'shoes',name:'네이비 스트라이프',col:['#1F3A6B','#FFFFFF'],price:350,r:'r',high:1,pat:'stripe'},
+  {id:'s_redw',slot:'shoes',name:'레드 스트라이프',col:['#FFFFFF','#D9343A'],price:350,r:'r',high:1,pat:'stripe'},
+  {id:'s_two',slot:'shoes',name:'짝짝이 복싱화',col:['#2F6FD6','#D9343A'],price:450,r:'r',high:1,pat:'two'},
+  {id:'s_camo',slot:'shoes',name:'카모 복싱화',col:['#7A8A55','#3E4A2A'],price:500,r:'r',high:1,pat:'camo'},
+  {id:'s_flame',slot:'shoes',name:'불꽃 복싱화',col:['#23262E','#FF7A1F'],price:900,r:'e',high:1,pat:'flame'},
+  {id:'s_glitter',slot:'shoes',name:'반짝이 복싱화',col:['#C9CED6','#FFFFFF'],price:1200,r:'e',high:1,pat:'glitter'},
+  {id:'t_pink',slot:'trunks',name:'핑크 트렁크',col:['#F07AA8','#FFFFFF'],price:100,r:'n'},
+  {id:'t_mint',slot:'trunks',name:'민트 트렁크',col:['#5ED1B4','#1D2433'],price:100,r:'n'},
+  {id:'t_white',slot:'trunks',name:'화이트 트렁크',col:['#F4F4F2','#2E5AAC'],price:150,r:'n'},
+  {id:'t_side',slot:'trunks',name:'사이드라인 트렁크',col:['#1D2433','#E9EDF3'],price:250,r:'n',pat:'side'},
+  {id:'t_dot',slot:'trunks',name:'땡땡이 트렁크',col:['#FFD23F','#D9343A'],price:300,r:'r',pat:'dot'},
+  {id:'t_check',slot:'trunks',name:'체크 트렁크',col:['#B3122B','#1D2433'],price:350,r:'r',pat:'check'},
+  {id:'t_camo',slot:'trunks',name:'카모 트렁크',col:['#7A8A55','#3E4A2A'],price:400,r:'r',pat:'camo'},
+  {id:'t_flame',slot:'trunks',name:'불꽃 트렁크',col:['#23262E','#FF7A1F'],price:700,r:'e',pat:'flame'},
+  {id:'t_rainbow',slot:'trunks',name:'무지개 트렁크',col:['#FFFFFF','#FF5A5A'],price:900,r:'e',pat:'rainbow'},
+  {id:'t_galaxy',slot:'trunks',name:'갤럭시 트렁크',col:['#2A1B5C','#B79BFF'],price:1200,r:'e',pat:'galaxy'},
+  {id:'b_black',slot:'belt',name:'블랙 가죽 벨트',col:['#23262E','#C9CED6'],price:300,r:'n'},
+  {id:'b_red',slot:'belt',name:'레드 벨트',col:['#D9343A','#FFE27A'],price:400,r:'r'},
+  {id:'b_silver',slot:'belt',name:'실버 벨트',col:['#C9CED6','#2E5AAC'],price:600,r:'r'},
+  {id:'b_green',slot:'belt',name:'그린 챔프 벨트',col:['#2B9B66','#E9B92F'],price:1200,r:'e'},
+  {id:'b_gold',slot:'belt',name:'골드 벨트',col:['#E9B92F','#7A5200'],price:1500,r:'e'},
+  {id:'a_spark',slot:'aura',name:'반짝반짝',col:['#FFE27A','#FFFFFF'],price:300,r:'n',au:'spark'},
+  {id:'a_heart',slot:'aura',name:'하트 뿅뿅',col:['#F07AA8','#FFD3E0'],price:400,r:'r',au:'heart'},
+  {id:'a_note',slot:'aura',name:'음표 리듬',col:['#2F6FD6','#5ED1B4'],price:400,r:'r',au:'note'},
+  {id:'a_sakura',slot:'aura',name:'벚꽃 바람',col:['#FFC2D4','#FFFFFF'],price:500,r:'r',au:'petal'},
+  {id:'a_snow',slot:'aura',name:'눈송이',col:['#DDF4FF','#FFFFFF'],price:500,r:'r',au:'snow'},
+  {id:'a_sweat',slot:'aura',name:'땀방울 투혼',col:['#7FD0FF','#FFFFFF'],price:300,r:'n',au:'sweat'},
+  {id:'a_fire',slot:'aura',name:'불꽃 투지',col:['#FF7A1F','#FFD23F'],price:1000,r:'e',au:'fire'},
+  {id:'a_bolt',slot:'aura',name:'번개 파워',col:['#FFD23F','#FFFFFF'],price:1000,r:'e',au:'bolt'},
+  {id:'a_rainbow',slot:'aura',name:'무지개 링',col:['#FF5A5A','#FFFFFF'],price:2000,r:'l',au:'rainbow'},
   {id:'g_buddy',slot:'glove',name:'버디 글러브',col:['#2B9B66','#F2D27A'],price:-1,r:'e',note:'친구 1명이 등록하면 받는 한정 글러브'},
   {id:'b_buddy',slot:'belt',name:'버디 벨트',col:['#C9CED6','#2B9B66'],price:-1,r:'e',note:'친구 3명이 등록하면 받는 한정 벨트'},
   {id:'b_champ',slot:'belt',name:'챔피언 벨트',col:['#E9B92F','#B3122B'],price:-1,r:'l',note:'출석 100회 달성 보상'}
 ];
 ITEMS.forEach(i=>{if(i.slot==='char')i.name=CHARS[i.ch].name;i.p0=i.price;if(i.price>0)i.price=Math.max(10,Math.round(i.price*0.2/10)*10)});/* 꾸미기는 가볍게: 원래 가격의 20% */
 const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-const SLOTS=[['char','캐릭터'],['glove','글러브'],['head','헤드기어'],['shoes','복싱화'],['trunks','트렁크'],['belt','벨트']];
+const SLOTS=[['char','캐릭터'],['glove','글러브'],['head','헤드기어'],['shoes','복싱화'],['trunks','트렁크'],['belt','벨트'],['aura','오라']];
+const DYE_SLOTS=['glove','head','shoes','trunks','belt'];
+const DYES=['#D9343A','#F2683A','#FFD23F','#C8FF3D','#3FAE4A','#5ED1B4','#2FB8E6','#2F6FD6','#1F3A6B','#7B4FD6','#F07AA8','#6B3F26','#23262E','#F4F4F2','#E9B92F','#C9CED6'];
+const DYE_COST=20;
+/* 염색: equip.dye[slot]에 색을 저장 → 어디서 그려도 같은 색 */
+const dyed=(it,eq,slot)=>{const d=it&&eq&&eq.dye&&eq.dye[slot];return d?{...it,col:[d,it.col[1]]}:it};
 
 const ANIMALS=[
   {id:'cat',name:'냥펀치',desc:'빨간 미니 글러브를 낀 체육관 고양이',w:10},
@@ -1900,6 +1950,10 @@ function drawHeadgear(c,it,t){
   if(hg==='beanie'){c.fillStyle=a;c.beginPath();c.arc(0,H-1,11,Math.PI,0);c.closePath();c.fill();c.fillStyle=b;rr(c,-11.6,H-3.2,23.2,3.6,1.6);c.fill();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=.6;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*2.8,H-3.2);c.lineTo(i*2.2,H-10);c.stroke()}circ(c,0,H-12.4,2.8,b);return}
   if(hg==='bandana'){c.fillStyle=a;c.beginPath();c.arc(0,H-1,10.8,Math.PI,0);c.lineTo(10.8,H-3);c.lineTo(-10.8,H-3);c.closePath();c.fill();c.fillStyle=b;[[-5,H-7],[0,H-9],[5,H-7],[-2.5,H-5],[2.5,H-5]].forEach(([x,y])=>circ(c,x,y,.8,b));c.fillStyle=a;tri(c,[9.6,H-4],[15,H-1+Math.sin(t*5)],[12,H-6],a);tri(c,[9.6,H-4],[14,H-6.5],[13,H-3],a);return}
   if(hg==='crown'){c.fillStyle=a;c.beginPath();c.moveTo(-8,H-8);c.lineTo(-8,H-15);c.lineTo(-4,H-11);c.lineTo(0,H-17);c.lineTo(4,H-11);c.lineTo(8,H-15);c.lineTo(8,H-8);c.closePath();c.fill();c.strokeStyle='#A87A0E';c.lineWidth=.7;c.stroke();circ(c,0,H-10.6,1.5,b);circ(c,-5,H-9.8,1,'#2E5AAC');circ(c,5,H-9.8,1,'#2E5AAC');circ(c,0,H-17.4,1,'#FFF6C8');return}
+  if(hg==='santa'){c.fillStyle=a;c.beginPath();c.moveTo(-11,H-4);c.quadraticCurveTo(-2,H-22,12,H-14+Math.sin(t*3));c.lineTo(9,H-4);c.closePath();c.fill();rr(c,-12,H-6,24,4,2);c.fillStyle=b;c.fill();circ(c,12.5,H-14+Math.sin(t*3),2.4,b);return}
+  if(hg==='halo'){c.strokeStyle=a;c.lineWidth=1.8;c.globalAlpha=.75+.25*Math.sin(t*3);c.beginPath();c.ellipse(0,H-12.5+Math.sin(t*2)*.6,7.5,2.2,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;return}
+  if(hg==='bunny'){ell(c,-5,H-16,2.6,8,a,-.15);ell(c,5,H-16,2.6,8,a,.15);ell(c,-5,H-15,1.2,5.4,b,-.15);ell(c,5,H-15,1.2,5.4,b,.15)}
+  if(hg==='horn'){tri(c,[-9,H-7],[-12,H-17],[-5,H-9],b);tri(c,[9,H-7],[12,H-17],[5,H-9],b)}
   if(hg==='ears'){tri(c,[-10,H-6],[-8.5,H-17],[-3,H-11],a);tri(c,[10,H-6],[8.5,H-17],[3,H-11],a);tri(c,[-8.6,H-8],[-8,H-14],[-4.6,H-10.6],b);tri(c,[8.6,H-8],[8,H-14],[4.6,H-10.6],b)}
   c.lineWidth=4.2;c.strokeStyle=a;c.beginPath();c.arc(0,H,11,Math.PI*1.08,Math.PI*1.92);c.stroke();
   c.fillStyle=a;if(hg==='cheek'){rr(c,-14,H-5,6.4,14,3);c.fill();rr(c,7.6,H-5,6.4,14,3);c.fill();c.fillStyle=b;rr(c,-13,H+3,4.4,2,1);c.fill();rr(c,8.6,H+3,4.4,2,1);c.fill()}else{rr(c,-13,H-4,5,10,2.5);c.fill();rr(c,8,H-4,5,10,2.5);c.fill()}
@@ -1908,6 +1962,19 @@ function drawHeadgear(c,it,t){
   rr(c,-3,H-14.5,6,4,2);c.fillStyle=a;c.fill();
   if(it.id==='h_winning'){circ(c,0,H-12.6,1.4,b)}
 }
+function drawAura(c,it,t){const [a,b]=it.col,k=it.au;c.save();
+  if(k==='rainbow'){['#FF5A5A','#FFA23A','#FFD23F','#3FAE4A','#2F6FD6','#7B4FD6'].forEach((col,i)=>{c.strokeStyle=col;c.globalAlpha=.55;c.lineWidth=1.3;c.beginPath();c.ellipse(0,-17,17-i*1.3,20-i*1.3,0,Math.PI*1.05,Math.PI*1.95);c.stroke()});c.restore();return}
+  if(k==='fire'){c.globalAlpha=.45;for(let i=0;i<7;i++){const x=-13+i*4.3,h=9+Math.sin(t*7+i*1.7)*3+(i%2)*3;tri(c,[x-3,-1],[x,-1-h-10*(1-Math.abs(i-3)/3.5)],[x+3,-1],i%2?b:a)}c.restore();return}
+  if(k==='bolt'){c.globalAlpha=.5+.5*Math.abs(Math.sin(t*5));[[-14,-26],[13,-18]].forEach(([x,y],i)=>{c.fillStyle=i?b:a;c.beginPath();c.moveTo(x+1,y-6);c.lineTo(x-2.4,y+.6);c.lineTo(x,y+.6);c.lineTo(x-1,y+6);c.lineTo(x+2.6,y-1);c.lineTo(x+.2,y-1);c.closePath();c.fill()});c.restore();return}
+  const P=[[-14,-30],[14,-26],[-16,-14],[15,-10],[-9,-38],[9,-36]];
+  P.forEach(([x,y],i)=>{const ph=t*1.6+i*1.1,fy=y+((k==='petal'||k==='snow'||k==='sweat')?((ph*6)%12)-6:Math.sin(ph)*2),fx=x+Math.sin(ph*1.3)*1.5;c.globalAlpha=.55+.45*Math.sin(t*3+i);const col=i%2?b:a;
+    if(k==='spark')star(c,fx,fy,2,col);
+    else if(k==='heart'){const s2=1.2;c.fillStyle=i%2?a:'#E8435A';c.beginPath();c.moveTo(fx,fy+1.6*s2);c.bezierCurveTo(fx-2.2*s2,fy+.2*s2,fx-1.2*s2,fy-1.6*s2,fx,fy-.5*s2);c.bezierCurveTo(fx+1.2*s2,fy-1.6*s2,fx+2.2*s2,fy+.2*s2,fx,fy+1.6*s2);c.fill()}
+    else if(k==='note'){c.fillStyle=i%2?b:a;ell(c,fx,fy,1.4,1,c.fillStyle,-.4);c.fillRect(fx+1,fy-4,.6,4);c.fillRect(fx+1,fy-4,2,.7)}
+    else if(k==='petal')ell(c,fx,fy,1.6,.9,i%2?a:'#F59AB6',ph);
+    else if(k==='snow'){c.strokeStyle=i%2?'#BFE6FF':b;c.lineWidth=.6;for(let j=0;j<3;j++){const an=j*Math.PI/3;c.beginPath();c.moveTo(fx-Math.cos(an)*1.8,fy-Math.sin(an)*1.8);c.lineTo(fx+Math.cos(an)*1.8,fy+Math.sin(an)*1.8);c.stroke()}}
+    else if(k==='sweat'){c.fillStyle=a;c.beginPath();c.moveTo(fx,fy-2);c.quadraticCurveTo(fx+1.4,fy,fx,fy+1.2);c.quadraticCurveTo(fx-1.4,fy,fx,fy-2);c.fill()}
+  });c.restore()}
 function drawGlove(c,x,y,r,it,t){
   const [a,b]=it.col;
   if(it.fx==='fire'){c.globalAlpha=.55;for(let i=0;i<3;i++){const ang=t*8+i*2.1;circ(c,x+Math.cos(ang)*2,y-r-1-Math.abs(Math.sin(ang))*3,r*.55,i%2?'#FFD23F':'#FF7A1F')}c.globalAlpha=1}
@@ -1921,6 +1988,8 @@ function drawGlove(c,x,y,r,it,t){
     if(p==='camo'){[[-1.8,-1.6,1.6,1.1,b],[1.6,-.4,1.4,1,'#A7B47A'],[-.6,1.8,1.8,1,b],[2.2,2.2,1,.8,'#2C3520'],[-2.6,.6,1,.8,'#2C3520']].forEach(([dx,dy,rx,ry,col])=>ell(c,x+dx*u,y+dy*u,rx*u,ry*u,col,.5))}
     if(p==='paw'){ell(c,x,y+.6*u,1.6*u,1.3*u,b);[[-1.6,-1.2],[0,-1.9],[1.6,-1.2]].forEach(([dx,dy])=>circ(c,x+dx*u,y+dy*u,.65*u,b))}
     if(p==='melon'){circ(c,x,y+.3*u,r*.78,b);c.fillStyle='#1D2433';[[-1,0],[1,.6],[0,1.8],[1.6,-.6],[-1.8,1.2]].forEach(([dx,dy])=>ell(c,x+dx*u,y+dy*u,.28*u,.45*u,'#1D2433'));c.strokeStyle='#2C7A34';c.lineWidth=.5*u;[-2,0,2].forEach(dx=>{c.beginPath();c.moveTo(x+dx*u,y-4*u);c.lineTo(x+dx*u*1.1,y-2.6*u);c.stroke()})}
+    if(p==='check'){c.fillStyle=b;c.globalAlpha=.6;for(let k=-4;k<=4;k+=2){c.fillRect(x+k*u-.35*u,y-r,.7*u,2*r);c.fillRect(x-r,y+k*u-.35*u,2*r,.7*u)}c.globalAlpha=1}
+    if(p==='rainbow'){['#FF5A5A','#FFA23A','#FFD23F','#3FAE4A','#2F6FD6','#7B4FD6'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(x-r,y-r+i*(2*r/6),2*r,2*r/6+.2)})}
     if(p==='split'){c.fillStyle=b;c.beginPath();c.moveTo(x-r,y);c.bezierCurveTo(x-r*.4,y+r*.5,x+r*.4,y-r*.5,x+r,y);c.lineTo(x+r,y+r);c.lineTo(x-r,y+r);c.closePath();c.fill()}
     if(p==='galaxy'){ell(c,x+.8*u,y-.6*u,2.6*u,1.6*u,'rgba(183,155,255,.55)',.6);ell(c,x-1.2*u,y+1.4*u,2*u,1.1*u,'rgba(255,143,184,.45)',-.4);[[-1.8,-1.8],[1.8,1.6],[.4,-.2],[-.8,2.6],[2.4,-1.4]].forEach(([dx,dy],i)=>{c.globalAlpha=.6+.4*Math.sin(t*5+i);circ(c,x+dx*u,y+dy*u,.35*u,'#FFFFFF');c.globalAlpha=1})}
     c.restore()}
@@ -1930,10 +1999,11 @@ function drawGlove(c,x,y,r,it,t){
 function drawChar(c,x,y,s,eq,o={}){
   const t=o.t||0,pose=o.pose||'idle';
   const ch=eq.char||'boxer',C=CHARS[ch]||CHARS.boxer;
-  const sh=IT[eq.shoes]||IT.s_basic,tr=IT[eq.trunks]||IT.t_black,gl=IT[eq.glove]||IT.g_red,hd=eq.head?IT[eq.head]:null,bt=eq.belt?IT[eq.belt]:null;
+  const sh=dyed(IT[eq.shoes]||IT.s_basic,eq,'shoes'),tr=dyed(IT[eq.trunks]||IT.t_black,eq,'trunks'),gl=dyed(IT[eq.glove]||IT.g_red,eq,'glove'),hd=eq.head&&IT[eq.head]?dyed(IT[eq.head],eq,'head'):null,bt=eq.belt&&IT[eq.belt]?dyed(IT[eq.belt],eq,'belt'):null,au=eq.aura&&IT[eq.aura]?IT[eq.aura]:null;
   c.save();c.translate(x,y);c.scale(s,s);
   if(o.flip)c.scale(-1,1);
   ell(c,0,0,10,3,'rgba(0,0,0,.18)');
+  if(au)drawAura(c,au,t,0);
   let bob=o.moving?Math.abs(Math.sin(t*12))*-2:Math.sin(t*3)*.6;
   let dy=0,dx=0;
   if(pose==='duck')dy=6;if(pose==='back')dx=-5;if(o.jump)dy=-o.jump;
@@ -1943,6 +2013,12 @@ function drawChar(c,x,y,s,eq,o={}){
   c.fillStyle=legC;c.fillRect(-5,-8,3.4,6);c.fillRect(1.6,-8,3.4,6);
   if(sh.high){c.fillStyle=sh.col[0];rr(c,-6.2,-6,5,5,1.5);c.fill();rr(c,1.2,-6,5,5,1.5);c.fill()}
   ell(c,-4,-1,4.2,2.4,sh.col[0]);ell(c,4,-1,4.2,2.4,sh.col[0]);c.fillStyle=sh.col[1];c.fillRect(-8,-.4,8,1.2);c.fillRect(0,-.4,8,1.2);
+  if(sh.pat){const [a,b]=sh.col;
+    if(sh.pat==='stripe'){c.fillStyle=b;[-1,1].forEach(k=>{c.fillRect(k*4-2.6,-4.6,5.2,.9);c.fillRect(k*4-2.6,-3.1,5.2,.9)})}
+    if(sh.pat==='two'){c.fillStyle=b;rr(c,1.2,-6,5,5,1.5);c.fill();ell(c,4,-1,4.2,2.4,b)}
+    if(sh.pat==='camo'){[[-5,-4,b],[-3,-2,'#A7B47A'],[3,-4,b],[5,-2,'#2C3520']].forEach(([x,y,col])=>ell(c,x,y,1.3,.9,col))}
+    if(sh.pat==='flame'){[-1,1].forEach(k=>{tri(c,[k*4-3,-1],[k*4-1.6,-5.4+Math.sin(t*9+k)*.6],[k*4,-1],b);tri(c,[k*4-.6,-1],[k*4+1,-4.2+Math.cos(t*8+k)*.6],[k*4+2.4,-1],'#FFD23F')})}
+    if(sh.pat==='glitter'){[[-5,-4],[-3,-2.6],[3,-4.4],[5,-2.4],[-4,-1.2],[4.4,-1]].forEach(([x,y],i)=>{c.globalAlpha=.5+.5*Math.sin(t*6+i*1.3);circ(c,x,y,.55,b);c.globalAlpha=1})}}
   if(sh.id==='s_mizuno'){c.strokeStyle=sh.col[1];c.lineWidth=1;[-1,1].forEach(s2=>{c.beginPath();c.moveTo(s2*4-2.5,-3.5);c.quadraticCurveTo(s2*4,-1.8,s2*4+2.5,-3.8);c.stroke()})}
   c.translate(0,bob);
   drawBehind(c,ch,t);
@@ -1961,10 +2037,17 @@ function drawChar(c,x,y,s,eq,o={}){
   if(tr.pat){c.save();rr(c,-7.2,-12,14.4,6,[0,0,3,3]);c.clip();const b=tr.col[1];
     if(tr.pat==='stars'){[[-4.5,-8.5],[0,-7.2],[4.5,-8.8]].forEach(([x,y])=>star(c,x,y,1.4,b))}
     if(tr.pat==='split'){c.fillStyle=b;c.fillRect(0,-12,7.2,6)}
+    if(tr.pat==='dot'){[[-5,-10],[-1.5,-8],[2,-10.2],[5,-8],[-3.4,-7],[3.6,-6.8]].forEach(([x,y])=>circ(c,x,y,.9,b))}
+    if(tr.pat==='side'){c.fillStyle=b;c.fillRect(-7.2,-12,1.4,6);c.fillRect(5.8,-12,1.4,6)}
+    if(tr.pat==='check'){c.fillStyle=b;c.globalAlpha=.55;for(let x=-7;x<8;x+=3)c.fillRect(x,-12,1.2,6);for(let y=-11;y<-5;y+=2.4)c.fillRect(-7.2,y,14.4,1);c.globalAlpha=1}
+    if(tr.pat==='camo'){[[-4.5,-9,b],[1.5,-8,'#A7B47A'],[4.5,-10,b],[-1.5,-7,'#2C3520']].forEach(([x,y,col])=>ell(c,x,y,2,1.2,col))}
+    if(tr.pat==='flame'){[-4.5,-1,2.5,5.5].forEach((x,i)=>{tri(c,[x-2,-6],[x+.2,-10.8+Math.sin(t*8+i)*.7],[x+2,-6],b);tri(c,[x-1,-6],[x+.2,-8.6],[x+1.2,-6],'#FFD23F')})}
+    if(tr.pat==='rainbow'){['#FF5A5A','#FFA23A','#FFD23F','#3FAE4A','#2F6FD6','#7B4FD6'].forEach((col,i)=>{c.fillStyle=col;c.fillRect(-7.2,-10.6+i*.8,14.4,.8)})}
+    if(tr.pat==='galaxy'){ell(c,-2,-9,4,1.6,'rgba(183,155,255,.55)',.3);[[-5,-10],[3,-8],[0,-10.6],[5,-6.8],[-3,-7]].forEach(([x,y],i)=>{c.globalAlpha=.6+.4*Math.sin(t*5+i);circ(c,x,y,.45,'#FFFFFF');c.globalAlpha=1})}
     if(tr.pat==='tiger'){c.fillStyle=b;[-5,-1,3].forEach(x=>{c.beginPath();c.moveTo(x,-12);c.lineTo(x+1.6,-12);c.lineTo(x+.6,-7.5);c.closePath();c.fill()})}
     c.restore()}
   c.fillStyle=tr.col[1];c.fillRect(-7.2,-12,14.4,1.4);
-  if(bt){c.fillStyle=bt.col[0];rr(c,-8,-13.5,16,4,1.5);c.fill();circ(c,0,-11.5,2.6,bt.col[0]);circ(c,0,-11.5,1.4,bt.col[1])}
+  if(bt){c.fillStyle=bt.col[0];rr(c,-8,-13.5,16,4,1.5);c.fill();c.fillStyle=bt.col[1];c.globalAlpha=.5;c.fillRect(-8,-12.1,16,.6);c.globalAlpha=1;ell(c,0,-11.5,3.4,2.8,bt.col[0]);ell(c,0,-11.5,2.6,2,bt.col[1]);circ(c,0,-11.5,1.1,bt.col[0])}
   // 머리
   c.save();if(pose==='duck')c.translate(0,1);drawHead(c,ch,t);if(hd)drawHeadgear(c,hd,t);
   if(ch==='witch'&&!hd)drawHeadgear(c,IT.h_witch,t);c.restore();
@@ -4176,15 +4259,17 @@ function closeGame(){if(G)G.over=true;G=null;$('#gameRoot').innerHTML='';startWo
 
 /* ================= 꾸미기 ================= */
 let shopCat='glove';
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='rndCoordi')randomCoordi()});
 function renderShop(){try{const sb=$('#storeBan');const L=funCfg().store.filter(z=>+z.p>0);const show=FT('store')&&L.length&&ME&&!ME.demo&&!isStaff(ME)&&!(typeof isGuest==='function'&&isGuest());sb.hidden=!show;if(show){const cr=+ME.credits||0;const nx=L.slice().sort((a,b)=>a.p-b.p).find(z=>cr<+z.p);const can=L.filter(z=>cr>=+z.p);$('#storeSub').textContent=can.length?`지금 바꿀 수 있어요: ${can.map(z=>(z.emo||'')+z.name).join(' · ')}`:nx?`${nx.emo||''}${nx.name}까지 ${(+nx.p-cr).toLocaleString()} 크레딧 남음`:'크레딧으로 음료·용품 쿠폰 교환';sb.classList.toggle('pulse',!!can.length);sb.onclick=()=>openStore()}}catch(e){}
   avatarTo($('#shopAv'),ME.equip,{pose:'guard',h:46,t:performance.now()/1000});
   $('#shopCoin').textContent=ME.credits.toLocaleString();
-  $('#eqList').innerHTML=SLOTS.map(([s,n])=>{const id=s==='char'?'c_'+ME.equip.char:ME.equip[s];return id&&IT[id]?`<div>${n}: <b>${esc(IT[id].name)}</b></div>`:''}).join('');
+  $('#eqList').innerHTML=SLOTS.map(([s,n])=>{const id=s==='char'?'c_'+ME.equip.char:ME.equip[s];const dc=(ME.equip.dye||{})[s];return id&&IT[id]?`<div>${n}: <b>${esc(IT[id].name)}</b>${dc?` <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dc};vertical-align:middle;border:1px solid rgba(0,0,0,.2)"></span>`:''}</div>`:''}).join('');
   $('#cats').innerHTML=SLOTS.map(([s,n])=>`<button class="chip ${s===shopCat?'on':''}" data-c="${s}">${n}</button>`).join('');
   $$('#cats [data-c]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.c;renderShop()});
   const list=ITEMS.filter(i=>i.slot===shopCat&&(!i.ev||HW||ME.owned.includes(i.id)));
   const g=$('#shopGrid');g.innerHTML='';
-  if(shopCat==='head'){const b=document.createElement('button');b.className='item'+(!ME.equip.head?' eq':'');b.innerHTML=`<canvas width="160" height="176"></canvas><span class="nm">안 쓰기</span><span class="pr small">${!ME.equip.head?'착용 중':'벗기'}</span>`;g.appendChild(b);avatarTo(b.querySelector('canvas'),{...ME.equip,head:''},{h:46,noFx:true});b.onclick=()=>{ME.equip.head='';saveMe();renderShop();refreshTop()}}
+  if(['head','belt','aura'].includes(shopCat)){const sc=shopCat,off=!ME.equip[sc];const b=document.createElement('button');b.className='item'+(off?' eq':'');b.innerHTML=`<canvas width="160" height="176"></canvas><span class="nm">${sc==='head'?'안 쓰기':'안 하기'}</span><span class="pr small">${off?'착용 중':'벗기'}</span>`;g.appendChild(b);avatarTo(b.querySelector('canvas'),{...ME.equip,[sc]:''},{h:46,noFx:true,t:1});b.onclick=()=>{ME.equip[sc]='';saveMe();renderShop();refreshTop()}}
+  renderDye();
   list.forEach(it=>{
     const own=ME.owned.includes(it.id);const eqd=it.slot==='char'?ME.equip.char===it.ch:ME.equip[it.slot]===it.id;
     const b=document.createElement('button');b.className=`item r-${it.r}${eqd?' eq':''}`;
@@ -4195,8 +4280,25 @@ function renderShop(){try{const sb=$('#storeBan');const L=funCfg().store.filter(
     b.onclick=()=>shopTap(it,own,pv);
   });
 }
+function renderDye(){let box=$('#dyeBox');if(!box){box=document.createElement('div');box.id='dyeBox';box.className='card';box.style.marginTop='10px';$('#shopGrid').before(box)}
+  const sc=shopCat;const cur=ME.equip[sc];
+  if(!DYE_SLOTS.includes(sc)||!cur||!IT[cur]){box.hidden=true;return}
+  box.hidden=false;const d=(ME.equip.dye||{})[sc];const nm=SLOTS.find(x=>x[0]===sc)[1];
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>🎨 ${esc(nm)} 색 바꾸기</b><span class="small">한 번에 <span class="coin num">${DYE_COST}</span></span></div>
+    <div class="small" style="margin:4px 0 8px">지금 입은 <b>${esc(IT[cur].name)}</b>의 바탕색을 원하는 색으로 바꿔요</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${DYES.map(c=>`<button class="dyesw" data-dye="${c}" title="${c}" style="width:34px;height:34px;border-radius:50%;border:${d===c?'3px solid #1D2433':'2px solid rgba(0,0,0,.15)'};background:${c};box-shadow:${d===c?'0 0 0 2px #fff inset':'none'}"></button>`).join('')}
+    <button class="chip ${!d?'on':''}" data-dye="">원래 색</button></div>`;
+  box.querySelectorAll('[data-dye]').forEach(b=>b.onclick=()=>{const c=b.dataset.dye;const dy={...(ME.equip.dye||{})};
+    if(!c){if(!dy[sc])return;delete dy[sc];ME.equip.dye=dy;saveMe();renderShop();refreshTop();toast('원래 색으로 돌아왔어요');return}
+    if(dy[sc]===c)return;
+    if((+ME.credits||0)<DYE_COST){toast(`크레딧이 ${DYE_COST} 필요해요`);return}
+    ME.credits-=DYE_COST;dy[sc]=c;ME.equip.dye=dy;sfx&&sfx('win');saveMe();renderShop();refreshTop();toast('색을 바꿨어요!')})}
+function randomCoordi(){const eq={...ME.equip};const own=ITEMS.filter(i=>(ME.owned.includes(i.id)||i.price===0)&&(!i.ev||HW||ME.owned.includes(i.id)));
+  SLOTS.forEach(([sl])=>{const L=own.filter(i=>i.slot===sl);if(!L.length)return;const opt=['head','belt','aura'].includes(sl)?[...L,null]:L;const pick=opt[Math.floor(Math.random()*opt.length)];if(sl==='char'){if(pick)eq.char=pick.ch}else eq[sl]=pick?pick.id:''});
+  ME.equip=eq;saveMe();renderShop();refreshTop();toast('🎲 오늘의 코디!')}
+const clearDye=sl=>{if(ME.equip.dye&&ME.equip.dye[sl]){const d={...ME.equip.dye};delete d[sl];ME.equip.dye=d}};
 function shopTap(it,own,pv){
-  if(own){if(it.slot==='char')ME.equip.char=it.ch;else ME.equip[it.slot]=it.id;saveMe();renderShop();refreshTop();toast(it.name+' 착용!');return}
+  if(own){if(it.slot==='char')ME.equip.char=it.ch;else{if(ME.equip[it.slot]!==it.id)clearDye(it.slot);ME.equip[it.slot]=it.id}saveMe();renderShop();refreshTop();toast(it.name+' 착용!');return}
   if(it.price<0){toast(it.note||'업적 보상 아이템이에요');return}
   sheet(`<div style="text-align:center"><canvas id="buyAv" width="240" height="280" style="width:120px;height:140px"></canvas></div>
     <h2 style="text-align:center">${esc(it.name)}</h2><div style="text-align:center"><span class="rar" style="background:${RAR[it.r].c}">${RAR[it.r].name}</span></div>
@@ -4205,7 +4307,7 @@ function shopTap(it,own,pv){
     ${ME.credits<it.price?`<p class="small" style="margin:0;text-align:center">${(it.price-ME.credits).toLocaleString()} 크레딧 부족 · 출석 약 ${Math.ceil((it.price-ME.credits)/60)}번이면 돼요</p>`:''}
     <button class="btn red" id="buyGo" ${ME.credits<it.price?'disabled':''}>구매하고 착용</button><button class="btn ghost" data-close>다음에</button>`,(el,close)=>{
     const cv=el.querySelector('#buyAv');let raf;const loop=()=>{avatarTo(cv,pv,{h:46,pose:Math.floor(performance.now()/600)%2?'guard':'jab',t:performance.now()/1000});raf=requestAnimationFrame(loop);if(!document.body.contains(cv))cancelAnimationFrame(raf)};loop();
-    el.querySelector('#buyGo').onclick=()=>{if(ME.credits<it.price)return;ME.credits-=it.price;ME.owned.push(it.id);if(it.slot==='char')ME.equip.char=it.ch;else ME.equip[it.slot]=it.id;
+    el.querySelector('#buyGo').onclick=()=>{if(ME.credits<it.price)return;ME.credits-=it.price;ME.owned.push(it.id);if(it.slot==='char')ME.equip.char=it.ch;else{clearDye(it.slot);ME.equip[it.slot]=it.id}
       checkBadges(ME).forEach(b=>toast('배지 획득: '+b.name+' (+30)',2800));sfx('win');toast(it.r==='l'?'전설 장비 획득!':'구매 완료!');if(it.r==='l')setTimeout(()=>openBrag(`전설 장비 획득!\n${it.name}`),400);saveMe();refreshTop();renderShop();close()}});
 }
 
