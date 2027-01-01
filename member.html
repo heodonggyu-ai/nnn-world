@@ -4425,7 +4425,7 @@ async function rwGoalBox(){const c=rwCfg();if(!c.on||!c.goal.on)return'';const n
 /* 프로선수 등록·해제를 달려라 NNN 이름에 맞춤 (박혜선 프로). 이미 같이 뛰는 회원만 */
 async function rwPros(only){if(!IS_ADMIN||!FB_ON())return;try{const mem=(await gref('rw/members').get()).val()||{};
   await Promise.all(Object.keys(mem).filter(id=>(!only||id===only)&&!/^(owner|c\d{6})$/.test(id)).map(async id=>{const v=(await gref('private/'+id).get()).val(),p=mem[id];if(!v||!v.name)return;const nm=String(v.name).slice(0,10);
-    if(v.pro?(!p.pt||p.n!==nm):p.pt){const o={...p,n:v.pro?nm:maskName(v.name).slice(0,10)};if(v.pro)o.pt=1;else delete o.pt;await gref('rw/members/'+id).set(clean(o))}}))}catch(e){console.warn('rwPros',e)}}
+    if(v.pro?(!p.pt||p.n!==nm&&!p.ptm):p.pt&&!p.ptm){const o={...p,n:v.pro?(p.ptm?p.n:nm):maskName(v.name).slice(0,10)};if(v.pro)o.pt=1;else delete o.pt;await gref('rw/members/'+id).set(clean(o))}}))}catch(e){console.warn('rwPros',e)}}
 async function rwAdmin(){const box=$('#rwAdmBox');if(!box||!IS_ADMIN||!FB_ON())return;const c=rwCfg(),wk=dAdd(rwMon(),-7),end=dAdd(wk,6);let D,B,paid;
   try{D=await rwLoad(wk,end);B=rwBoard(D,wk,end,c.by);paid=(await gref('meta/rwpaid/'+wk).get()).val()}catch(e){box.textContent='기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
   if(paid)local.meta.rwpaid=Object.assign({},local.meta.rwpaid||{},{[wk]:paid});const list=paid?funArr(paid.list):rwPrize(B.L),sum=list.reduce((a,x)=>a+x.cr,0);

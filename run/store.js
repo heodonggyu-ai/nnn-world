@@ -73,9 +73,10 @@ function fireStore(){
     async putPix(id,k,src){if(src)await Pics.set(id+'_'+k,src);if(S.team==='gym')push({p:'gym/bimg/rw_'+id+'_'+k,img:id+'_'+k,pix:1,mid:S.me})},
     delPix(id,k){if(S.team==='gym')push({p:'gym/bimg/rw_'+id+'_'+k,v:null,pix:1})},
     async getPix(id,k){const l=await Pics.get(id+'_'+k);if(l||S.team!=='gym')return l;return(await db.ref('gym/bimg/rw_'+id+'_'+k).get()).val()?.d},
+    async info(id){if(!S.owner||S.team!=='gym')return null;try{return(await db.ref('gym/private/'+id).get()).val()}catch(e){return null}},
     /* 관장 폰: 회원 앱의 프로 등록을 이름에 반영 */
     async pros(){if(!S.owner||S.team!=='gym'||S.wait)return;for(const id of Object.keys(S.members)){if(isStaffId(id))continue;try{const v=(await db.ref('gym/private/'+id).get()).val(),p=S.members[id];if(!v?.name||!p)continue;const n=String(v.name).slice(0,10);
-      if(v.pro?(!p.pt||p.n!==n):p.pt){const o={...p,n:v.pro?n:n[0]+'*'+n.slice(2)};if(v.pro)o.pt=1;else delete o.pt;put('members/'+id,o)}}catch(e){}}S.on()},
+      if(v.pro?(!p.pt||p.n!==n&&!p.ptm):p.pt&&!p.ptm){const o={...p,n:v.pro?(p.ptm?p.n:n):n[0]+'*'+n.slice(2)};if(v.pro)o.pt=1;else delete o.pt;put('members/'+id,o)}}catch(e){}}S.on()},
     pending:()=>LS.get('queue',[]).length,
     live(v){if(uid&&S.me&&S.team!=='solo'){const ref=db.ref(base()+'live/'+S.me);ref.set(v).catch(()=>{});}}
   }}
@@ -94,4 +95,4 @@ function demoStore(){
       ((S.runs[d]=S.runs[d]||{})[id]={})['r'+i]={m,s:sec,at,src:'gps',sp}})}
     (S.days[t]=S.days[t]||{}).e={s:'rest'};S.live={d:{at:Date.now(),m:2140,s:712}};S.cheers={[t]:{a:{b:1,c:1}}};S.ready=true};
   return{demo:true,async open(){S.team='demo';S.me='me';S.admin=true;seed();S.on();return true},async create(){return'demo'},async asAdmin(){S.admin=true},async join(){return'me'},async login(){},async resetPin(){},
-    put(p,v){const a=p.split('/');let o=S;for(const k of a.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=v;S.on()},pending:()=>0,live(){},pic:{},async putShot(id,s){if(s)this.pic[id]=s},delShot(){},async getShot(r,id){return this.pic[id]},async putPix(id,k,s){if(s)this.pic[id+'_'+k]=s},delPix(){},async getPix(id,k){return this.pic[id+'_'+k]},async pros(){}}}
+    put(p,v){const a=p.split('/');let o=S;for(const k of a.slice(0,-1))o=o[k]=o[k]||{};if(v===null)delete o[a.at(-1)];else o[a.at(-1)]=v;S.on()},pending:()=>0,live(){},pic:{},async putShot(id,s){if(s)this.pic[id]=s},delShot(){},async getShot(r,id){return this.pic[id]},async putPix(id,k,s){if(s)this.pic[id+'_'+k]=s},delPix(){},async getPix(id,k){return this.pic[id+'_'+k]},async pros(){},async info(){return null}}}
